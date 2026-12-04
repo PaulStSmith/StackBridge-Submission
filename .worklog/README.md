@@ -8,7 +8,7 @@
 | Interface (API, CLI, UI, other) | Web UI |
 | Coding agent(s) and model(s) | Codex; model identifier not exposed to this session |
 | LLM used in the agent feature | Local Ollama, Qwen2.5 7B Instruct, schema-constrained OpenAI-compatible API |
-| Extensions built, if any | None yet |
+| Extensions built, if any | System/Light/Dark appearance with saved preference |
 
 ## Decisions
 
@@ -105,7 +105,7 @@
 - **Choice:** Persist added/excluded requirement IDs, reset them when switching goals, include explicit prerequisites for additions, preserve completion, and retain any still-valid accepted order on profile edits.
 - **Why:** Makes requirement customization demonstrable and prevents an unrelated schedule edit from undoing coach work. Trade-off: custom taxonomy skills use a transparent generic exercise and estimate.
 - **Agent's role:** Codex identified both gaps during the requested official-brief audit and implements documented regression-tested fixes.
-- **Commits:** Pending verification; implementing commits use `Decision: D8`.
+- **Commits:** `f3fa990`.
 - **Looking back:** Automated domain/UI regressions pass; isolated browser checks verified add, skip and restore. Preserved each goal's curated exercises and kept the customization disclosure open across edits. Narrow layout has no horizontal overflow.
 
 ### D9. Separate development from reviewed submission artifacts
@@ -117,7 +117,7 @@
 - **Choice:** Keep private/public remotes with fast-forward-only pushes. Export allowlisted public conversation messages and tool-call metadata, redact identifiers, and exclude raw outputs, arguments, internal reasoning and injected context.
 - **Why:** Judges retain the real decision chronology without exposing unrelated local or account data. Trade-off: redacted evidence is deliberately less detailed than raw sessions and exports are point-in-time snapshots.
 - **Agent's role:** The user requested both repository visibilities; Codex prepares the privacy-reviewed artifacts and repository checks.
-- **Commits:** Pending verification; implementing commits use `Decision: D9`.
+- **Commits:** `f3fa990`.
 - **Looking back:** Pending artifact and publication verification.
 
 ### D10. Isolate the submission demonstration
@@ -129,10 +129,10 @@
 - **Choice:** Provide an explicitly enabled demo instance on port 4001 with a workspace-local ignored SQLite database. Verify narrow layouts, keyboard access, real-model success and a controlled provider failure.
 - **Why:** Reproducible review/recording without touching the main database. Trade-off: a second local process during demo preparation.
 - **Agent's role:** Codex chooses isolation as part of the requested submission audit and prepares the demonstration artifacts.
-- **Commits:** Pending verification; implementing commits use `Decision: D10`.
+- **Commits:** `f3fa990`.
 - **Looking back:** Pending demo verification and recording.
 
 ## Anything else
 
 - Official brief, taxonomy, stack tiers and original work-log template are retained in `starter-kit/`.
-- Raw coding sessions are not yet exported. Sanitized session evidence is required before submission.
+- A filtered, sanitized session snapshot is included under `evidence/`, with its export policy, provenance and tests. Raw sessions remain outside both repositories.

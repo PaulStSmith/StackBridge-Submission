@@ -36,6 +36,10 @@ The header's **Appearance** selector offers **System**, **Light** and **Dark**, 
 4. Change goals or time budgets. Completed skill IDs remain recorded, even when temporarily outside the current path.
 5. Ask the coach for a different emphasis. Inspect its proposed order and accept or dismiss it.
 
+Use **Customize this goal** to add a learning requirement or restore a skipped one. Each step can be skipped for the current goal without deleting completed work. Added requirements include explicit prerequisites; taxonomy-only additions have a transparent 60-minute baseline exercise. Custom requirements reset when changing goals, while completion history remains. Changing daily minutes preserves an accepted coach order.
+
+For an isolated synthetic workspace, run `.\scripts\demo.ps1` and open http://localhost:4001. It uses an ignored database under `.tools/` and leaves the main development workspace untouched.
+
 ### LLM coach
 
 The default endpoint is local Ollama at `http://localhost:11434/v1/chat/completions`, using **Qwen2.5 7B Instruct**. Install/run Ollama and download the model, or point the service at an existing provider supporting JSON-schema outputs. No paid account is required for local inference.
@@ -66,9 +70,9 @@ The coach receives the experience text, request, time budget and current step na
 
 ### Current scope and next work
 
-Implemented: three curated goals, the supplied taxonomy plus five explicit Elixir skills, proficiency gaps, estimated sessions, persisted progress, and asynchronous coach proposals.
+Implemented: three curated goals, the supplied taxonomy plus five explicit Elixir skills, editable learning requirements, proficiency gaps, estimated sessions, persisted progress, and asynchronous coach proposals.
 
-This is a local single-user workspace with one shared profile, bound to loopback in development. It has no authentication. Qwen2.5 7B Instruct is verified through real-model smoke checks and browser preview, acceptance and reload with completion preserved. Normal automated tests use explicit test doubles; run the opt-in check above for real inference. See `docs/verification.md` for evidence and limitations. Next work: refine transfer-of-knowledge explanations, export sanitized agent sessions, prepare the three-minute demo and publish the submission repository.
+This is a local single-user workspace with one shared profile, bound to loopback in development. It has no authentication. Qwen2.5 7B Instruct is verified through real-model smoke checks and browser preview, acceptance and reload with completion preserved. Normal automated tests use explicit test doubles; run the opt-in check above for real inference. See `docs/verification.md` for evidence, `docs/submission-audit.md` for checklist status and `evidence/README.md` for the sanitized session export policy. The final hosted screen recording and submission form remain to be completed.
 
 ## Challenge evidence
 
