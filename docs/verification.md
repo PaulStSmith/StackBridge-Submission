@@ -35,7 +35,15 @@ The development database contains synthetic example data from this smoke test an
 - Earlier permutation-only outputs sometimes claimed the requested order but supplied another. Rejected them without saving; replaced that contract with bounded explicit moves and deterministic list manipulation.
 - Structured outputs constrain shape and IDs; the domain additionally rejects invalid anchors and prerequisite violations. Natural-language interpretation can still be imperfect, so acceptance remains explicit.
 
-## Outstanding
+## Appearance verification — December 4
+
+- Visually checked both blue light/dark palettes in Edge.
+- Light and Dark overrides survived reloads and were rendered as the initial HTML preference.
+- The selector retained Dark through a LiveView progress update; the temporary synthetic progress change was then restored.
+- System mode reported `light dark`, matched the current dark OS preference and rendered the dark blue action color. Native CSS handles subsequent OS preference changes without a JavaScript media listener.
+- Left the preview in System mode.
+
+## Remaining submission work
 
 - Narrow-screen visual verification and keyboard-only review.
 - Export and sanitize coding sessions before submission.

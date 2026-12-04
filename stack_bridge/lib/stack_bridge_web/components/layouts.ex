@@ -7,7 +7,22 @@ defmodule StackBridgeWeb.Layouts do
   def app(assigns) do
     ~H"""
     <header class="site-header">
-      <a href="/" class="brand"><span class="brand-mark"><.icon name="hero-square-3-stack-3d" class="size-6" /></span>StackBridge<span class="brand-dot">.</span></a><span class="header-caption">A little further, every day.</span><span class="workspace-badge"><span></span>Your workspace</span>
+      <a href="/" class="brand"><span class="brand-mark"><.icon name="hero-square-3-stack-3d" class="size-6" /></span>StackBridge<span class="brand-dot">.</span></a><span class="header-caption">A little further, every day.</span>
+      <div class="header-actions">
+        <span class="workspace-badge"><span></span>Your workspace</span>
+        <div id="theme-control" phx-update="ignore" class="theme-control">
+          <.icon name="hero-swatch" class="size-4" />
+          <.input
+            id="theme-selector"
+            name="theme"
+            type="select"
+            label="Appearance"
+            value="system"
+            options={[{"System", "system"}, {"Light", "light"}, {"Dark", "dark"}]}
+            class="sb-input theme-selector"
+          />
+        </div>
+      </div>
     </header>
     <main class="site-main">{render_slot(@inner_block)}</main>
     <footer class="site-footer">
@@ -15,6 +30,13 @@ defmodule StackBridgeWeb.Layouts do
     </footer>
     <.flash_group flash={@flash} />
     """
+  end
+
+  def theme_preference(conn) do
+    case conn.cookies["stackbridge_theme"] do
+      theme when theme in ["system", "light", "dark"] -> theme
+      _ -> "system"
+    end
   end
 
   attr :flash, :map, required: true

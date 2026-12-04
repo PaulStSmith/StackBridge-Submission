@@ -72,6 +72,18 @@
 - **Commits:** `a8efb45`.
 - **Looking back:** The real model returned the requested moves in 1.8 seconds in a warm smoke check. Browser preview, acceptance and reload preserved the correct order and completed work. Regression tests cover unknown/self anchors, prerequisite violations and the eight-move bound.
 
+### D6. Follow system appearance with a saved override
+
+- **When:** day 1
+- **Area:** interface, accessibility
+- **Context:** The user requested light/dark appearance with a selector and then replaced the green accent preference with blue.
+- **Options considered:** A light/dark-only toggle; System/Light/Dark with native CSS color-scheme and a saved override.
+- **Choice:** Default to System, use CSS light-dark color tokens, and save a validated appearance cookie. Render the preference on the initial HTML and update it through the existing JavaScript bundle. Use blue accents in both palettes.
+- **Why:** System changes apply automatically, explicit choices survive reloads, and the first render uses the saved scheme without an inline bootstrap script. Trade-off: persistence requires browser cookies.
+- **Agent's role:** Codex selected the native-CSS/cookie approach and incorporated the user's blue-accent correction before implementation.
+- **Commits:** Pending verification; implementing commits use `Decision: D6`.
+- **Looking back:** Browser checks confirmed blue light/dark palettes, saved overrides after reload, selection retained through a LiveView update, and System matching the current dark OS preference. Restored the temporary progress edit used for the update check. All 20 tests and the asset build pass.
+
 ## Anything else
 
 - Official brief, taxonomy, stack tiers and original work-log template are retained in `starter-kit/`.

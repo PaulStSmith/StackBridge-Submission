@@ -28,6 +28,8 @@ Run checks with `.\scripts\mix.ps1 precommit` (or `mix precommit` inside `stack_
 
 ### Using the planner
 
+The header's **Appearance** selector offers **System**, **Light** and **Dark**, with blue accents in both palettes. System is the default and follows OS appearance changes automatically. A browser cookie remembers an explicit choice and applies it on the initial response; choose System to resume following the OS.
+
 1. Choose a goal, enter experience and a daily time budget, then build the path.
 2. Add skills and proficiency. Skills meeting the target disappear from the gap list.
 3. Complete a step and reload: SQLite retains your progress.
