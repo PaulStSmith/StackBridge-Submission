@@ -1,0 +1,39 @@
+name: Verify StackBridge
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stack_bridge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: '29.1.3'
+          elixir-version: '1.20.5'
+      - name: Install dependencies
+        run: |
+          mix local.hex --force
+          mix local.rebar --force
+          mix deps.get
+      - name: Check formatting
+        run: mix format --check-formatted
+      - name: Compile and test
+        run: |
+          MIX_ENV=test mix compile --warnings-as-errors
+          mix test
+      - name: Build browser assets
+        run: |
+          mix assets.setup
+          mix assets.build
+      - name: Verify evidence exporter
+        working-directory: .
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'

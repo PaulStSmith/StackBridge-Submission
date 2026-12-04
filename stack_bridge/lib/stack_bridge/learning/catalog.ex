@@ -81,6 +81,38 @@ defmodule StackBridge.Learning.Catalog do
   @doc "Fetch the curated requirements for a validated goal; unknown goals indicate a caller invariant violation."
   def requirements(goal), do: Map.fetch!(@requirements, goal)
 
+  @doc "Builds goal-scoped requirements, expanding explicit prerequisites before honoring deliberate exclusions."
+  def profile_requirements(profile) do
+    roots = Enum.map(requirements(profile.goal), &elem(&1, 0)) ++ profile.added_requirements
+    base = Map.new(requirements(profile.goal), &{elem(&1, 0), &1})
+
+    roots
+    |> Enum.reduce([], &expand_requirement/2)
+    |> Enum.reject(&(&1 in profile.excluded_requirements))
+    |> Enum.map(&Map.get(base, &1, requirement(&1)))
+  end
+
+  # Visit explicit prerequisites first; the curated dependency graph is acyclic.
+  # Skip previously emitted IDs so shared dependencies produce a single step.
+  defp expand_requirement(id, ordered) do
+    if id in ordered do
+      ordered
+    else
+      prerequisites()
+      |> Map.get(id, [])
+      |> Enum.reduce(ordered, &expand_requirement/2)
+      |> Kernel.++([id])
+    end
+  end
+
+  # Reuse a curated exercise when available. Taxonomy-only additions get an
+  # explicit baseline estimate, not a fabricated organizer learning objective.
+  defp requirement(id) do
+    Enum.find(Enum.flat_map(@requirements, &elem(&1, 1)), &(elem(&1, 0) == id)) ||
+      {id, 2, 60, "Build a small example using #{skill(id)["name"]} for your chosen goal.",
+       "Demonstrate the example and explain the key decisions in your own words."}
+  end
+
   # Explicit learning prerequisites, independent of the taxonomy's parent categories.
   # Return explicit learning dependencies; organizer taxonomy parent IDs describe categories and are never inferred as prerequisites.
   @doc "Return explicit learning dependencies; organizer taxonomy parent IDs describe categories and are never inferred as prerequisites."

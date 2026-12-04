@@ -2,6 +2,22 @@ defmodule StackBridge.Learning.PlannerTest do
   use ExUnit.Case, async: true
   alias StackBridge.Learning.{Catalog, Planner, Profile}
 
+  test "unmodified goals retain their own curated exercises and estimates" do
+    for goal <- Catalog.goal_ids() do
+      assert Catalog.profile_requirements(%Profile{goal: goal}) == Catalog.requirements(goal)
+    end
+  end
+
+  test "custom gaps expand explicit prerequisites and honor deliberate exclusions" do
+    profile = %Profile{added_requirements: ["521"], excluded_requirements: ["233"]}
+    plan = Planner.build(profile)
+    ids = Enum.map(plan.steps, & &1.id)
+    assert "521" in ids and "9" in ids and "7" in ids
+    refute "233" in ids
+    assert Planner.valid_order?(profile, ids)
+    assert length(ids) == length(Enum.uniq(ids))
+  end
+
   test "explicit moves compute the requested order and preserve every completed step" do
     profile = %Profile{skills: %{"233" => 2}, completed: ["functional"]}
 

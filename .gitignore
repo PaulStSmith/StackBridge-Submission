@@ -14,3 +14,6 @@
 /erl_crash.dump
 /priv/static/assets/
 /assets/node_modules/
+__pycache__/
+*.pyc
+/artifacts/

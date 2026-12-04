@@ -11,6 +11,8 @@ defmodule StackBridge.Learning.Profile do
     field :skills, :map, default: %{}
     field :completed, {:array, :string}, default: []
     field :step_order, {:array, :string}, default: []
+    field :added_requirements, {:array, :string}, default: []
+    field :excluded_requirements, {:array, :string}, default: []
     field :lock_version, :integer, default: 1
     timestamps(type: :utc_datetime)
   end

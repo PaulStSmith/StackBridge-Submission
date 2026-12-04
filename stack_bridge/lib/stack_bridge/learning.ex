@@ -1,7 +1,7 @@
 defmodule StackBridge.Learning do
   @moduledoc "Persistence boundary for the local single-user workspace."
   import Ecto.Changeset
-  alias StackBridge.{Repo, Learning.Profile, Learning.Planner}
+  alias StackBridge.{Repo, Learning.Profile, Learning.Planner, Learning.Catalog}
 
   @doc "Returns the saved local profile, or an unsaved profile reserved for workspace ID 1."
   # Load the shared local workspace; an unsaved profile keeps ID 1 for its first insert.
@@ -10,10 +10,59 @@ defmodule StackBridge.Learning do
   @doc "Validates profile edits and rebuilds ordering while retaining completed skill IDs."
   # Validate editable profile fields and reset custom ordering so the changed goal is planned afresh. Completion history is deliberately retained.
   def save_profile(profile, attrs) do
-    profile
-    |> Profile.changeset(attrs)
-    |> put_change(:step_order, [])
-    |> persist()
+    changeset = Profile.changeset(profile, attrs)
+
+    # Custom requirements belong to the selected goal; completed work is global.
+    changeset =
+      if get_field(changeset, :goal) != profile.goal do
+        changeset |> put_change(:added_requirements, []) |> put_change(:excluded_requirements, [])
+      else
+        changeset
+      end
+
+    changeset |> reconcile_order() |> persist()
+  end
+
+  @doc "Includes a known taxonomy skill in this goal, restoring it if previously skipped."
+  def include_requirement(profile, id) do
+    if Catalog.skill(id) do
+      profile
+      |> change(
+        added_requirements: Enum.uniq(profile.added_requirements ++ [id]),
+        excluded_requirements: List.delete(profile.excluded_requirements, id)
+      )
+      |> reconcile_order()
+      |> persist()
+    else
+      {:error, :unknown_skill}
+    end
+  end
+
+  @doc "Skips a requirement for the current goal without deleting its completion evidence."
+  def exclude_requirement(profile, id) do
+    if Enum.any?(Catalog.profile_requirements(profile), &(elem(&1, 0) == id)) do
+      profile
+      |> change(excluded_requirements: Enum.uniq(profile.excluded_requirements ++ [id]))
+      |> reconcile_order()
+      |> persist()
+    else
+      {:error, :unknown_skill}
+    end
+  end
+
+  # Retain surviving accepted positions and append newly relevant steps. If the
+  # merged order violates prerequisites, fall back to the curated dependency order.
+  # Invalid form input must reach the normal changeset error UI, not the planner.
+  defp reconcile_order(%{valid?: false} = changeset), do: changeset
+
+  # Compute against a valid provisional profile; persistence still checks its revision.
+  defp reconcile_order(changeset) do
+    provisional = apply_changes(changeset)
+    order = Enum.map(Planner.build(provisional).steps, & &1.id)
+
+    if provisional.step_order != [] and Planner.valid_order?(provisional, order),
+      do: put_change(changeset, :step_order, order),
+      else: put_change(changeset, :step_order, [])
   end
 
   @doc "Toggles a current step; returns an error for unknown steps or a stale database revision."

@@ -3,6 +3,23 @@ defmodule StackBridgeWeb.PlannerLiveTest do
   import Phoenix.LiveViewTest
   alias StackBridge.Learning
 
+  test "learning requirements can be added, skipped and restored across reloads", %{conn: conn} do
+    {:ok, _} = Learning.save_profile(Learning.get_profile(), %{})
+    {:ok, view, _} = live(conn, ~p"/")
+    view |> element("#requirement-customization summary") |> render_click()
+    view |> form("#requirement-form", requirement: %{skill_id: "13"}) |> render_submit()
+    assert has_element?(view, "#requirement-customization[open]")
+    assert has_element?(view, "#steps-13")
+    view |> element("#complete-13") |> render_click()
+    view |> element("#exclude-13") |> render_click()
+    refute has_element?(view, "#steps-13")
+    assert has_element?(view, "#excluded-13")
+    view |> element("#excluded-13") |> render_click()
+    assert has_element?(view, "#complete-13[aria-pressed=true]")
+    {:ok, reloaded, _} = live(conn, ~p"/")
+    assert has_element?(reloaded, "#complete-13[aria-pressed=true]")
+  end
+
   setup do
     # Restore the default coach client after each test so injected doubles cannot leak into another test.
     on_exit(fn -> Application.delete_env(:stack_bridge, :coach_client) end)

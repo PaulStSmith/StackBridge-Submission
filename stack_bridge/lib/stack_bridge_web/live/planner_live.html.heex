@@ -93,6 +93,41 @@
           <span class="eyebrow">YOUR LEARNING PATH</span><h2>{@goal_name}</h2>
         </div><span class="status-pill">{if @saved?, do: "Saved locally", else: "Preview"}</span>
       </div>
+      <details
+        id="requirement-customization"
+        class="requirement-customization panel"
+        open={@customizing?}
+      >
+        <summary phx-click="toggle_customization">Customize this goal</summary>
+        <p class="helper">
+          Add a skill you want to learn, or skip a step for this goal. Completed work stays recorded. Additions include explicit prerequisites; taxonomy-only skills use a 60-minute baseline estimate.
+        </p>
+        <.form
+          for={@requirement_form}
+          id="requirement-form"
+          phx-submit="include_requirement"
+          class="requirement-form"
+        >
+          <.input
+            field={@requirement_form[:skill_id]}
+            type="select"
+            label="Learning requirement"
+            options={Enum.map(@skills, &{&1["name"], &1["id"]})}
+            class="sb-input"
+          />
+          <button id="include-requirement" class="secondary-button" disabled={!@saved?}>Add to path</button>
+        </.form>
+        <div id="excluded-requirements" phx-update="stream" class="known-skills">
+          <button
+            :for={{dom_id, requirement} <- @streams.excluded}
+            id={dom_id}
+            class="secondary-button"
+            phx-click="restore_requirement"
+            phx-value-id={requirement.id}
+            aria-label={"Restore #{requirement.name} requirement"}
+          >Restore {requirement.name}</button>
+        </div>
+      </details>
       <div id="path-summary" class="summary-grid">
         <div><strong>{@plan.sessions}</strong><span>daily sessions left</span></div><div>
           <strong>{@plan.remaining_minutes}<small> min</small></strong><span>estimated learning time</span>
@@ -139,6 +174,15 @@
               <span>DONE WHEN</span>{step.evidence}
             </div><div class="step-level">
               Your level {step.current} → target {step.target}<span :if={step.done}>Completed · retained when your path changes</span>
+              <button
+                id={"exclude-#{step.id}"}
+                class="skip-step"
+                type="button"
+                phx-click="exclude_requirement"
+                phx-value-id={step.id}
+                disabled={!@saved?}
+                aria-label={"Skip #{step.name} for this goal"}
+              >Skip for this goal</button>
             </div>
           </div>
         </article>

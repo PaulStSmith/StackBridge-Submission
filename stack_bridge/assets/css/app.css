@@ -84,6 +84,14 @@ label { font-size:12px; font-weight:600; color:var(--muted); }
 .path-header { display:flex; justify-content:space-between; align-items:center; margin:0 0 24px; }
 .path-header .eyebrow { margin-bottom:6px; }
 .path-header h2 { font-size:24px; font-weight:600; letter-spacing:-.7px; margin:0; }
+.requirement-customization { padding:14px 18px; margin-bottom:18px; }
+.requirement-customization summary { cursor:pointer; font-weight:600; font-size:12px; color:var(--accent); }
+.requirement-customization .helper { margin:12px 0; }
+.requirement-form { display:flex; gap:12px; align-items:end; }
+.requirement-form>.fieldset { flex:1; }
+.requirement-form>button { margin-bottom:8px; }
+.skip-step { color:var(--muted); text-decoration:underline; text-underline-offset:3px; }
+.skip-step:hover { color:var(--accent); }
 .status-pill { border:1px solid var(--line); background:var(--soft); color:var(--accent); border-radius:20px; padding:5px 10px; font-size:10px; white-space:nowrap; }
 .summary-grid { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--line); background:var(--surface); border-radius:12px; padding:21px 0; margin-bottom:22px; }
 .summary-grid>div { padding:0 24px; border-right:1px solid var(--line); }

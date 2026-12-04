@@ -1,5 +1,12 @@
 import Config
 
+# An explicit demo flag isolates recording data; normal dev/test/prod databases
+# remain unchanged. The path is derived from the project, not arbitrary input.
+if config_env() == :dev and System.get_env("STACKBRIDGE_DEMO") == "true" do
+  config :stack_bridge, StackBridge.Repo,
+    database: Path.expand("../../.tools/stack_bridge_demo.db", __DIR__)
+end
+
 coach_url = System.get_env("STACKBRIDGE_LLM_URL", "http://localhost:11434/v1/chat/completions")
 local_coach? = URI.parse(coach_url).host in ["localhost", "127.0.0.1", "::1"]
 

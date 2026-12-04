@@ -96,6 +96,42 @@
 - **Commits:** `e7a1c93`.
 - **Looking back:** Audited all 94 named Elixir function clauses for documentation, including private helpers and callbacks. Executable-syntax comparison confirms unchanged behavior across 22 edited Elixir files. All 20 tests, formatting, compilation and asset checks pass.
 
+### D8. Close the editable-gap and replanning gaps
+
+- **When:** day 1
+- **Area:** requirements audit, planning, persistence
+- **Context:** The brief permits adding/removing learning requirements, but the UI only edited known proficiencies. Saving a time budget also discarded accepted ordering.
+- **Options considered:** Treat known-skill editing as sufficient; expose explicit goal-scoped additions/skips and reconcile accepted order on edits.
+- **Choice:** Persist added/excluded requirement IDs, reset them when switching goals, include explicit prerequisites for additions, preserve completion, and retain any still-valid accepted order on profile edits.
+- **Why:** Makes requirement customization demonstrable and prevents an unrelated schedule edit from undoing coach work. Trade-off: custom taxonomy skills use a transparent generic exercise and estimate.
+- **Agent's role:** Codex identified both gaps during the requested official-brief audit and implements documented regression-tested fixes.
+- **Commits:** Pending verification; implementing commits use `Decision: D8`.
+- **Looking back:** Automated domain/UI regressions pass; isolated browser checks verified add, skip and restore. Preserved each goal's curated exercises and kept the customization disclosure open across edits. Narrow layout has no horizontal overflow.
+
+### D9. Separate development from reviewed submission artifacts
+
+- **When:** day 1
+- **Area:** submission, privacy, reproducibility
+- **Context:** The checklist requires a public repo and agent evidence; the user also requested a private development repo.
+- **Options considered:** One public working repo; private development plus a reviewed public mirror with identical history.
+- **Choice:** Keep private/public remotes with fast-forward-only pushes. Export allowlisted public conversation messages and tool-call metadata, redact identifiers, and exclude raw outputs, arguments, internal reasoning and injected context.
+- **Why:** Judges retain the real decision chronology without exposing unrelated local or account data. Trade-off: redacted evidence is deliberately less detailed than raw sessions and exports are point-in-time snapshots.
+- **Agent's role:** The user requested both repository visibilities; Codex prepares the privacy-reviewed artifacts and repository checks.
+- **Commits:** Pending verification; implementing commits use `Decision: D9`.
+- **Looking back:** Pending artifact and publication verification.
+
+### D10. Isolate the submission demonstration
+
+- **When:** day 1
+- **Area:** demo, verification, local tooling
+- **Context:** The recording must show real functionality without altering an existing learner profile or exposing unrelated desktop content.
+- **Options considered:** Record the current workspace; run a separate loopback instance with a dedicated synthetic database.
+- **Choice:** Provide an explicitly enabled demo instance on port 4001 with a workspace-local ignored SQLite database. Verify narrow layouts, keyboard access, real-model success and a controlled provider failure.
+- **Why:** Reproducible review/recording without touching the main database. Trade-off: a second local process during demo preparation.
+- **Agent's role:** Codex chooses isolation as part of the requested submission audit and prepares the demonstration artifacts.
+- **Commits:** Pending verification; implementing commits use `Decision: D10`.
+- **Looking back:** Pending demo verification and recording.
+
 ## Anything else
 
 - Official brief, taxonomy, stack tiers and original work-log template are retained in `starter-kit/`.

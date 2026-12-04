@@ -15,8 +15,10 @@ defmodule StackBridgeWeb.PlannerLive do
        goals: Catalog.goals(),
        skills: Enum.sort_by(Catalog.skills(), & &1["name"]),
        skill_form: to_form(%{"skill_id" => "91", "level" => "2"}, as: :skill),
+       requirement_form: to_form(%{"skill_id" => "13"}, as: :requirement),
        coach_form: to_form(%{"request" => ""}, as: :coach),
        proposal: nil,
+       customizing?: false,
        coaching: false,
        coach_error: nil
      )
@@ -27,6 +29,11 @@ defmodule StackBridgeWeb.PlannerLive do
   # Save the profile form through the shared validation and stale-write handling path.
   def handle_event("save_profile", %{"profile" => attrs}, socket) do
     save(socket, attrs)
+  end
+
+  # Keep the native disclosure open across live updates while editing requirements.
+  def handle_event("toggle_customization", _, socket) do
+    {:noreply, assign(socket, customizing?: not socket.assigns.customizing?)}
   end
 
   # Parse a selected proficiency without creating atoms from user input; let domain validation reject unknown skill IDs.
@@ -43,6 +50,21 @@ defmodule StackBridgeWeb.PlannerLive do
   # Remove one declared proficiency and rebuild the path without deleting completion evidence.
   def handle_event("remove_skill", %{"id" => id}, socket) do
     save(socket, %{skills: Map.delete(socket.assigns.profile.skills, id)})
+  end
+
+  # Add or restore a requirement without declaring proficiency in that skill.
+  def handle_event("include_requirement", %{"requirement" => %{"skill_id" => id}}, socket) do
+    update_requirement(socket, Learning.include_requirement(socket.assigns.profile, id))
+  end
+
+  # Deliberate skips are goal-scoped; completion history survives removal/restoration.
+  def handle_event("exclude_requirement", %{"id" => id}, socket) do
+    update_requirement(socket, Learning.exclude_requirement(socket.assigns.profile, id))
+  end
+
+  # Reuse the same include boundary when restoring a skipped card from its chip.
+  def handle_event("restore_requirement", %{"id" => id}, socket) do
+    update_requirement(socket, Learning.include_requirement(socket.assigns.profile, id))
   end
 
   # Toggle a known step and refresh the UI, recovering from stale data instead of silently dropping newer edits.
@@ -159,6 +181,12 @@ defmodule StackBridgeWeb.PlannerLive do
         "The profile changed elsewhere. We've loaded the latest version; please try again."
       )
 
+  # Refresh all derived cards together or recover the latest revision on conflict.
+  defp update_requirement(socket, {:ok, profile}), do: {:noreply, refresh(socket, profile)}
+
+  # Invalid IDs and stale writes never partially update the visible plan.
+  defp update_requirement(socket, {:error, _}), do: {:noreply, recover(socket)}
+
   # Recompute derived state, clear outdated previews, rebuild forms and reset both streams together so cards cannot display stale progress.
   defp refresh(socket, profile) do
     plan = Planner.build(profile)
@@ -169,6 +197,9 @@ defmodule StackBridgeWeb.PlannerLive do
         %{id: id, name: Catalog.skill(id)["name"], level: level}
       end)
       |> Enum.sort_by(& &1.name)
+
+    excluded =
+      Enum.map(profile.excluded_requirements, &%{id: &1, name: Catalog.skill(&1)["name"]})
 
     socket
     |> assign(
@@ -183,6 +214,7 @@ defmodule StackBridgeWeb.PlannerLive do
     )
     |> stream(:known, known, reset: true)
     |> stream(:steps, plan.steps, reset: true)
+    |> stream(:excluded, excluded, reset: true)
   end
 
   # Render the validated final step order as readable names; model IDs have already been checked against the catalog.

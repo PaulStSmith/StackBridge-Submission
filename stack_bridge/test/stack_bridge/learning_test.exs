@@ -2,6 +2,33 @@ defmodule StackBridge.LearningTest do
   use StackBridge.DataCase
   alias StackBridge.Learning
 
+  test "time edits retain accepted order while requirement edits preserve completion" do
+    {:ok, profile} = Learning.save_profile(Learning.get_profile(), %{})
+    order = ["233", "functional", "elixir", "exunit", "ecto", "phoenix"]
+    {:ok, profile} = Learning.apply_order(profile, order)
+    {:ok, profile} = Learning.toggle_step(profile, "233")
+    {:ok, profile} = Learning.save_profile(profile, %{daily_minutes: 60})
+    assert profile.step_order == order
+    {:ok, profile} = Learning.include_requirement(profile, "13")
+    assert "13" in profile.added_requirements
+    {:ok, profile} = Learning.exclude_requirement(profile, "233")
+    assert profile.completed == ["233"]
+    {:ok, profile} = Learning.include_requirement(profile, "233")
+    assert profile.completed == ["233"]
+    {:ok, profile} = Learning.save_profile(profile, %{goal: "frontend"})
+    assert profile.added_requirements == []
+    assert profile.excluded_requirements == []
+    assert Learning.get_profile().completed == ["233"]
+  end
+
+  test "requirement changes reject unknown IDs and stale revisions" do
+    {:ok, profile} = Learning.save_profile(Learning.get_profile(), %{})
+    assert {:error, :unknown_skill} = Learning.include_requirement(profile, "invented")
+    assert {:error, :unknown_skill} = Learning.exclude_requirement(profile, "13")
+    assert {:ok, _} = Learning.include_requirement(profile, "13")
+    assert {:error, _} = Learning.include_requirement(profile, "92")
+  end
+
   test "experience can be cleared without violating persistence constraints" do
     {:ok, profile} = Learning.save_profile(Learning.get_profile(), %{experience: "APIs"})
     assert {:ok, updated} = Learning.save_profile(profile, %{experience: ""})

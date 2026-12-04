@@ -11,7 +11,7 @@ defmodule StackBridge.Learning.Planner do
   """
   # Derive gaps, estimated effort, ordering and next work from a validated profile without I/O or mutation.
   def build(profile) do
-    requirements = Catalog.requirements(profile.goal)
+    requirements = Catalog.profile_requirements(profile)
 
     # Separate already-covered requirements from gaps using each goal's target proficiency.
     {covered, missing} =
