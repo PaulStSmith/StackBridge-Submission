@@ -169,6 +169,13 @@
 - **Trade-offs:** Some skills are concepts without an official logo. A light sticker face keeps original logo colors readable in both themes; visible names carry accessibility labels.
 - **Agent's role:** Codex researches the source/license, maps artwork, implements shared library/studio badges and checks coverage and responsive rendering.
 
+### D16. Start Azure hosting on an explicit free plan
+
+- **Context/options:** User selected Azure, byteforge.biz and free tiers, asking Codex to inspect the signed-in ByteForge CLI account. Compared App Service F1 with consumption hosting that can charge beyond free grants.
+- **Choice:** Isolated rg-stackbridge-free / asp-stackbridge-free in Canada Central, explicitly F1 Linux. Use explicit subscription targeting without changing the user's default account.
+- **Trade-offs:** Free hosting has quotas and no native custom-domain binding; the public hostname approach remains to be configured. The subscription is pay-as-you-go, so no paid registry, database or hosting fallback is authorized. External free PostgreSQL requires the user's choice.
+- **Agent's role:** Codex verified account access, existing SKUs, supported locations and official guidance; created the free plan and read back F1 / Free. Application deployment, email and live OAuth remain pending.
+
 ## Anything else
 
 - Official brief, taxonomy, stack tiers and original work-log template are retained in `starter-kit/`.
