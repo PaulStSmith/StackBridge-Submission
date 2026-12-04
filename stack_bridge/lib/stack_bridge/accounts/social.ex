@@ -1,7 +1,7 @@
 defmodule StackBridge.Accounts.Social do
   @moduledoc "Maps validated provider claims to accounts without silently merging matching emails."
   alias StackBridge.{Accounts, Repo}
-  alias StackBridge.Accounts.{Identity, Scope, User}
+  alias StackBridge.Accounts.{Identity, Scope, User, Profile}
 
   @doc "Logs in a stable identity, creates a new account, or explicitly links a recently authenticated account."
   def authenticate(provider, claims, scope \\ nil) do
@@ -32,17 +32,20 @@ defmodule StackBridge.Accounts.Social do
   defp subject(_, _), do: {:error, :invalid_subject}
 
   # Explicit linking requires recent authentication; email matching is irrelevant here.
-  defp resolve(identity, provider, subject, _claims, %Scope{user: user}) do
+  defp resolve(identity, provider, subject, claims, %Scope{user: user}) do
     cond do
       not Accounts.sudo_mode?(user) -> {:error, :reauthenticate}
       identity && identity.user_id != user.id -> {:error, :already_linked}
-      identity -> {:ok, user}
-      true -> insert_identity(user, provider, subject)
+      identity -> refresh_photo(identity, provider, claims, user)
+      true -> insert_identity(user, provider, subject, claims)
     end
   end
 
   # An identity only authenticates its recorded owner, never another matching email.
-  defp resolve(%Identity{user: user}, _, _, _, nil), do: confirmed(user)
+  defp resolve(%Identity{user: user} = identity, provider, _, claims, nil) do
+    with {:ok, user} <- refresh_photo(identity, provider, claims, user), do: confirmed(user)
+  end
+
   # Creating a new provider account and its identity is a single transaction.
   defp resolve(nil, provider, subject, claims, nil) do
     Repo.transact(fn ->
@@ -57,6 +60,13 @@ defmodule StackBridge.Accounts.Social do
 
         true ->
           changeset = User.email_changeset(%User{}, attrs)
+          # Import a bounded display name only on creation; later sign-ins preserve user edits.
+          name = claims["name"]
+
+          changeset =
+            if is_binary(name),
+              do: Ecto.Changeset.put_change(changeset, :name, String.slice(name, 0, 100)),
+              else: changeset
 
           changeset =
             if claims["email_verified"] == true,
@@ -64,7 +74,7 @@ defmodule StackBridge.Accounts.Social do
               else: changeset
 
           with {:ok, user} <- Repo.insert(changeset),
-               {:ok, _} <- Repo.insert(Identity.changeset(user, provider, subject)) do
+               {:ok, _} <- Repo.insert(identity_changeset(user, provider, subject, claims)) do
             {:ok, user}
           end
       end
@@ -81,8 +91,25 @@ defmodule StackBridge.Accounts.Social do
   defp confirmed(user), do: {:ok, user}
 
   # A database uniqueness constraint closes concurrent linking races.
-  defp insert_identity(user, provider, subject) do
-    case Repo.insert(Identity.changeset(user, provider, subject)) do
+  defp insert_identity(user, provider, subject, claims) do
+    case Repo.insert(identity_changeset(user, provider, subject, claims)) do
+      {:ok, _} -> {:ok, user}
+      error -> error
+    end
+  end
+
+  # Photo claims are untrusted URLs even after identity validation; restrict image hosts.
+  defp identity_changeset(user, provider, subject, claims) do
+    Identity.changeset(user, provider, subject)
+    |> Ecto.Changeset.put_change(:avatar_url, Profile.provider_photo(provider, claims["picture"]))
+  end
+
+  # Refresh provider artwork without changing the selected avatar or stored display name.
+  defp refresh_photo(identity, provider, claims, user) do
+    identity
+    |> Ecto.Changeset.change(avatar_url: Profile.provider_photo(provider, claims["picture"]))
+    |> Repo.update()
+    |> case do
       {:ok, _} -> {:ok, user}
       error -> error
     end

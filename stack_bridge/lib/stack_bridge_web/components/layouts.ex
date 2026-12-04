@@ -24,7 +24,9 @@ defmodule StackBridgeWeb.Layouts do
             :if={@current_scope}
             navigate={~p"/users/settings"}
             aria-label={"Account for #{@current_scope.user.email}"}
-          >Account</.link>
+            class="profile-avatar-link"
+            title="Your profile"
+          ><.avatar user={@current_scope.user} /></.link>
           <.link :if={@current_scope} href={~p"/users/log-out"} method="delete">Log out</.link>
           <.link :if={!@current_scope} navigate={~p"/users/log-in"}>Sign in</.link>
         </nav>
@@ -43,16 +45,32 @@ defmodule StackBridgeWeb.Layouts do
         </div>
       </div>
     </header>
+
     <main class="site-main">{render_slot(@inner_block)}</main>
+
     <footer class="site-footer">
       <nav aria-label="About and policies" class="flex gap-4">
-        <.link navigate={~p"/about"}>About</.link>
-        <.link navigate={~p"/privacy"}>Privacy</.link>
+        <.link navigate={~p"/about"}>About</.link> <.link navigate={~p"/privacy"}>Privacy</.link>
         <.link navigate={~p"/terms"}>Terms</.link>
       </nav>
+
       <span>Built for the next thing you want to build.</span><span>StackBridge / Proxify Hackathon 2026</span>
     </footer>
     <.flash_group flash={@flash} />
+    """
+  end
+
+  attr :user, :any, required: true
+
+  @doc "Render a circular selected photo with local initials underneath as a loading/error fallback."
+  def avatar(assigns) do
+    assigns = assign(assigns, :avatar_url, StackBridge.Accounts.Profile.avatar_url(assigns.user))
+
+    ~H"""
+    <span class="profile-avatar">
+      <span>{StackBridge.Accounts.Profile.initials(@user)}</span>
+      <img :if={@avatar_url} src={@avatar_url} alt="" referrerpolicy="no-referrer" />
+    </span>
     """
   end
 
@@ -65,8 +83,7 @@ defmodule StackBridgeWeb.Layouts do
     <nav id="breadcrumbs" class="study-breadcrumb" aria-label="Breadcrumb">
       <.link navigate={~p"/"}>My path</.link><span aria-hidden="true">/</span>
       <.link :if={@in_library} navigate={~p"/library"}>Library</.link>
-      <span :if={@in_library} aria-hidden="true">/</span>
-      <span aria-current="page">{@current}</span>
+      <span :if={@in_library} aria-hidden="true">/</span> <span aria-current="page">{@current}</span>
     </nav>
     """
   end
@@ -92,6 +109,7 @@ defmodule StackBridgeWeb.Layouts do
     """
   end
 
+  attr :linked, :list, default: []
   attr :intent, :string, default: "login", values: ~w(login link)
 
   @doc "Renders configured social providers with CSRF-protected POST initiation."
@@ -99,13 +117,27 @@ defmodule StackBridgeWeb.Layouts do
     assigns = assign(assigns, :providers, StackBridge.Accounts.OAuth.providers())
 
     ~H"""
-    <div :if={@providers != []} id={"social-#{@intent}"} class="social-providers">
+    <div
+      :if={@providers != []}
+      id={"social-#{@intent}"}
+      class={["social-providers", @intent == "link" && "provider-connections"]}
+    >
       <.link
         :for={provider <- @providers}
         id={"oauth-#{@intent}-#{provider.id}"}
         href={~p"/auth/#{provider.id}?intent=#{@intent}"}
         method="post"
-        class="secondary-button"
+        class={if @intent == "link", do: "provider-connection", else: "secondary-button"}
+        aria-label={
+          if provider.id in @linked,
+            do: "#{provider.name} connected; reconnect",
+            else: "#{if @intent == "link", do: "Connect", else: "Continue with"} #{provider.name}"
+        }
+        title={
+          if provider.id in @linked,
+            do: "#{provider.name} connected",
+            else: "Connect #{provider.name}"
+        }
       >
         <img
           src={~p"/images/auth/#{provider.id <> ".svg"}"}
@@ -113,8 +145,15 @@ defmodule StackBridgeWeb.Layouts do
           width="20"
           height="20"
           class="provider-logo"
-        />
-        {if @intent == "link", do: "Connect", else: "Continue with"} {provider.name}
+        /> <span :if={@intent == "login"}>Continue with {provider.name}</span>
+        <span
+          :if={@intent == "link" and provider.id in @linked}
+          class="provider-check"
+          aria-hidden="true"
+        >&#10003;</span>
+        <span :if={@intent == "link"} class="sr-only">{provider.name}: {if provider.id in @linked,
+          do: "connected",
+          else: "not connected"}</span>
       </.link>
     </div>
     """
@@ -148,6 +187,7 @@ defmodule StackBridgeWeb.Layouts do
           aria-label="Dismiss notification"
         ><.icon name="hero-x-mark" class="size-4" /></button>
       </div>
+
       <div
         id="connection-status"
         hidden

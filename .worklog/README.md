@@ -11,19 +11,16 @@
 
 ## Decisions
 ### D1. Build StackBridge with Phoenix LiveView
-
 - **When:** day 1; **Area:** architecture, interface, agent setup
 - **Context:** Deliver five demonstrated capabilities in the assigned Far tier within five days. **Options considered:** Rust web service; Elixir with Phoenix LiveView. **Choice:** Elixir, LiveView, Ecto and SQLite; a local single-user flow first. **Why:** One language for domain and interactive UI, simple local persistence. Trade-off: learn functional design and BEAM tooling; local scope excludes production multi-user access.
 - **Agent's role:** Codex recommended this stack and a planner that adapts while preserving progress. The user chose Elixir and StackBridge and authorized setup, implementation, decisions and commits. **Commits:** `633d9fa`, `81e899f`, `a4759db`. **Looking back:** The generated app runs locally and profile/progress flows work in the browser. LiveView kept interactions in Elixir.
 
 ### D2. Keep planning deterministic and preserve evidence
-
 - **When:** day 1; **Area:** data, planning, testing
 - **Context:** Taxonomy parents are categories, while learning order and proficiency need explicit rules. **Options considered:** Ask an LLM to invent the whole path; use curated goal requirements and deterministic planning. **Choice:** Pure planner over the supplied taxonomy plus explicit Elixir extensions; Ecto stores profiles and completed skill IDs in SQLite. **Why:** Repeatable gaps, transparent estimates, progress survives goal changes and provider outages. Trade-off: a small curated goal catalog rather than arbitrary goals at launch.
 - **Agent's role:** Codex separated taxonomy from prerequisites and designed persistence and regression checks; the user delegated implementation choices. **Commits:** `81e899f`, `a4759db`. **Looking back:** Persistence, gap estimates, empty plans and stale-edit regression tests pass; a small catalog kept behavior explainable.
 
 ### D3. Make adaptation explicit and recoverable
-
 - **When:** day 1; **Area:** interface, agent feature
 - **Context:** A useful coach must change the plan without losing work or blocking the UI when its provider fails.
 - **Options considered:** Chat-only advice; automatic plan rewriting; validated reorder proposals with explicit acceptance.
@@ -31,7 +28,6 @@
 - **Agent's role:** Codex chose the bounded contract, timeout and failure UX, and implemented the LiveView flow under the user's delegated scope. **Commits:** `a4759db`. **Looking back:** All 18 automated tests pass, including malformed output, invalid ordering, acceptance and stale proposals. Browser verification confirmed persistence and unavailable-provider recovery. Live provider success still needs an available model.
 
 ### D4. Verify the coach against local inference
-
 - **When:** day 1; **Area:** agent integration, verification
 - **Context:** Test doubles verified safety, but a real model response and browser acceptance were still untested.
 - **Options considered:** Paid remote API; local Qwen3 4B; local Qwen2.5 7B Instruct after positional-reliability failures with the smaller model.
@@ -192,6 +188,9 @@
 ### D25. Use an email-first login card
 
 - **Choice/agent:** User specified email then password/link alternatives, Remember me, Change email and provider logos. Codex implemented explicit card state without account-existence lookup on advancement; link delivery uses the server-selected email, sudo identity stays pinned, and the controller retains password/cookie handling. Provider marks use neutral backing for both themes. Link confirmation retains its own device-session choice. 154 tests pass, with format/warnings-as-errors and dual-adapter/container CI. Azure release fcef822 verified both steps in light/dark, provider artwork, Change email, live invalid-password retry and empty-password link delivery to the approved mailbox; health 204. Appearance restored to System.
+
+### D26. Make profiles and avatar sharing explicit
+- **Choice/agent:** User requested an avatar instead of Account, editable name/email, circular upload fitting, social photos/Gravatar and checked provider logos. Codex kept the existing authenticated settings route and recent-authentication boundary, added optional name and bounded database-backed PNG crops, browser-only original decoding, explicit avatar source selection with initials default, and independent Google/GitHub/Microsoft links. Alternatives: public file hosting or automatic external avatars; database crops avoid new infrastructure and opt-in avoids unsolicited image tracking. Basic Microsoft scopes may not provide a picture; no extra permissions requested. Passwords remain salted hashes and email changes retain verification. Expanded the privacy notice around actual processing, processors/regions, optional image requests, rights and retention limits rather than claiming data is non-personal. Automated and live verification is recorded in docs/verification.md.
 
 ## Anything else
 

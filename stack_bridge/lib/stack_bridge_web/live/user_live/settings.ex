@@ -4,6 +4,7 @@ defmodule StackBridgeWeb.UserLive.Settings do
   on_mount {StackBridgeWeb.UserAuth, :require_sudo_mode}
 
   alias StackBridge.Accounts
+  alias StackBridge.Accounts.Profile
 
   @impl true
   @doc "Render the account form inside the shared, scope-aware application layout."
@@ -13,10 +14,68 @@ defmodule StackBridgeWeb.UserLive.Settings do
       <section class="auth-card panel">
         <div class="text-center">
           <.header>
-            Account Settings
-            <:subtitle>Manage your account email address and password settings</:subtitle>
+            Your profile
+            <:subtitle>Your name, photo and ways to sign in</:subtitle>
           </.header>
         </div>
+
+        <div class="profile-preview"><Layouts.avatar user={@current_scope.user} /></div>
+        <.form for={@profile_form} id="profile-form" phx-submit="save_profile">
+          <.input
+            class="sb-input"
+            field={@profile_form[:name]}
+            label="Name"
+            autocomplete="name"
+            maxlength="100"
+          />
+          <.button class="primary-button">Save name</.button>
+        </.form>
+
+        <h2>Profile picture</h2>
+        <.form for={@avatar_form} id="avatar-source-form" phx-submit="select_avatar">
+          <.input
+            class="sb-input"
+            field={@avatar_form[:source]}
+            type="select"
+            label="Picture source"
+            options={@avatar_options}
+          />
+          <p class="helper">
+            Gravatar is optional. Selecting it shares an email-derived hash and your connection information with Gravatar. Social photos load from the selected provider. Initials stay local.
+          </p>
+          <.button class="secondary-button">Use selected picture</.button>
+        </.form>
+        <div id="avatar-cropper" phx-hook="AvatarCropper" phx-update="ignore" class="avatar-cropper">
+          <label for="avatar-file">Upload a picture</label>
+          <input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp" />
+          <p class="helper">
+            PNG, JPEG or WebP, up to 5 MB. Your original stays on this device; only the square crop is saved and displayed as a circle.
+          </p>
+          <div data-crop-controls hidden>
+            <canvas width="256" height="256" class="crop-preview" aria-label="Circular crop preview" />
+            <label>Zoom<input data-zoom type="range" min="1" max="3" step="0.01" value="1" /></label>
+            <label>Horizontal position<input
+              data-x
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0.5"
+            /></label>
+            <label>Vertical position<input
+              data-y
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0.5"
+            /></label>
+            <button type="button" class="primary-button" data-save>Save cropped picture</button>
+            <button type="button" class="secondary-button" data-cancel>Cancel</button>
+          </div>
+          <p data-crop-status role="status" class="helper" />
+        </div>
+        <div class="auth-divider" />
 
         <.form for={@email_form} id="email_form" phx-submit="update_email" phx-change="validate_email">
           <.input
@@ -35,7 +94,11 @@ defmodule StackBridgeWeb.UserLive.Settings do
         <p class="helper">
           Connect a provider to use it with this account. Matching email addresses never merge accounts automatically.
         </p>
-        <Layouts.social_sign_in intent="link" /> <div class="auth-divider" />
+        <Layouts.social_sign_in intent="link" linked={@linked_providers} />
+        <p class="helper">
+          A green check means connected. You can connect Google, GitHub and Microsoft to this same account. Select an unchecked logo to connect it.
+        </p>
+        <div class="auth-divider" />
         <.form
           for={@password_form}
           id="password_form"
@@ -105,6 +168,7 @@ defmodule StackBridgeWeb.UserLive.Settings do
       |> assign(:email_form, to_form(email_changeset))
       |> assign(:password_form, to_form(password_changeset))
       |> assign(:trigger_submit, false)
+      |> profile_assigns(user)
 
     {:ok, socket}
   end
@@ -172,4 +236,62 @@ defmodule StackBridgeWeb.UserLive.Settings do
         {:noreply, assign(socket, password_form: to_form(changeset, action: :insert))}
     end
   end
+
+  # Save only the display name; email verification remains a separate protected action.
+  def handle_event("save_profile", %{"user" => attrs}, socket) do
+    case Profile.update(socket.assigns.current_scope, attrs) do
+      {:ok, user} ->
+        {:noreply, socket |> profile_assigns(user) |> put_flash(:info, "Profile saved.")}
+
+      {:error, changeset} ->
+        {:noreply, assign(socket, :profile_form, to_form(changeset, action: :update))}
+    end
+  end
+
+  # Avatar source values are checked against identities owned by the authenticated scope.
+  def handle_event("select_avatar", %{"avatar" => %{"source" => source}}, socket) do
+    avatar_result(socket, Profile.select_avatar(socket.assigns.current_scope, source))
+  end
+
+  # Cropping is client-side; the domain validates the bounded image before persistence.
+  def handle_event("save_crop", %{"avatar_data" => data}, socket) do
+    avatar_result(socket, Profile.save_crop(socket.assigns.current_scope, data))
+  end
+
+  # Refresh the header and profile from the persisted user, retaining recent authentication.
+  defp profile_assigns(socket, user) do
+    scope = %{socket.assigns.current_scope | user: user}
+    identities = Profile.identities(scope)
+
+    providers =
+      for i <- identities,
+          i.avatar_url != nil,
+          do: {String.capitalize(i.provider) <> " photo", i.provider}
+
+    upload = if user.avatar_png, do: [{"Uploaded crop", "upload"}], else: []
+
+    socket
+    |> assign(:current_scope, scope)
+    |> assign(:profile_form, to_form(Profile.change(user)))
+    |> assign(:avatar_form, to_form(%{"source" => user.avatar_source}, as: :avatar))
+    |> assign(
+      :avatar_options,
+      [{"Initials", "initials"}, {"Gravatar", "gravatar"}] ++ providers ++ upload
+    )
+    |> assign(:linked_providers, Enum.map(identities, & &1.provider))
+  end
+
+  # Report persistence success without navigating away or discarding a useful crop editor.
+  defp avatar_result(socket, {:ok, user}),
+    do: {:noreply, socket |> profile_assigns(user) |> put_flash(:info, "Profile picture saved.")}
+
+  # Invalid source or image data produces a generic recoverable error, never a crash.
+  defp avatar_result(socket, {:error, _}),
+    do:
+      {:noreply,
+       put_flash(
+         socket,
+         :error,
+         "Could not save that picture. Choose a valid image and try again."
+       )}
 end

@@ -23,7 +23,15 @@ config :swoosh, :api_client, false
 
 # Authentication callback parameters are credentials, even before validation.
 # Keep them out of Phoenix's parameter logging alongside ordinary passwords.
-config :phoenix, :filter_parameters, ["password", "token", "code", "state", "client_secret"]
+config :phoenix, :filter_parameters, [
+  "password",
+  "token",
+  "code",
+  "state",
+  "client_secret",
+  "avatar_data",
+  "avatar_png"
+]
 
 config :stack_bridge, :scopes,
   user: [

@@ -5,6 +5,44 @@ defmodule StackBridgeWeb.UserLive.SettingsTest do
   import Phoenix.LiveViewTest
   import StackBridge.AccountsFixtures
 
+  test "provider logos display checks for all three linked identities", %{conn: conn} do
+    previous = Application.get_env(:stack_bridge, :oauth_providers, %{})
+    # Isolate synthetic provider configuration and restore it even if an assertion fails.
+    on_exit(fn -> Application.put_env(:stack_bridge, :oauth_providers, previous) end)
+
+    configured =
+      Map.new(~w(google github microsoft), &{&1, [client_id: "test", client_secret: "test"]})
+
+    Application.put_env(:stack_bridge, :oauth_providers, configured)
+    user = user_fixture() |> Map.put(:authenticated_at, DateTime.utc_now(:second))
+    scope = StackBridge.Accounts.Scope.for_user(user)
+
+    for provider <- ~w(google github microsoft) do
+      claims = %{"sub" => "profile-#{provider}", "tid" => "tenant"}
+      assert {:ok, _} = StackBridge.Accounts.Social.authenticate(provider, claims, scope)
+    end
+
+    {:ok, view, _} = conn |> log_in_user(user) |> live(~p"/users/settings")
+
+    for provider <- ~w(google github microsoft) do
+      assert has_element?(view, "#oauth-link-#{provider} .provider-check")
+      assert has_element?(view, "#oauth-link-#{provider} img")
+    end
+  end
+
+  test "profile name and avatar controls persist without changing email", %{conn: conn} do
+    user = user_fixture()
+    {:ok, view, _} = conn |> log_in_user(user) |> live(~p"/users/settings")
+    assert has_element?(view, ".profile-avatar-link")
+    assert has_element?(view, "#avatar-cropper canvas")
+    view |> form("#profile-form", user: %{name: "Ada Lovelace"}) |> render_submit()
+    assert Accounts.get_user!(user.id).name == "Ada Lovelace"
+    assert Accounts.get_user!(user.id).email == user.email
+    view |> form("#avatar-source-form", avatar: %{source: "gravatar"}) |> render_submit()
+    assert has_element?(view, ".profile-avatar img[src^='https://www.gravatar.com/avatar/']")
+    assert Accounts.get_user!(user.id).avatar_source == "gravatar"
+  end
+
   describe "Settings page" do
     test "renders settings page", %{conn: conn} do
       {:ok, _lv, html} =
