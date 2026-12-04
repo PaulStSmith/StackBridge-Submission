@@ -176,6 +176,13 @@
 - **Trade-offs:** Free hosting has quotas and no native custom-domain binding; the public hostname approach remains to be configured. The subscription is pay-as-you-go, so no paid registry, database or hosting fallback is authorized. External free PostgreSQL requires the user's choice.
 - **Agent's role:** Codex verified account access, existing SKUs, supported locations and official guidance; created the free plan and read back F1 / Free. Application deployment, email and live OAuth remain pending.
 
+### D17. Use minimum paid hosting for the custom domain
+
+- **Context/options:** User explicitly authorized the minimum hosting upgrade needed for a native Azure custom domain, superseding D16's free-only hosting constraint.
+- **Choice:** Upgrade only StackBridge's existing Linux plan to Basic B1, one instance. Retain resource names to preserve identity; no other app plans are changed.
+- **Trade-offs:** Canada Central Linux retail rate checked at USD 0.018/hour, about USD 13.14 per 730 hours before tax and other services. This authorizes hosting only, not paid database, registry, email or inference services.
+- **Agent's role:** Codex checked official custom-domain/certificate requirements and regional retail pricing, applied the requested upgrade and read back B1 / Basic / capacity 1 / Ready. Domain binding and application deployment still require the web app and its dependencies.
+
 ## Anything else
 
 - Official brief, taxonomy, stack tiers and original work-log template are retained in `starter-kit/`.
