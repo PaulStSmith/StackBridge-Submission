@@ -183,6 +183,13 @@
 - **Trade-offs:** Canada Central Linux retail rate checked at USD 0.018/hour, about USD 13.14 per 730 hours before tax and other services. This authorizes hosting only, not paid database, registry, email or inference services.
 - **Agent's role:** Codex checked official custom-domain/certificate requirements and regional retail pricing, applied the requested upgrade and read back B1 / Basic / capacity 1 / Ready. Domain binding and application deployment still require the web app and its dependencies.
 
+### D18. Publish a traceable deployment image
+
+- **Context/options:** User asked to finish deployment after authorizing B1 hosting. Compared paid Azure registry with GitHub Container Registry for the public submission source.
+- **Choice:** Explicit main-branch image publishing from the public repository, tagged by full source commit and labeled with provenance; runtime secrets stay out of builds. Use the existing B1 plan for the isolated web application.
+- **Trade-offs:** New GitHub packages start private; anonymous image access must be enabled and verified before Azure can pull without a credential. Database, email and live provider access remain separate deployment dependencies.
+- **Agent's role:** Codex prepares the release workflow, verifies the ByteForge tenant through an explicitly scoped Graph token and configures public hostname/provider callbacks within the user's deployment request.
+
 ## Anything else
 
 - Official brief, taxonomy, stack tiers and original work-log template are retained in `starter-kit/`.
