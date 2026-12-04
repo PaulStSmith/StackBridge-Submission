@@ -130,7 +130,7 @@
 - **Why:** Reproducible review/recording without touching the main database. Trade-off: a second local process during demo preparation.
 - **Agent's role:** Codex chooses isolation as part of the requested submission audit and prepares the demonstration artifacts.
 - **Commits:** `f3fa990`.
-- **Looking back:** Isolated requirement editing and narrow layout verified; keyboard spot check passed. Post-reboot real-model check passed. Recording remains pending: the native selection overlay is not reliably accessible to desktop automation.
+- **Looking back:** User requested a preview before recording and TTS narration. Live rehearsal took 1:11; real proposal first observed after 13.544 seconds. Saved a 2:40 cue plan and clean narration script; audio and recording remain pending. Failure was not part of this rehearsal. Native recording selection is not reliably accessible to automation.
 
 ## Anything else
 

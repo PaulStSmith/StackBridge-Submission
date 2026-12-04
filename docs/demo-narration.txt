@@ -1,0 +1,13 @@
+StackBridge helps developers move toward a new stack without starting their learning plan from zero.
+
+Here, I'm a C sharp API developer learning to build an Elixir web application. I choose my goal, describe my experience, and set a daily budget of thirty minutes. I add Git at working proficiency. StackBridge saves this profile locally, so the plan starts with what I already know.
+
+The path separates covered skills from the gaps ahead. Git is already covered. The requirements use Proxify's skill taxonomy, with learning prerequisites defined explicitly. I can also customize this goal: add SQLite, skip it, and restore it without erasing completed work.
+
+Each step includes a practical exercise, an estimated duration, and a concrete definition of done. Completing functional programming updates the remaining effort and makes Elixir the next unfinished step. The estimates are planning guides, rather than promises about how quickly someone will learn.
+
+Now I ask the coach to move ExUnit immediately after Elixir and put Phoenix last. This request goes to a real local model through Ollama. While it responds, the existing plan remains usable. The model proposes moves, and Elixir code computes and validates the resulting order. Here is the proposed path. It has not been applied yet. I review the sequence before choosing to accept it.
+
+After acceptance, I increase my daily budget to sixty minutes and reload. My experience, skills, completed step, and accepted ordering are still here. Elixir is followed by ExUnit, Phoenix is last, and the remaining work is spread across fewer daily sessions.
+
+The interface offers light and dark themes, or follows the system's appearance. Built with Elixir, Phoenix LiveView, Ecto, and SQLite, StackBridge keeps progress visible and puts the learner in control of changes.

@@ -1,15 +1,45 @@
-# Three-minute screen recording
+# StackBridge demo: rehearsal and narration cues
 
-Record the application only, with synthetic data, no personal browser chrome, and a real local Ollama model. Keep the final video below 3:00; target 2:40 to leave margin. These are actions to demonstrate, not claims to overlay on a static mockup.
+Status: rehearsed live on December 4, 2026; no recording or narration audio created. The user requested a preview before recording. Use only the application, synthetic data and the real local model.
 
-| Time | On-screen action | What it proves |
-|---|---|---|
-| 0:00–0:20 | Show StackBridge. Enter experience, Elixir web goal, 30 minutes/day. Add Git level 2 and build the path. | Stored skill profile, experience, goal and proficiency |
-| 0:20–0:45 | Point to covered Git and remaining gaps. Expand Customize this goal; add Docker, skip it, then restore it. | Taxonomy-backed gap analysis and editable requirements |
-| 0:45–1:05 | Show exercises, DONE WHEN criteria, minutes and sessions. Complete functional programming; show Elixir as next. | Learning path and progress |
-| 1:05–1:35 | Ask: “Move ExUnit immediately after Elixir and put Phoenix last.” Show the real proposal and unchanged current path; accept. | LLM does real work, deterministic validation, explicit acceptance |
-| 1:35–1:55 | Change daily minutes to 60. Reload: show retained order/completion and reduced session count. | Changes persist without losing progress |
-| 1:55–2:25 | Exercise a real provider failure in the isolated demo configuration; show the recoverable message and continue marking/undoing a demo step. | LLM failure does not break core functionality |
-| 2:25–2:40 | Switch light/dark or System. Briefly show README, decision log and tests if time remains. | Extension and reviewability |
+## Measured rehearsal
 
-Prefer a fresh isolated demo database so recording never modifies an existing learner's workspace. Warm the model before recording. Do not fabricate a success response or edit the UI to pretend a model is connected. A hosted video URL remains necessary in the submission form.
+Elapsed wall-clock times include desktop-tool round trips, commentary and a failed automation attempt to check a button as an HTML checkbox. That attempt did not change progress; clicking the button succeeded. These are observed rehearsal timings, not a finished video duration or fresh-profile benchmark.
+
+| Milestone | Elapsed |
+|---|---:|
+| Save experience on the existing synthetic profile | 0:01 |
+| Add SQLite to the path | 0:12 |
+| Skip/restore SQLite; complete functional programming | 0:33 |
+| Send real coach request | 0:41 |
+| Valid proposal visibly available | 0:53 |
+| Accept, change daily minutes to 60 and reload | 1:04 |
+| Show light theme and return to System | 1:11 |
+
+The proposal was first observed 13.544 seconds after submitting the request. This includes observation overhead, not exact inference latency. Git level 2 and Docker were already present. The rehearsal added SQLite, retained completion and accepted order after reload, and reduced the remaining schedule from 17 to 9 sessions when the budget doubled. Provider failure was not exercised in this rehearsal; previous failure checks remain documented in `verification.md`.
+
+## Narrated recording plan: 2:40
+
+Use `demo-narration.txt` as clean TTS input. Render each paragraph separately so pauses align with the cues below. Start around 140 words per minute; measure actual duration after synthesis. Hold each screen until its spoken section finishes. The 2:40 plan is a target, not a measured audio duration, leaving 20 seconds below the submission limit.
+
+The script contains 287 whitespace-delimited words: about 123 seconds at 140 words per minute, leaving about 37 seconds for screen holds and model latency. This is a calculation, not synthesized audio. Pronunciation hints for the eventual TTS engine: C# is written as “C sharp”; pronounce API as letters and ExUnit as “ex unit.” Audition SQLite and Proxify before rendering the final track.
+
+| Time | Screen action | Narration paragraph |
+|---|---|---:|
+| 0:00–0:12 | Show the header and starting-point form. | 1 |
+| 0:12–0:37 | Enter C# API developer experience, choose Elixir web, set 30 minutes. Add Git at level 2, then save. Keep the saved values visible. | 2 |
+| 0:37–0:59 | Show covered Git and gaps. Expand customization; select SQLite, add it, skip it, then restore it. | 3 |
+| 0:59–1:20 | Show an exercise, DONE WHEN and estimates. Complete functional programming; show Elixir as next. | 4 |
+| 1:20–2:01 | Enter “Move ExUnit immediately after Elixir and put Phoenix last.” Submit; hold while the real model responds. Show the preview and original order before accepting. | 5 |
+| 2:01–2:24 | Accept, set 60 minutes/day, save and reload. Show completed functional programming, Elixir followed by ExUnit, and Phoenix last. | 6 |
+| 2:24–2:40 | Switch Light, Dark, then System. Finish on the overview. | 7 |
+
+## Preparation and honesty checks
+
+- Use the isolated port-4001 workspace. Prepare a fresh synthetic profile before the final take; the rehearsal workspace already contains Git, Docker, SQLite, completion and accepted order. Do not reset the main database.
+- Warm Ollama, but show the actual request, response and acceptance. If a call fails or exceeds the coach scene, retake or adjust the edit; never fabricate a proposal.
+- Capture the application viewport only. Scroll to the theme selector before switching; locator-driven rehearsal selection changed the theme while the selector was outside the viewport.
+- The script describes local single-user scope and curated prerequisites. Taxonomy category parents are not learning prerequisites.
+- The main take demonstrates all five capabilities and appearance. It does not show provider failure. To add failure, rehearse a controlled failure in the isolated instance, shorten other scenes, and revise cues and narration. Do not label it rehearsed until observed.
+- No source tour, test-output tour, slides or title cards are needed in this application-only take. The repository contains decisions, CI and sanitized agent evidence.
+- After synthesis, measure every paragraph and the assembled track; adjust pauses before recording. Verify the exported video is below 3:00 and actions remain legible.
