@@ -153,7 +153,7 @@
 - **Choice:** Phoenix email-link auth with optional passwords after confirmation; scope every profile read/write to the authenticated owner. Preserve legacy unowned data without auto-claiming it. Use PostgreSQL in production, SQLite locally, SMTP delivery and a reproducible release.
 - **Trade-offs:** Cross-device use needs a deployed server, database and working email provider. Existing Ollama stays local until a reachable inference endpoint is configured. No paid service or public deployment is provisioned implicitly.
 - **Agent's role:** Codex implements the user's requested boundary, documents generated functions and verifies isolation, auth and deployment configuration. User reiterated all-function documentation.
-- **Looking back:** 151 tests pass, including scoped reads/writes, forged ownership, persistence, existing coach failures and path changes. Browser confirmed email registration, saved private notes/completion, anonymous isolation and recovery after sign-in. CI caught a SQLite-generated binary size unsupported by PostgreSQL; removed the modifier while retaining token validation. Format, compilation and assets pass; container verification is delegated to CI. No hosted availability is claimed.
+- **Looking back:** 151 tests pass, including scoped reads/writes, forged ownership, persistence, existing coach failures and path changes. Browser confirmed email registration, saved private notes/completion, anonymous isolation and recovery after sign-in. CI caught a SQLite-generated binary size unsupported by PostgreSQL; removed the modifier while retaining token validation. PostgreSQL tests pass; container boot then exposed Windows executable-bit loss, fixed explicitly in the Docker build. Format, compilation and assets pass; container verification is delegated to CI. No hosted availability is claimed.
 
 ### D14. Offer social sign-in without email-based merging
 
@@ -161,6 +161,13 @@
 - **Choice:** Fixed provider allowlist, Req transport, PKCE/state and OIDC nonce validation; stable provider identities without stored access tokens. Link accounts only through a recent authenticated session. Unverified provider emails require email confirmation.
 - **Trade-offs:** Provider registration/credentials and final callback URLs are still required. Matching email alone cannot merge accounts; existing learners sign in first and explicitly connect a provider.
 - **Agent's role:** Codex adds and documents the integration and tests protocol failures, identity isolation and linking boundaries. Live provider verification remains gated by real credentials.
+
+### D15. Identify skills with hexagonal badges
+
+- **Context/options:** User requested recognizable language icons, recalling hexagonal stickers. Compared mixed third-party sticker collections with a consistent badge around maintained SVG logos.
+- **Choice:** Shared blue hexagon with 75 pinned Devicon logos and 30 meaningful Heroicon concept symbols; explicit coverage of all 105 skills, local assets and retained MIT attribution.
+- **Trade-offs:** Some skills are concepts without an official logo. A light sticker face keeps original logo colors readable in both themes; visible names carry accessibility labels.
+- **Agent's role:** Codex researches the source/license, maps artwork, implements shared library/studio badges and checks coverage and responsive rendering.
 
 ## Anything else
 

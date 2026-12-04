@@ -72,6 +72,8 @@ RUN mix assets.deploy
 COPY stack_bridge/config/runtime.exs config/
 
 COPY stack_bridge/rel rel
+# Windows checkouts do not preserve executable bits on generated release overlays.
+RUN chmod +x rel/overlays/bin/server rel/overlays/bin/migrate
 RUN mix release
 
 # start a new build stage so that the final image will only contain
