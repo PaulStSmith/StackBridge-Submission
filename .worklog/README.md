@@ -118,7 +118,7 @@
 - **Why:** Judges retain the real decision chronology without exposing unrelated local or account data. Trade-off: redacted evidence is deliberately less detailed than raw sessions and exports are point-in-time snapshots.
 - **Agent's role:** The user requested both repository visibilities; Codex prepares the privacy-reviewed artifacts and repository checks.
 - **Commits:** `f3fa990`.
-- **Looking back:** Pending artifact and publication verification.
+- **Looking back:** Sanitized evidence and preserved history published to both remotes at identical `b7a9523`; private/public visibility verified. Fresh Ubuntu CI passed in both repositories. Later documentation commits follow the same mirrored-history policy.
 
 ### D10. Isolate the submission demonstration
 
@@ -130,7 +130,7 @@
 - **Why:** Reproducible review/recording without touching the main database. Trade-off: a second local process during demo preparation.
 - **Agent's role:** Codex chooses isolation as part of the requested submission audit and prepares the demonstration artifacts.
 - **Commits:** `f3fa990`.
-- **Looking back:** Pending demo verification and recording.
+- **Looking back:** Isolated requirement editing and narrow layout verified; keyboard spot check passed. Post-reboot real-model check passed. Recording remains pending: the native selection overlay is not reliably accessible to desktop automation.
 
 ## Anything else
 

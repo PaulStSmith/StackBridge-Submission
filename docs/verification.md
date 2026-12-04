@@ -1,10 +1,12 @@
-# Verification — first implementation
+# Verification
 
 Verified on December 4, 2026 with Elixir 1.20.5 / Erlang OTP 29 on Windows.
 
 ## Automated
 
-- `scripts/mix.ps1 precommit`: passed; 20 tests, including real-model boundary and move-execution regressions.
+- `scripts/mix.ps1 precommit`: passed; 25 tests, including requirement customization, accepted-order retention, provider boundaries and move-execution regressions.
+- `scripts/mix.ps1 compile --warnings-as-errors`: passed.
+- Python session-exporter suite: 2 tests passed.
 - `scripts/mix.ps1 format --check-formatted`: passed.
 - `scripts/mix.ps1 assets.build`: passed.
 - `git diff --check`: passed.
@@ -43,8 +45,16 @@ The development database contains synthetic example data from this smoke test an
 - System mode reported `light dark`, matched the current dark OS preference and rendered the dark blue action color. Native CSS handles subsequent OS preference changes without a JavaScript media listener.
 - Left the preview in System mode.
 
+## Submission audit and reboot verification — December 4
+
+- Isolated demo: add, skip and restore Docker through the browser; disclosure remains open during edits.
+- Narrow viewport: 390 × 844, client width and scroll width both 375; no horizontal overflow.
+- Keyboard spot check: tabbing from Appearance reaches the profile goal without a focus trap. This is not a complete accessibility audit.
+- After reboot: all 25 application tests and both exporter tests passed; the real-model smoke check passed in 9,679 ms.
+- Full preserved history and sanitized evidence published to the private development repository and public submission repository; both initially matched `b7a9523`.
+- Fresh Ubuntu CI passed in both repositories: [public run](https://github.com/PaulStSmith/StackBridge-Submission/actions/runs/47345248982), [private run](https://github.com/PaulStSmith/StackBridge/actions/runs/47345244364).
+
 ## Remaining submission work
 
-- Narrow-screen visual verification and keyboard-only review.
-- Export and sanitize coding sessions before submission.
-- Publish the code repository and record the demo video.
+- Record and host the screen-only demo, under three minutes. The native recording selection overlay could not be controlled reliably through desktop automation; no completed video is claimed.
+- Insert the hosted demo URL and submit the prepared form text.

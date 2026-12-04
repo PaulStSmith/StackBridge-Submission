@@ -15,12 +15,12 @@ Official spec checked on December 4, 2026 against `proxify-hackathons/go-beyond-
 | Real LLM feature | Local Qwen2.5 7B Instruct proposes bounded moves; deterministic executor validates final order; explicit preview/acceptance. | Real-model and browser verified |
 | LLM failure handling | Bounded request, no automatic retries, malformed output/invalid moves rejected, persistent progress remains usable. | Automated + browser failure verified |
 | Run locally | Windows helper and cross-platform Mix instructions, SQLite setup, provider configuration and real-model smoke check. | Met |
-| Public repository | `https://github.com/PaulStSmith/StackBridge-Submission`; private development counterpart is `PaulStSmith/StackBridge`. | Created; reviewed history publication pending |
+| Public repository | `https://github.com/PaulStSmith/StackBridge-Submission`; private development counterpart is `PaulStSmith/StackBridge`. | Published; identical preserved history |
 | README / stack entry | Root README states stack and complete local commands; submission text prepared separately. | Prepared |
-| Decision log under 200 lines | `.worklog/README.md`, recorded with implementation, decision trailers and commit references. | Met; recheck count before submission |
-| Agent configuration and session logs | Both AGENTS files; allowlisted, redacted real-session snapshot with provenance and tested exporter. | Prepared; final review before publication |
-| Preserve git history | No squash, rebase or force-push. Private/public remotes share the same reviewed history. | Met locally |
-| No secrets/client material | Raw sessions, databases, local caches and `.env` files excluded. Redacted evidence omits all tool arguments/outputs and internal context. | Review before publication |
+| Decision log under 200 lines | `.worklog/README.md`, recorded with implementation, decision trailers and commit references. | Met; 138 lines |
+| Agent configuration and session logs | Both AGENTS files; allowlisted, redacted real-session snapshot with provenance and tested exporter. | Published; filtered snapshot and provenance included |
+| Preserve git history | No squash, rebase or force-push. Private/public remotes share the same reviewed history. | Met; both remotes verified |
+| No secrets/client material | Raw sessions, databases, local caches and `.env` files excluded. Redacted evidence omits all tool arguments/outputs and internal context. | Reviewed before publication |
 | Demo video | Screen recording only, at most 3 minutes, all five capabilities visibly running; real model success and failure included. | Recording and hosting pending |
 | Submission form | Project name, summary, full description, repository URL, demo URL and stack. | Draft text prepared; not submitted |
 
