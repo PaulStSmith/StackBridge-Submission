@@ -1,7 +1,7 @@
 defmodule StackBridge.Repo.Migrations.CreateProfiles do
   use Ecto.Migration
 
-  # Create the local workspace table, preserving independent completion and ordering state with a revision field for optimistic locking.
+  @doc "Creates workspaces with independent completion, ordering and optimistic-lock revisions."
   def change do
     create table(:profiles) do
       add :experience, :text, null: false, default: ""

@@ -153,7 +153,7 @@
 - **Choice:** Phoenix email-link auth with optional passwords after confirmation; scope every profile read/write to the authenticated owner. Preserve legacy unowned data without auto-claiming it. Use PostgreSQL in production, SQLite locally, SMTP delivery and a reproducible release.
 - **Trade-offs:** Cross-device use needs a deployed server, database and working email provider. Existing Ollama stays local until a reachable inference endpoint is configured. No paid service or public deployment is provisioned implicitly.
 - **Agent's role:** Codex implements the user's requested boundary, documents generated functions and verifies isolation, auth and deployment configuration. User reiterated all-function documentation.
-- **Looking back:** 151 tests pass, including scoped reads/writes, forged ownership, persistence, existing coach failures and path changes. Browser confirmed email registration, saved private notes/completion, anonymous isolation and recovery after sign-in. Format, compilation and assets pass; PostgreSQL/container verification is delegated to CI. No hosted availability is claimed.
+- **Looking back:** 151 tests pass, including scoped reads/writes, forged ownership, persistence, existing coach failures and path changes. Browser confirmed email registration, saved private notes/completion, anonymous isolation and recovery after sign-in. CI caught a SQLite-generated binary size unsupported by PostgreSQL; removed the modifier while retaining token validation. Format, compilation and assets pass; container verification is delegated to CI. No hosted availability is claimed.
 
 ### D14. Offer social sign-in without email-based merging
 

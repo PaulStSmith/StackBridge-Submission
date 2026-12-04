@@ -21,6 +21,10 @@ config :stack_bridge,
 config :stack_bridge, StackBridge.Mailer, adapter: Swoosh.Adapters.Local
 config :swoosh, :api_client, false
 
+# Authentication callback parameters are credentials, even before validation.
+# Keep them out of Phoenix's parameter logging alongside ordinary passwords.
+config :phoenix, :filter_parameters, ["password", "token", "code", "state", "client_secret"]
+
 config :stack_bridge, :scopes,
   user: [
     default: true,

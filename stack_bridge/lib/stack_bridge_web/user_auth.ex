@@ -33,7 +33,7 @@ defmodule StackBridgeWeb.UserAuth do
   Redirects to the session's `:user_return_to` path
   or falls back to the `signed_in_path/1`.
   """
-  # Attach a revocable application session token to a test connection.
+  # Reuse the shared revocable session flow for email and validated social identities.
   def log_in_user(conn, user, params \\ %{}) do
     user_return_to = get_session(conn, :user_return_to)
 
