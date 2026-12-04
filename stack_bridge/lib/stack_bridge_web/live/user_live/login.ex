@@ -19,11 +19,11 @@ defmodule StackBridgeWeb.UserLive.Login do
             <% end %>
           </:subtitle>
         </.header>
-        
+
         <p :if={local_mail_adapter?()} class="helper">
           Local email delivery: view messages in <.link href="/dev/mailbox">the mailbox page</.link>.
         </p>
-        
+
         <%= if @step == :email do %>
           <.form for={@form} id="login_form_email" phx-submit="continue">
             <.input
@@ -38,15 +38,15 @@ defmodule StackBridgeWeb.UserLive.Login do
               phx-mounted={JS.focus()}
             /> <.button class="primary-button w-full">Log in</.button>
           </.form>
-          
+
           <div class="auth-divider">or continue with</div>
-           <Layouts.social_sign_in />
+          <Layouts.social_sign_in />
         <% else %>
           <div class="login-email-summary">
             <span id="selected-email">{@email}</span>
             <button :if={!@current_scope} type="button" phx-click="change_email" class="change-email">Change email</button>
           </div>
-          
+
           <.form
             for={@form}
             id="login_form_password"
@@ -67,12 +67,12 @@ defmodule StackBridgeWeb.UserLive.Login do
             /> <.input field={@form[:remember_me]} type="checkbox" label="Remember me" />
             <.button class="primary-button w-full">Verify password</.button>
           </.form>
-          
+
           <.form for={@form} id="login_form_magic" phx-submit="submit_magic">
             <input type="hidden" name="user[email]" value={@email} />
             <.button class="secondary-button w-full">Send login link</.button>
           </.form>
-          
+
           <p class="helper">No password? Send a single-use login link to your email instead.</p>
         <% end %>
       </div>
