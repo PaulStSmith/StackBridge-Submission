@@ -75,3 +75,10 @@ Skill artwork: all 105 mappings pass local-asset/symbol coverage checks (152 ExU
 
 - Record and host the screen-only demo, under three minutes. The native recording selection overlay could not be controlled reliably through desktop automation; no completed video is claimed.
 - Insert the hosted demo URL and submit the prepared form text.
+
+## Hosted SMTP rollout — December 4
+
+- Dedicated Zoho app credential authenticated successfully over certificate-verified STARTTLS and was transferred only to Azure settings.
+- Azure health returned 204; anonymous planner access redirected to sign-in; production LiveView connected over WebSockets. Registration persisted an owned test account, but its initial confirmation hit `max_path_length_reached`.
+- Corrected SMTP certificate chain depth to five, retaining CA and hostname verification. Local format check, warnings-as-errors compilation and all 152 tests pass. Public CI passed both database adapters and container checks; image publishing succeeded for `a1a2f5f`.
+- Azure now targets that immutable image and starts `/app/bin/server` directly; release-supervised migrations reported already up. Delivered confirmation, consumed magic link and fresh-browser recovery remain unverified. Gmail verification requires explicit destination approval after automatic review blocked that test.
