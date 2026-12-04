@@ -83,4 +83,21 @@ Skill artwork: all 105 mappings pass local-asset/symbol coverage checks (152 ExU
 - Corrected SMTP certificate chain depth to five, retaining CA and hostname verification. Local format check, warnings-as-errors compilation and all 152 tests pass. Public CI passed both database adapters and container checks; image publishing succeeded for `a1a2f5f`.
 - Azure targets that immutable image and starts `/app/bin/server` directly; release-supervised migrations reported already up.
 - After explicit approval of the Gmail destination, real Zoho confirmation and login messages arrived. Consumed confirmation, saved a path and Elixir notebook/evidence/completion, reloaded and logged out. Anonymous studio access did not expose the saved notebook. A separate in-app browser initially redirected to login, then consumed a newly delivered magic link and recovered the same profile, completed step and notebook/evidence. This verifies independent-browser recovery, not a physical second-device test.
-- Social-provider callbacks remain unverified; GitHub and Google still need credentials. The planner currently labels persisted paths "Saved locally" even with hosted PostgreSQL; this wording is cosmetic and should be updated.
+- Social-provider callback status below supersedes the earlier pending setup. The planner currently labels persisted paths "Saved locally" even with hosted PostgreSQL; this wording is cosmetic and should be updated.
+
+## Live social-provider verification — December 4
+
+All checks below used the actual deployed HTTPS app, actual provider authorization/token callbacks and existing Neon-backed learning data; no mocked provider or database edit established a session.
+
+| Check | GitHub | Google | Microsoft |
+|---|---|---|---|
+| Explicit consent and account linking | Passed | Passed | Passed; human passkey verification |
+| Log out of StackBridge, then use provider login | Passed | Passed | Passed |
+| Correct existing account restored | Passed | Passed | Passed |
+| Existing path and completed Elixir step recovered | Passed | Passed | Passed |
+| Private notebook and evidence recovered | Passed | Passed | Passed |
+
+- GitHub initially refused an automatic merge with an existing email account, as designed. Recent email sign-in followed by explicit Account-settings linking succeeded.
+- Google uses External/Testing with the approved test user; public production publishing is pending. Microsoft used the ByteForge personal account; organizational tenant policy/admin consent is outside this verification.
+- Azure read-back confirmed all seven required provider setting names without exposing values; final `/health` returned 204. Dedicated OAuth credential values stayed in memory and Azure. The temporary transfer process was stopped and its nonce file removed.
+- No application code changed in this setup. Existing 152-test/dual-adapter CI results remain the code baseline; live browser checks above verify the new external configuration.

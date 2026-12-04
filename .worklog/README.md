@@ -12,8 +12,7 @@
 ## Decisions
 ### D1. Build StackBridge with Phoenix LiveView
 
-- **When:** day 1
-- **Area:** architecture, interface, agent setup
+- **When:** day 1; **Area:** architecture, interface, agent setup
 - **Context:** Deliver five demonstrated capabilities in the assigned Far tier within five days.
 - **Options considered:** Rust web service; Elixir with Phoenix LiveView.
 - **Choice:** Elixir, LiveView, Ecto and SQLite; a local single-user flow first.
@@ -23,8 +22,7 @@
 
 ### D2. Keep planning deterministic and preserve evidence
 
-- **When:** day 1
-- **Area:** data, planning, testing
+- **When:** day 1; **Area:** data, planning, testing
 - **Context:** Taxonomy parents are categories, while learning order and proficiency need explicit rules.
 - **Options considered:** Ask an LLM to invent the whole path; use curated goal requirements and deterministic planning.
 - **Choice:** Pure planner over the supplied taxonomy plus explicit Elixir extensions; Ecto stores profiles and completed skill IDs in SQLite.
@@ -34,8 +32,7 @@
 
 ### D3. Make adaptation explicit and recoverable
 
-- **When:** day 1
-- **Area:** interface, agent feature
+- **When:** day 1; **Area:** interface, agent feature
 - **Context:** A useful coach must change the plan without losing work or blocking the UI when its provider fails.
 - **Options considered:** Chat-only advice; automatic plan rewriting; validated reorder proposals with explicit acceptance.
 - **Choice:** Async LLM request returns an explanation and a permutation of existing steps. Validate IDs and explicit prerequisites, preview it, require acceptance and reject outdated proposals. Use a configurable OpenAI-compatible endpoint, defaulting to local Ollama.
@@ -45,8 +42,7 @@
 
 ### D4. Verify the coach against local inference
 
-- **When:** day 1
-- **Area:** agent integration, verification
+- **When:** day 1; **Area:** agent integration, verification
 - **Context:** Test doubles verified safety, but a real model response and browser acceptance were still untested.
 - **Options considered:** Paid remote API; local Qwen3 4B; local Qwen2.5 7B Instruct after positional-reliability failures with the smaller model.
 - **Choice:** Run official Ollama/Qwen2.5 7B Instruct locally with a strict response schema, compact context and 600-token output limit. Disable local thinking by default, allow a configurable 60-second timeout, and add an opt-in synthetic smoke check.
@@ -56,8 +52,7 @@
 
 ### D5. Execute model intent as deterministic moves
 
-- **When:** day 1
-- **Area:** planning, agent reliability
+- **When:** day 1; **Area:** planning, agent reliability
 - **Context:** Real-model browser proposals sometimes described the requested order but supplied a different permutation, even with a stronger model.
 - **Options considered:** More prompt tuning; let the model return explicit moves and compute the permutation in Elixir.
 - **Choice:** Schema-constrained `step_id`/`after_id` moves, with start/end sentinels; a pure executor preserves every step and validates the final prerequisite order before preview.
@@ -67,8 +62,7 @@
 
 ### D6. Follow system appearance with a saved override
 
-- **When:** day 1
-- **Area:** interface, accessibility
+- **When:** day 1; **Area:** interface, accessibility
 - **Context:** The user requested light/dark appearance with a selector and then replaced the green accent preference with blue.
 - **Options considered:** A light/dark-only toggle; System/Light/Dark with native CSS color-scheme and a saved override.
 - **Choice:** Default to System, use CSS light-dark color tokens, and save a validated appearance cookie. Render the preference on the initial HTML and update it through the existing JavaScript bundle. Use blue accents in both palettes.
@@ -78,8 +72,7 @@
 
 ### D7. Document every application function
 
-- **When:** day 1
-- **Area:** maintainability, agent setup
+- **When:** day 1; **Area:** maintainability, agent setup
 - **Context:** The user requested in-code documentation for every function regardless of visibility, with extra explanation for intricate logic.
 - **Options considered:** Public API docs only; function-level documentation throughout application code, callbacks and helpers.
 - **Choice:** Public Elixir API docs plus clause/private-helper comments, JavaScript callback documentation and inline explanations at planning, concurrency, provider and theme boundaries. Preserve upstream vendor sources.
@@ -89,8 +82,7 @@
 
 ### D8. Close the editable-gap and replanning gaps
 
-- **When:** day 1
-- **Area:** requirements audit, planning, persistence
+- **When:** day 1; **Area:** requirements audit, planning, persistence
 - **Context:** The brief permits adding/removing learning requirements, but the UI only edited known proficiencies. Saving a time budget also discarded accepted ordering.
 - **Options considered:** Treat known-skill editing as sufficient; expose explicit goal-scoped additions/skips and reconcile accepted order on edits.
 - **Choice:** Persist added/excluded requirement IDs, reset them when switching goals, include explicit prerequisites for additions, preserve completion, and retain any still-valid accepted order on profile edits.
@@ -100,8 +92,7 @@
 
 ### D9. Separate development from reviewed submission artifacts
 
-- **When:** day 1
-- **Area:** submission, privacy, reproducibility
+- **When:** day 1; **Area:** submission, privacy, reproducibility
 - **Context:** The checklist requires a public repo and agent evidence; the user also requested a private development repo.
 - **Options considered:** One public working repo; private development plus a reviewed public mirror with identical history.
 - **Choice:** Keep private/public remotes with fast-forward-only pushes. Export allowlisted public conversation messages and tool-call metadata, redact identifiers, and exclude raw outputs, arguments, internal reasoning and injected context.
@@ -111,8 +102,7 @@
 
 ### D10. Isolate the submission demonstration
 
-- **When:** day 1
-- **Area:** demo, verification, local tooling
+- **When:** day 1; **Area:** demo, verification, local tooling
 - **Context:** The recording must show real functionality without altering an existing learner profile or exposing unrelated desktop content.
 - **Options considered:** Record the current workspace; run a separate loopback instance with a dedicated synthetic database.
 - **Choice:** Provide an explicitly enabled demo instance on port 4001 with a workspace-local ignored SQLite database. Verify narrow layouts, keyboard access, real-model success and a controlled provider failure.
@@ -191,6 +181,13 @@
 - **Context/choice:** User approved a dedicated StackBridge SMTP app password; use the existing Zoho sender on port 587 with STARTTLS instead of another paid mail service. Store the credential only in Azure settings.
 - **Trade-offs:** Permit five certificate intermediates to accommodate Zoho; CA and hostname verification remain mandatory. Direct `/app/bin/server` startup avoids Azure shell quoting errors; the application supervises release migrations.
 - **Agent role/evidence:** Codex authenticated SMTP before transfer, diagnosed the live TLS chain-depth failure and corrected it. Azure health returned 204 and LiveView connected over WebSockets. After the fix, Zoho delivered confirmation and login messages to the explicitly approved mailbox; confirmation, logout and independent-browser recovery of path, completion and notebook passed.
+
+### D21. Activate approved social identity providers
+
+- **Context/options:** User asked to finish Google/GitHub setup and verify all three providers. Reuse the existing GitHub app; create an isolated Google project instead of changing unrelated applications.
+- **Choice:** Store both new client credentials only in Azure through the temporary in-memory transfer. Google uses a web client with one exact HTTPS callback, no JavaScript origins, External/Testing and the approved test account. Retain basic profile/email scopes only.
+- **Trade-offs:** Google currently admits configured test users, not general public access. Microsoft publisher remains unverified; organizational tenant policies can differ from the tested personal account. Matching emails require explicit linking, preventing automatic account merges.
+- **Agent role/evidence:** Codex completed the GitHub verification, prepared and created the approved Google client/policy, and obtained per-provider consent. Human completed Microsoft passkey verification. All three linked to the existing account, then each passed logout, fresh provider login and recovery of the same path, completed step and private notebook/evidence. Transfer server stopped; authorization file removed; no credential files or source changes.
 
 ## Anything else
 
