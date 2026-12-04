@@ -1,12 +1,14 @@
 # StackBridge
 
-A learning planner that respects what you already know. Built for Proxify's Go beyond your stack challenge in Elixir.
+A guided learning workspace that respects what you already know. Built for Proxify's Go beyond your stack challenge in Elixir.
 
 ## Product
 
 Enter skills, levels, experience, a goal and daily time budget. StackBridge identifies gaps, builds an actionable path, tracks progress and lets an LLM coach propose changes without discarding completed work.
 
 The first version targets a local single-user workflow. Planning and progress remain available if the LLM provider fails.
+
+Every learning step now opens a shared **Learn → Practice → Prove** studio: an attributed resource, the practical exercise, and a persistent local notebook. The searchable library covers all **105 skills**, prioritizing free English material. Sources include full courses, tutorials, books, guides and learning hubs, labeled by format. Provider content opens on its original site; external services, accounts, software and optional labs can have separate costs. See [research and interface decisions](docs/learning-platform.md).
 
 ## Development
 
@@ -26,6 +28,8 @@ On other platforms, run `cd stack_bridge`, `mix local.hex --force`, `mix setup`,
 
 Run checks with `.\scripts\mix.ps1 precommit` (or `mix precommit` inside `stack_bridge`). It compiles with warnings as errors, formats code and runs ExUnit. For a non-mutating format check, use `mix format --check-formatted`.
 
+When upgrading an existing checkout, run `.\scripts\mix.ps1 ecto.migrate` (or `mix ecto.migrate`) before restarting. The notebook migration adds a default empty map and retains existing profiles, completion and ordering.
+
 ### Using the planner
 
 The header's **Appearance** selector offers **System**, **Light** and **Dark**, with blue accents in both palettes. System is the default and follows OS appearance changes automatically. A browser cookie remembers an explicit choice and applies it on the initial response; choose System to resume following the OS.
@@ -39,6 +43,10 @@ The header's **Appearance** selector offers **System**, **Light** and **Dark**, 
 Use **Customize this goal** to add a learning requirement or restore a skipped one. Each step can be skipped for the current goal without deleting completed work. Added requirements include explicit prerequisites; taxonomy-only additions have a transparent 60-minute baseline exercise. Custom requirements reset when changing goals, while completion history remains. Changing daily minutes preserves an accepted coach order.
 
 For an isolated synthetic workspace, run `.\scripts\demo.ps1` and open http://localhost:4001. It uses an ignored database under `.tools/` and leaves the main development workspace untouched.
+
+### Guided learning
+
+Choose **Start learning** on a path step, or browse **Library** in the header. Learn from the linked provider, try the local challenge, and save your notes and evidence. Reading/practice markers are self-reported and saved with the notebook. **Save & complete step** explicitly saves the notebook and path completion together. Opening a course never automatically marks completion. Notes survive goal changes and are not sent to the coach. StackBridge does not grade code, synchronize provider progress or issue course certificates.
 
 ### LLM coach
 

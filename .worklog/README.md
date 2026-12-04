@@ -8,7 +8,7 @@
 | Interface (API, CLI, UI, other) | Web UI |
 | Coding agent(s) and model(s) | Codex; model identifier not exposed to this session |
 | LLM used in the agent feature | Local Ollama, Qwen2.5 7B Instruct, schema-constrained OpenAI-compatible API |
-| Extensions built, if any | System/Light/Dark appearance with saved preference |
+| Extensions built, if any | Saved appearance; 105-skill resource library, shared learning studio and local notebooks |
 
 ## Decisions
 
@@ -131,6 +131,15 @@
 - **Agent's role:** Codex chooses isolation as part of the requested submission audit and prepares the demonstration artifacts.
 - **Commits:** `f3fa990`.
 - **Looking back:** User requested a preview before recording and TTS narration. Live rehearsal took 1:11; real proposal first observed after 13.544 seconds. Saved a 2:40 cue plan and clean narration script; audio and recording remain pending. Failure was not part of this rehearsal. Native recording selection is not reliably accessible to automation.
+
+### D11. Guide learning with attributed resources
+
+- **When:** day 1, before recording.
+- **Context/options:** User requested an active platform and common design. Considered hosting courses versus linking providers with a local study workspace.
+- **Choice:** Free English first, confirmed by user; 105 skill mappings with labeled formats, attribution and research dates. Shared Learn/Practice/Prove interface with persistent self-reported notebooks.
+- **Trade-offs:** Content stays with its owner; labs/API/software may cost. Starting guides are not full courses. Notes survive goal edits; progress does not imply provider certification or automated assessment.
+- **Agent's role:** Codex researched sources, designed and implements the interface, validation and persistence under the user's expansion request.
+- **Looking back:** 34 tests pass; browser verified search, notes/flags after reload, explicit completion and both themes. Library/studio mobile widths have no overflow. Notebooks are excluded from coach prompts; completion and evidence save atomically. Previous demo narration needs revision.
 
 ## Anything else
 

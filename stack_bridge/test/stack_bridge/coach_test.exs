@@ -3,12 +3,17 @@ defmodule StackBridge.CoachTest do
   alias StackBridge.{Coach, Learning.Planner, Learning.Profile}
 
   test "valid model output becomes a proposal without modifying progress" do
-    profile = %Profile{completed: ["233"]}
+    profile = %Profile{
+      completed: ["233"],
+      study_records: %{"elixir" => %{"notes" => "PRIVATE_STUDY_SENTINEL"}}
+    }
+
     ids = Enum.map(Planner.build(profile).steps, & &1.id)
 
     # Inspect the outgoing response contract and return a deterministic model-shaped body without network access.
     transport = fn payload, _ ->
       assert payload.response_format.type == "json_schema"
+      assert not String.contains?(Jason.encode!(payload.messages), "PRIVATE_STUDY_SENTINEL")
       assert payload.response_format.json_schema.schema.required == ["explanation", "moves"]
 
       {:ok,

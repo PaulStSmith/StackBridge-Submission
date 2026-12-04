@@ -54,6 +54,10 @@ The development database contains synthetic example data from this smoke test an
 - Full preserved history and sanitized evidence published to the private development repository and public submission repository; both initially matched `b7a9523`.
 - Fresh Ubuntu CI passed in both repositories: [public run](https://github.com/PaulStSmith/StackBridge-Submission/actions/runs/47345248982), [private run](https://github.com/PaulStSmith/StackBridge/actions/runs/47345244364).
 
+## Guided learning expansion — December 4
+
+- Guided learning expansion: 34 tests pass, including full catalog coverage, search, notebook validation/persistence, atomic completion, stale writes, unknown routes and coach prompt exclusion. Browser verified search, notebook flags/text after reload and explicit completion. Desktop light/dark and both mobile library/studio layouts checked; at 390 × 844 the client and scroll widths were both 375. These results supersede the earlier 25-test count.
+
 ## Remaining submission work
 
 - Record and host the screen-only demo, under three minutes. The native recording selection overlay could not be controlled reliably through desktop automation; no completed video is claimed.

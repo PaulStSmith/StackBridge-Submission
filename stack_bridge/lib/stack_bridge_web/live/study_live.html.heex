@@ -1,0 +1,138 @@
+<Layouts.app flash={@flash}>
+  <div class="study-breadcrumb">
+    <.link navigate={~p"/"}>My path</.link><span>/</span><.link navigate={~p"/library"}>Library</.link><span>/</span><span>{@task.name}</span>
+  </div>
+  <section class="study-hero">
+    <div>
+      <span class="eyebrow">YOUR LEARNING STUDIO</span><h1>{@task.name}</h1><p>
+        Understand it. Build with it. Make it yours.
+      </p>
+    </div>
+    <div class="study-hero-mark" aria-hidden="true">
+      <span>01</span><span>02</span><span>03</span>
+    </div>
+  </section>
+  <div class="study-context">
+    <span class="status-pill">{if @in_path?, do: "On your path", else: "Exploring the library"}</span><span :if={
+      @in_path?
+    }>Exercise estimate: {@task.minutes} minutes · course duration varies</span><span
+      :if={@task.done}
+      class="study-complete"
+    >Step completed</span>
+  </div>
+  <button
+    :if={!@in_path?}
+    id="add-learning-to-path"
+    type="button"
+    phx-click="add_to_path"
+    class="secondary-button"
+  >Add this skill to my path</button>
+  <.form for={@study_form} id="study-form" phx-submit="save_study" class="study-workspace">
+    <div class="study-lessons">
+      <section id="learn-section" class="study-section panel">
+        <div class="study-section-title">
+          <span class="study-number">01</span><div>
+            <span class="eyebrow">UNDERSTAND THE IDEAS</span><h2>Learn</h2>
+          </div>
+        </div>
+        <div id="course-resource" class="course-source">
+          <span class="resource-format">{@resource.format} · {@resource.language}</span><h3>
+            {@resource.title}
+          </h3><p>{@resource.provider}</p><a
+            id="open-course"
+            href={@resource.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="primary-button"
+          >Open learning material<.icon name="hero-arrow-up-right" class="size-4" /></a><p class="helper">
+            {Resources.access_note(@resource)}
+          </p><p class="helper">
+            Source researched {@resource.reviewed_on} · opens on the provider's website
+          </p>
+        </div>
+        <.input
+          field={@study_form[:read]}
+          type="checkbox"
+          label="I've worked through the relevant learning material"
+        />
+      </section>
+      <section id="practice-section" class="study-section panel">
+        <div class="study-section-title">
+          <span class="study-number">02</span><div>
+            <span class="eyebrow">TURN KNOWLEDGE INTO SOMETHING REAL</span><h2>Practice</h2>
+          </div>
+        </div>
+        <h3>Your challenge</h3><p>{@task.exercise}</p>
+        <div class="practice-prompt">
+          <.icon name="hero-light-bulb" class="size-5" /><p>
+            Build a small version first. Change one thing, observe the result, then explain why it works in your notebook.
+          </p>
+        </div>
+        <.input
+          field={@study_form[:practiced]}
+          type="checkbox"
+          label="I've tried the hands-on exercise"
+        />
+      </section>
+      <section id="prove-section" class="study-section panel">
+        <div class="study-section-title">
+          <span class="study-number">03</span><div>
+            <span class="eyebrow">LEAVE EVIDENCE YOU CAN RETURN TO</span><h2>Prove</h2>
+          </div>
+        </div>
+        <h3>Done when</h3><p>{@task.evidence}</p><p class="helper">
+          Progress is your own assessment. StackBridge does not grade code or certify completion of an external course.
+        </p>
+        <button
+          :if={@in_path? && !@task.done}
+          id="finish-learning-step"
+          name="intent"
+          value="complete"
+          type="submit"
+          class="primary-button"
+        >Save &amp; complete step<.icon name="hero-check" class="size-4" /></button>
+        <.link :if={@task.done} id="return-to-path" navigate={~p"/"} class="primary-button">Back to my path<.icon
+          name="hero-arrow-right"
+          class="size-4"
+        /></.link>
+      </section>
+    </div>
+    <aside class="study-notebook panel">
+      <div class="notebook-heading">
+        <.icon name="hero-pencil-square" class="size-5" /><span>Your notebook</span><span class="status-pill">Local</span>
+      </div>
+      <p class="helper">
+        What clicked? What needs another attempt? Keep a trail for your future self.
+      </p>
+      <.input
+        field={@study_form[:notes]}
+        type="textarea"
+        label="Notes & reflections"
+        maxlength="10000"
+        placeholder="Explain an idea in your own words…"
+        class="sb-input notebook-notes"
+      />
+      <.input
+        field={@study_form[:evidence]}
+        type="textarea"
+        label="Evidence of your work"
+        maxlength="2000"
+        placeholder="Describe the result, test output, or a project reference…"
+        class="sb-input notebook-evidence"
+      />
+      <button
+        id="save-notebook"
+        type="submit"
+        class="primary-button w-full"
+        phx-disable-with="Saving…"
+      >Save notebook</button>
+      <p class="helper">
+        Saved with this skill, even when your goal changes. Notes are not sent to the coach.
+      </p>
+      <.link navigate={~p"/"} class="notebook-back">Return to my path<.icon
+        name="hero-arrow-right"
+        class="size-4"
+      /></.link>
+    </aside>
+  </.form>
+</Layouts.app>

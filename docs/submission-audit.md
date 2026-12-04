@@ -17,7 +17,8 @@ Official spec checked on December 4, 2026 against `proxify-hackathons/go-beyond-
 | Run locally | Windows helper and cross-platform Mix instructions, SQLite setup, provider configuration and real-model smoke check. | Met |
 | Public repository | `https://github.com/PaulStSmith/StackBridge-Submission`; private development counterpart is `PaulStSmith/StackBridge`. | Published; identical preserved history |
 | README / stack entry | Root README states stack and complete local commands; submission text prepared separately. | Prepared |
-| Decision log under 200 lines | `.worklog/README.md`, recorded with implementation, decision trailers and commit references. | Met; 138 lines |
+| Decision log under 200 lines | `.worklog/README.md`, recorded with implementation, decision trailers and commit references. | Met; 147 lines |
+| Guided learning extension | All 105 skills have an attributed starting resource; common Learn/Practice/Prove studio and persistent local notebooks. | Implemented; 34 tests and browser checks pass |
 | Agent configuration and session logs | Both AGENTS files; allowlisted, redacted real-session snapshot with provenance and tested exporter. | Published; filtered snapshot and provenance included |
 | Preserve git history | No squash, rebase or force-push. Private/public remotes share the same reviewed history. | Met; both remotes verified |
 | No secrets/client material | Raw sessions, databases, local caches and `.env` files excluded. Redacted evidence omits all tool arguments/outputs and internal context. | Reviewed before publication |

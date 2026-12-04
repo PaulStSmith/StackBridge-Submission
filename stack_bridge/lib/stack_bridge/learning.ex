@@ -7,6 +7,31 @@ defmodule StackBridge.Learning do
   # Load the shared local workspace; an unsaved profile keeps ID 1 for its first insert.
   def get_profile, do: Repo.get(Profile, 1) || %Profile{id: 1}
 
+  @doc "Saves a bounded notebook, optionally completing a current step in the same locked write."
+  def save_study(profile, id, attrs, complete? \\ false) do
+    with true <- Catalog.skill(id) != nil,
+         {:ok, record} <- StackBridge.Learning.Study.validate(attrs),
+         {:ok, completed} <- study_completion(profile, id, complete?) do
+      profile
+      |> change(study_records: Map.put(profile.study_records, id, record), completed: completed)
+      |> persist()
+    else
+      false -> {:error, :unknown_skill}
+      error -> error
+    end
+  end
+
+  # Saving notes alone never changes the learner's mastery assertion.
+  defp study_completion(profile, _, false), do: {:ok, profile.completed}
+
+  # Complete only a current gap and remain idempotent on repeated submissions.
+  # Validation happens before the one database write, preventing partial notebook saves.
+  defp study_completion(profile, id, true) do
+    if Enum.any?(Planner.build(profile).steps, &(&1.id == id)),
+      do: {:ok, Enum.uniq(profile.completed ++ [id])},
+      else: {:error, :unknown_step}
+  end
+
   @doc "Validates profile edits and rebuilds ordering while retaining completed skill IDs."
   # Validate editable profile fields and reset custom ordering so the changed goal is planned afresh. Completion history is deliberately retained.
   def save_profile(profile, attrs) do

@@ -14,6 +14,7 @@ defmodule StackBridge.Learning.Profile do
     field :added_requirements, {:array, :string}, default: []
     field :excluded_requirements, {:array, :string}, default: []
     field :lock_version, :integer, default: 1
+    field :study_records, :map, default: %{}
     timestamps(type: :utc_datetime)
   end
 

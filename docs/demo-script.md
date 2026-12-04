@@ -1,5 +1,7 @@
 # StackBridge demo: rehearsal and narration cues
 
+**Superseded draft:** the guided learning platform now adds a course library and Learn/Practice/Prove workspace. These measured timings remain historical; revise and rehearse the cues and narration before a submission recording.
+
 Status: rehearsed live on December 4, 2026; no recording or narration audio created. The user requested a preview before recording. Use only the application, synthetic data and the real local model.
 
 ## Measured rehearsal

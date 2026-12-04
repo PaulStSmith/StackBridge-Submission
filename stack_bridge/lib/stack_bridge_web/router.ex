@@ -18,6 +18,8 @@ defmodule StackBridgeWeb.Router do
     pipe_through :browser
 
     live "/", PlannerLive
+    live "/library", LibraryLive
+    live "/learn/:skill_id", StudyLive
   end
 
   # Other scopes may use custom stacks.

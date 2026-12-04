@@ -2,6 +2,41 @@ defmodule StackBridge.LearningTest do
   use StackBridge.DataCase
   alias StackBridge.Learning
 
+  test "notebook completion is atomic, current-path-only and idempotent" do
+    {:ok, profile} = Learning.save_profile(Learning.get_profile(), %{})
+    attrs = %{"notes" => "Evidence draft"}
+    assert {:error, :unknown_step} = Learning.save_study(profile, "277", attrs, true)
+    assert Learning.get_profile().study_records == %{}
+    {:ok, profile} = Learning.save_study(profile, "elixir", attrs, true)
+    {:ok, profile} = Learning.save_study(profile, "elixir", attrs, true)
+    assert profile.completed == ["elixir"]
+    assert profile.study_records["elixir"]["notes"] == "Evidence draft"
+  end
+
+  test "notebooks persist independently of goals and reject stale or malformed edits" do
+    {:ok, profile} = Learning.save_profile(Learning.get_profile(), %{})
+
+    attrs = %{
+      "notes" => "Pattern matching clicked.",
+      "evidence" => "Three passing tests",
+      "read" => "true",
+      "practiced" => "true"
+    }
+
+    {:ok, saved} = Learning.save_study(profile, "elixir", attrs)
+    assert saved.completed == []
+    assert {:error, _} = Learning.save_study(profile, "elixir", %{"notes" => "stale"})
+    assert {:error, _} = Learning.save_study(saved, "invented", attrs)
+
+    assert {:error, _} =
+             Learning.save_study(saved, "elixir", %{"notes" => String.duplicate("x", 10_001)})
+
+    {:ok, _} = Learning.save_profile(saved, %{goal: "frontend"})
+    record = Learning.get_profile().study_records["elixir"]
+    assert record["notes"] == attrs["notes"]
+    assert record["read"] and record["practiced"]
+  end
+
   test "time edits retain accepted order while requirement edits preserve completion" do
     {:ok, profile} = Learning.save_profile(Learning.get_profile(), %{})
     order = ["233", "functional", "elixir", "exunit", "ecto", "phoenix"]

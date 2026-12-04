@@ -168,6 +168,14 @@
             aria-pressed={to_string(step.done)}
           ><.icon name={if step.done, do: "hero-check", else: "hero-plus-small"} class="size-5" /></button>
           <div class="step-content">
+            <.link
+              id={"study-#{step.id}"}
+              navigate={~p"/learn/#{step.id}"}
+              class="step-study-link"
+            >{if step.done, do: "Revisit learning", else: "Start learning"}<.icon
+              name="hero-arrow-up-right"
+              class="size-3"
+            /></.link>
             <div class="step-title">
               <h3>{step.name}</h3><span>{step.minutes} min</span>
             </div><p>{step.exercise}</p><div class="step-evidence">

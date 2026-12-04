@@ -11,6 +11,9 @@ defmodule StackBridgeWeb.Layouts do
     <header class="site-header">
       <a href="/" class="brand"><span class="brand-mark"><.icon name="hero-square-3-stack-3d" class="size-6" /></span>StackBridge<span class="brand-dot">.</span></a><span class="header-caption">A little further, every day.</span>
       <div class="header-actions">
+        <nav class="learning-nav" aria-label="Learning workspace">
+          <.link navigate={~p"/"}>My path</.link><.link navigate={~p"/library"}>Library</.link>
+        </nav>
         <span class="workspace-badge"><span></span>Your workspace</span>
         <div id="theme-control" phx-update="ignore" class="theme-control">
           <.icon name="hero-swatch" class="size-4" />

@@ -81,6 +81,23 @@ defmodule StackBridge.Learning.Catalog do
   @doc "Fetch the curated requirements for a validated goal; unknown goals indicate a caller invariant violation."
   def requirements(goal), do: Map.fetch!(@requirements, goal)
 
+  @doc "Returns an exercise for a known library skill, independent of its presence in a plan."
+  def learning_task(id) do
+    if known = skill(id) do
+      {^id, target, minutes, exercise, evidence} = requirement(id)
+
+      %{
+        id: id,
+        name: known["name"],
+        target: target,
+        minutes: minutes,
+        exercise: exercise,
+        evidence: evidence,
+        done: false
+      }
+    end
+  end
+
   @doc "Builds goal-scoped requirements, expanding explicit prerequisites before honoring deliberate exclusions."
   def profile_requirements(profile) do
     roots = Enum.map(requirements(profile.goal), &elem(&1, 0)) ++ profile.added_requirements
