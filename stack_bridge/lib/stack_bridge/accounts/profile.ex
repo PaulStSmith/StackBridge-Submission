@@ -25,6 +25,73 @@ defmodule StackBridge.Accounts.Profile do
   @doc "Persist an optional display name for the current account only."
   def update(%Scope{user: user}, attrs), do: user |> change(attrs) |> Repo.update()
 
+  @doc "Validate name and email together without requiring an unchanged email to change."
+  def details_changeset(user, attrs \\ %{}) do
+    name = change(user, attrs)
+    email = User.email_changeset(user, attrs, validate_unique: false)
+    email = if get_change(email, :email), do: User.email_changeset(user, attrs), else: email
+    merge(name, email)
+  end
+
+  @doc "Save a name and queue a verified email change; the active address remains unchanged."
+  def save_details(
+        %Scope{user: user},
+        attrs,
+        confirmation_url,
+        deliver \\ &StackBridge.Accounts.deliver_user_update_email_instructions/3
+      ) do
+    changeset = details_changeset(user, attrs)
+
+    if changeset.valid? do
+      # SMTP is queued inside this short transaction so a reported delivery failure rolls
+      # back the name and token changes. External delivery itself is not transactional.
+      Repo.transact(fn ->
+        with {:ok, saved} <- user |> change(%{name: get_field(changeset, :name)}) |> Repo.update(),
+             {:ok, pending} <-
+               request_email(saved, get_change(changeset, :email), confirmation_url, deliver) do
+          {:ok, %{user: saved, pending_email: pending}}
+        end
+      end)
+    else
+      {:error, changeset}
+    end
+  end
+
+  # Name-only saves neither send email nor invalidate an already requested email change.
+  defp request_email(_user, nil, _confirmation_url, _deliver), do: {:ok, nil}
+
+  # A newer request invalidates older confirmation links for the same active email.
+  defp request_email(user, email, confirmation_url, deliver) do
+    context = "change:#{user.email}"
+
+    Repo.delete_all(
+      from t in StackBridge.Accounts.UserToken,
+        where: t.user_id == ^user.id and t.context == ^context
+    )
+
+    case deliver.(
+           %{user | email: email},
+           user.email,
+           confirmation_url
+         ) do
+      {:ok, _} -> {:ok, email}
+      _ -> {:error, :email_delivery}
+    end
+  end
+
+  @doc "Find this account's newest unexpired email-change request after reload."
+  def pending_email(%Scope{user: user}) do
+    context = "change:#{user.email}"
+
+    Repo.one(
+      from t in StackBridge.Accounts.UserToken,
+        where: t.user_id == ^user.id and t.context == ^context and t.inserted_at > ago(7, "day"),
+        order_by: [desc: t.inserted_at, desc: t.id],
+        limit: 1,
+        select: t.sent_to
+    )
+  end
+
   @doc "Select initials, opt-in Gravatar, an existing crop, or a connected provider's available photo."
   def select_avatar(%Scope{user: user} = scope, source) do
     available =

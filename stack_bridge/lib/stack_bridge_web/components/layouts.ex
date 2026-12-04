@@ -20,14 +20,27 @@ defmodule StackBridgeWeb.Layouts do
       <div class="header-actions">
         <nav class="learning-nav" aria-label="Learning workspace">
           <.link navigate={~p"/"}>My path</.link><.link navigate={~p"/library"}>Library</.link>
-          <.link
+          <details
             :if={@current_scope}
-            navigate={~p"/users/settings"}
-            aria-label={"Account for #{@current_scope.user.email}"}
-            class="profile-avatar-link"
-            title="Your profile"
-          ><.avatar user={@current_scope.user} /></.link>
-          <.link :if={@current_scope} href={~p"/users/log-out"} method="delete">Log out</.link>
+            id="profile-menu"
+            class="profile-menu"
+            phx-click-away={JS.remove_attribute("open", to: "#profile-menu")}
+            phx-window-keydown={JS.remove_attribute("open", to: "#profile-menu")}
+            phx-key="Escape"
+          >
+            <summary
+              class="profile-avatar-link"
+              aria-label={"Profile menu for #{@current_scope.user.email}"}
+              title="Your profile"
+            >
+              <.avatar user={@current_scope.user} />
+            </summary>
+
+            <div class="profile-menu-items">
+              <.link navigate={~p"/users/settings"}>Edit Profile</.link>
+              <.link href={~p"/users/log-out"} method="delete">Logout</.link>
+            </div>
+          </details>
           <.link :if={!@current_scope} navigate={~p"/users/log-in"}>Sign in</.link>
         </nav>
         <span class="workspace-badge"><span></span>Your workspace</span>
@@ -151,9 +164,9 @@ defmodule StackBridgeWeb.Layouts do
           class="provider-check"
           aria-hidden="true"
         >&#10003;</span>
-        <span :if={@intent == "link"} class="sr-only">{provider.name}: {if provider.id in @linked,
+        <span :if={@intent == "link"} class="provider-label">{provider.name}<span class="sr-only">: {if provider.id in @linked,
           do: "connected",
-          else: "not connected"}</span>
+          else: "not connected"}</span></span>
       </.link>
     </div>
     """

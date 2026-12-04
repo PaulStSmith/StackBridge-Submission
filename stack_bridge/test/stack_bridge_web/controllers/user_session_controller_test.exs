@@ -8,6 +8,51 @@ defmodule StackBridgeWeb.UserSessionControllerTest do
     %{unconfirmed_user: unconfirmed_user_fixture(), user: user_fixture()}
   end
 
+  test "direct password updates cannot bypass the current password", %{conn: conn, user: user} do
+    user = set_password(user)
+
+    for current <- [nil, "wrong"] do
+      result =
+        conn
+        |> log_in_user(user)
+        |> post(~p"/users/update-password",
+          user: %{current_password: current, password: "a new secure password"}
+        )
+
+      assert redirected_to(result) == ~p"/users/settings"
+      assert Phoenix.Flash.get(result.assigns.flash, :error) =~ "Password not changed"
+      assert Accounts.get_user_by_email_and_password(user.email, valid_user_password())
+    end
+  end
+
+  test "valid password changes revoke old sessions and ignore a forged email", %{
+    conn: conn,
+    user: user
+  } do
+    user = set_password(user)
+    other = user_fixture() |> set_password()
+    old_token = Accounts.generate_user_session_token(user)
+
+    result =
+      conn
+      |> log_in_user(user)
+      |> post(~p"/users/update-password",
+        user: %{
+          email: other.email,
+          current_password: valid_user_password(),
+          password: "a new secure password"
+        }
+      )
+
+    assert redirected_to(result) == ~p"/users/settings"
+    assert Phoenix.Flash.get(result.assigns.flash, :info) =~ "Password updated"
+    assert {signed_in, _} = Accounts.get_user_by_session_token(get_session(result, :user_token))
+    assert signed_in.id == user.id
+    assert Accounts.get_user_by_session_token(old_token) == nil
+    assert Accounts.get_user_by_email_and_password(user.email, "a new secure password")
+    assert Accounts.get_user_by_email_and_password(other.email, valid_user_password())
+  end
+
   describe "POST /users/log-in - email and password" do
     test "logs the user in", %{conn: conn, user: user} do
       user = set_password(user)

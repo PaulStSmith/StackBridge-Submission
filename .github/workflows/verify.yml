@@ -52,6 +52,8 @@ jobs:
         run: |
           mix assets.setup
           mix assets.build
+      - name: Verify avatar input behavior
+        run: node --test test/assets/avatar_cropper_test.mjs
       - name: Verify evidence exporter
         working-directory: .
         run: python3 -m unittest discover -s scripts -p 'test_*.py'

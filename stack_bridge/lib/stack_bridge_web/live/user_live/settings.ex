@@ -21,19 +21,45 @@ defmodule StackBridgeWeb.UserLive.Settings do
 
         <div class="profile-preview"><Layouts.avatar user={@current_scope.user} /></div>
 
-        <.form for={@profile_form} id="profile-form" phx-submit="save_profile">
+        <.form
+          for={@profile_form}
+          id="profile-form"
+          phx-change="validate_profile"
+          phx-submit="save_profile"
+        >
           <.input
             class="sb-input"
             field={@profile_form[:name]}
             label="Name"
             autocomplete="name"
             maxlength="100"
-          /> <.button class="primary-button">Save name</.button>
+          />
+          <.input
+            class="sb-input"
+            field={@profile_form[:email]}
+            type="email"
+            label="Email"
+            autocomplete="email"
+            required
+          />
+          <p class="helper">
+            If you change your email, we send a confirmation link to the new address. Keep using your current email until you confirm it.
+          </p>
+          <.button class="primary-button" phx-disable-with="Saving...">Save profile</.button>
         </.form>
+
+        <p :if={@pending_email} id="pending-email" role="status" class="helper">
+          Awaiting confirmation at {@pending_email}. Your current sign-in email is {@current_email}.
+        </p>
 
         <h2>Profile picture</h2>
 
-        <.form for={@avatar_form} id="avatar-source-form" phx-submit="select_avatar">
+        <.form
+          for={@avatar_form}
+          id="avatar-source-form"
+          phx-change="select_avatar"
+          phx-submit="select_avatar"
+        >
           <.input
             class="sb-input"
             field={@avatar_form[:source]}
@@ -44,12 +70,15 @@ defmodule StackBridgeWeb.UserLive.Settings do
           <p class="helper">
             Gravatar is optional. Selecting it shares an email-derived hash and your connection information with Gravatar. Social photos load from the selected provider. Initials stay local.
           </p>
-          <.button class="secondary-button">Use selected picture</.button>
         </.form>
 
         <div id="avatar-cropper" phx-hook="AvatarCropper" phx-update="ignore" class="avatar-cropper">
-          <label for="avatar-file">Upload a picture</label>
-          <input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp" />
+          <label for="avatar-file" class="avatar-drop-zone" data-drop-zone>
+            <.icon name="hero-arrow-up-tray" class="size-7" /> <strong>Drop an image here</strong>
+            <span>or choose a file</span>
+            <input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp" />
+          </label>
+
           <p class="helper">
             PNG, JPEG or WebP, up to 5 MB. Your original stays on this device; only the square crop is saved and displayed as a circle.
           </p>
@@ -79,18 +108,6 @@ defmodule StackBridgeWeb.UserLive.Settings do
           <p data-crop-status role="status" class="helper" />
         </div>
         <div class="auth-divider" />
-        <.form for={@email_form} id="email_form" phx-submit="update_email" phx-change="validate_email">
-          <.input
-            class="sb-input"
-            field={@email_form[:email]}
-            type="email"
-            label="Email"
-            autocomplete="username"
-            spellcheck="false"
-            required
-          /> <.button class="primary-button" phx-disable-with="Changing...">Change Email</.button>
-        </.form>
-
         <h2>Connected sign-in providers</h2>
 
         <p class="helper">
@@ -111,7 +128,20 @@ defmodule StackBridgeWeb.UserLive.Settings do
           Optional: Microsoft will ask for permission to read your profile. We fetch your photo once and discard the access token. Sign-in still works if no photo is available.
         </p>
         <div class="auth-divider" />
+        <p class="helper">
+          A password is optional. You can keep signing in with a linked provider or an email login link.
+        </p>
+
+        <button
+          id="password-toggle"
+          type="button"
+          class="secondary-button"
+          phx-click="toggle_password"
+          aria-expanded={to_string(@password_open)}
+          aria-controls="password_form"
+        >{if @has_password, do: "Change Password", else: "Set Password"}</button>
         <.form
+          :if={@password_open}
           for={@password_form}
           id="password_form"
           action={~p"/users/update-password"}
@@ -120,12 +150,14 @@ defmodule StackBridgeWeb.UserLive.Settings do
           phx-submit="update_password"
           phx-trigger-action={@trigger_submit}
         >
-          <input
-            name={@password_form[:email].name}
-            type="hidden"
-            id="hidden_user_email"
-            spellcheck="false"
-            value={@current_email}
+          <.input
+            :if={@has_password}
+            class="sb-input"
+            field={@password_form[:current_password]}
+            type="password"
+            label="Current password"
+            autocomplete="current-password"
+            required
           />
           <.input
             class="sb-input"
@@ -171,54 +203,43 @@ defmodule StackBridgeWeb.UserLive.Settings do
   # Initialize account form state from the authenticated session or one-time login token.
   def mount(_params, _session, socket) do
     user = socket.assigns.current_scope.user
-    email_changeset = Accounts.change_user_email(user, %{}, validate_unique: false)
     password_changeset = Accounts.change_user_password(user, %{}, hash_password: false)
 
     socket =
       socket
       |> assign(:current_email, user.email)
-      |> assign(:email_form, to_form(email_changeset))
       |> assign(:password_form, to_form(password_changeset))
       |> assign(:trigger_submit, false)
+      |> assign(:password_open, false)
       |> profile_assigns(user)
 
     {:ok, socket}
   end
 
   @impl true
-  @doc "Handle an explicit account form action while preserving validation and session boundaries."
-  def handle_event("validate_email", params, socket) do
-    %{"user" => user_params} = params
-
-    email_form =
+  @doc "Validate combined profile edits without committing an unconfirmed email address."
+  def handle_event("validate_profile", %{"user" => attrs}, socket) do
+    form =
       socket.assigns.current_scope.user
-      |> Accounts.change_user_email(user_params, validate_unique: false)
-      |> Map.put(:action, :validate)
-      |> to_form()
+      |> Profile.details_changeset(attrs)
+      |> to_form(action: :validate)
 
-    {:noreply, assign(socket, email_form: email_form)}
+    {:noreply, assign(socket, :profile_form, form)}
   end
 
-  # Handle an explicit account form action while preserving validation and session boundaries.
-  def handle_event("update_email", params, socket) do
-    %{"user" => user_params} = params
-    user = socket.assigns.current_scope.user
-    true = Accounts.sudo_mode?(user)
+  # Opening and closing the password editor clears sensitive form values each time.
+  def handle_event("toggle_password", _, socket) do
+    form =
+      socket.assigns.current_scope.user
+      |> Accounts.change_user_password(%{}, hash_password: false)
+      |> to_form()
 
-    case Accounts.change_user_email(user, user_params) do
-      %{valid?: true} = changeset ->
-        Accounts.deliver_user_update_email_instructions(
-          Ecto.Changeset.apply_action!(changeset, :insert),
-          user.email,
-          &url(~p"/users/settings/confirm-email/#{&1}")
-        )
-
-        info = "A link to confirm your email change has been sent to the new address."
-        {:noreply, socket |> put_flash(:info, info)}
-
-      changeset ->
-        {:noreply, assign(socket, :email_form, to_form(changeset, action: :insert))}
-    end
+    {:noreply,
+     assign(socket,
+       password_open: not socket.assigns.password_open,
+       password_form: form,
+       trigger_submit: false
+     )}
   end
 
   # Handle an explicit account form action while preserving validation and session boundaries.
@@ -227,7 +248,7 @@ defmodule StackBridgeWeb.UserLive.Settings do
 
     password_form =
       socket.assigns.current_scope.user
-      |> Accounts.change_user_password(user_params, hash_password: false)
+      |> Accounts.change_settings_password(user_params, hash_password: false)
       |> Map.put(:action, :validate)
       |> to_form()
 
@@ -240,7 +261,7 @@ defmodule StackBridgeWeb.UserLive.Settings do
     user = socket.assigns.current_scope.user
     true = Accounts.sudo_mode?(user)
 
-    case Accounts.change_user_password(user, user_params) do
+    case Accounts.change_settings_password(user, user_params, hash_password: false) do
       %{valid?: true} = changeset ->
         {:noreply, assign(socket, trigger_submit: true, password_form: to_form(changeset))}
 
@@ -249,14 +270,44 @@ defmodule StackBridgeWeb.UserLive.Settings do
     end
   end
 
-  # Save only the display name; email verification remains a separate protected action.
+  # A single validated save updates the name and requests email confirmation as needed.
   def handle_event("save_profile", %{"user" => attrs}, socket) do
-    case Profile.update(socket.assigns.current_scope, attrs) do
-      {:ok, user} ->
-        {:noreply, socket |> profile_assigns(user) |> put_flash(:info, "Profile saved.")}
+    user = socket.assigns.current_scope.user
 
-      {:error, changeset} ->
-        {:noreply, assign(socket, :profile_form, to_form(changeset, action: :update))}
+    if Accounts.sudo_mode?(user) do
+      case Profile.save_details(
+             socket.assigns.current_scope,
+             attrs,
+             &url(~p"/users/settings/confirm-email/#{&1}")
+           ) do
+        {:ok, %{user: updated, pending_email: pending}} ->
+          message =
+            if pending,
+              do:
+                "Profile saved. A link to confirm your email change has been sent to #{pending}. Keep using #{updated.email} until you confirm it.",
+              else: "Profile saved."
+
+          {:noreply,
+           socket
+           |> profile_assigns(updated)
+           |> put_flash(:info, message)}
+
+        {:error, %Ecto.Changeset{} = changeset} ->
+          {:noreply, assign(socket, :profile_form, to_form(changeset, action: :update))}
+
+        {:error, _} ->
+          {:noreply,
+           put_flash(
+             socket,
+             :error,
+             "Profile was not saved because the confirmation email could not be sent. Please try again."
+           )}
+      end
+    else
+      {:noreply,
+       socket
+       |> put_flash(:error, "Please sign in again before saving account details.")
+       |> push_navigate(to: ~p"/users/log-in")}
     end
   end
 
@@ -271,7 +322,7 @@ defmodule StackBridgeWeb.UserLive.Settings do
   end
 
   # Refresh the header and profile from the persisted user, retaining recent authentication.
-  defp profile_assigns(socket, user) do
+  defp profile_assigns(socket, user, reset_form? \\ true) do
     scope = %{socket.assigns.current_scope | user: user}
     identities = Profile.identities(scope)
 
@@ -282,9 +333,16 @@ defmodule StackBridgeWeb.UserLive.Settings do
 
     upload = if user.avatar_png, do: [{"Uploaded crop", "upload"}], else: []
 
+    form =
+      if reset_form?,
+        do: to_form(Profile.details_changeset(user)),
+        else: socket.assigns.profile_form
+
     socket
     |> assign(:current_scope, scope)
-    |> assign(:profile_form, to_form(Profile.change(user)))
+    |> assign(:has_password, is_binary(user.hashed_password))
+    |> assign(:pending_email, Profile.pending_email(scope))
+    |> assign(:profile_form, form)
     |> assign(:avatar_form, to_form(%{"source" => user.avatar_source}, as: :avatar))
     |> assign(
       :avatar_options,
@@ -295,7 +353,9 @@ defmodule StackBridgeWeb.UserLive.Settings do
 
   # Report persistence success without navigating away or discarding a useful crop editor.
   defp avatar_result(socket, {:ok, user}),
-    do: {:noreply, socket |> profile_assigns(user) |> put_flash(:info, "Profile picture saved.")}
+    do:
+      {:noreply,
+       socket |> profile_assigns(user, false) |> put_flash(:info, "Profile picture saved.")}
 
   # Invalid source or image data produces a generic recoverable error, never a crash.
   defp avatar_result(socket, {:error, _}),

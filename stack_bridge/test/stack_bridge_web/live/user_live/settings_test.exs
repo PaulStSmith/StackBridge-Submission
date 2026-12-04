@@ -1,201 +1,178 @@
 defmodule StackBridgeWeb.UserLive.SettingsTest do
   use StackBridgeWeb.ConnCase
-
   alias StackBridge.Accounts
   import Phoenix.LiveViewTest
   import StackBridge.AccountsFixtures
 
-  test "provider logos display checks for all three linked identities", %{conn: conn} do
-    previous = Application.get_env(:stack_bridge, :oauth_providers, %{})
-    # Isolate synthetic provider configuration and restore it even if an assertion fails.
-    on_exit(fn -> Application.put_env(:stack_bridge, :oauth_providers, previous) end)
-
-    configured =
-      Map.new(~w(google github microsoft), &{&1, [client_id: "test", client_secret: "test"]})
-
-    Application.put_env(:stack_bridge, :oauth_providers, configured)
-    user = user_fixture() |> Map.put(:authenticated_at, DateTime.utc_now(:second))
-    scope = StackBridge.Accounts.Scope.for_user(user)
-
-    for provider <- ~w(google github microsoft) do
-      claims = %{"sub" => "profile-#{provider}", "tid" => "tenant"}
-      assert {:ok, _} = StackBridge.Accounts.Social.authenticate(provider, claims, scope)
-    end
-
-    {:ok, view, _} = conn |> log_in_user(user) |> live(~p"/users/settings")
-
-    for provider <- ~w(google github microsoft) do
-      assert has_element?(view, "#oauth-link-#{provider} .provider-check")
-      assert has_element?(view, "#oauth-link-#{provider} img")
-    end
-  end
-
-  test "profile name and avatar controls persist without changing email", %{conn: conn} do
+  test "avatar menu, drop affordance and optional password editor", %{conn: conn} do
     user = user_fixture()
     {:ok, view, _} = conn |> log_in_user(user) |> live(~p"/users/settings")
-    assert has_element?(view, ".profile-avatar-link")
-    assert has_element?(view, "#avatar-cropper canvas")
-    view |> form("#profile-form", user: %{name: "Ada Lovelace"}) |> render_submit()
-    assert Accounts.get_user!(user.id).name == "Ada Lovelace"
-    assert Accounts.get_user!(user.id).email == user.email
-    view |> form("#avatar-source-form", avatar: %{source: "gravatar"}) |> render_submit()
+    assert has_element?(view, "#profile-menu summary")
+    assert has_element?(view, "#profile-menu a", "Edit Profile")
+    assert has_element?(view, "#profile-menu a[data-method=delete]", "Logout")
+    assert has_element?(view, "[data-drop-zone]", "Drop an image here")
+    assert has_element?(view, "#password-toggle", "Set Password")
+    refute has_element?(view, "#password_form")
+    view |> element("#password-toggle") |> render_click()
+    assert has_element?(view, "#password_form")
+    refute has_element?(view, "input[name='user[current_password]']")
+    view |> element("#password-toggle") |> render_click()
+    refute has_element?(view, "#password_form")
+  end
+
+  test "name saves with unchanged email and picture selection preserves unsaved edits", %{
+    conn: conn
+  } do
+    user = user_fixture()
+    {:ok, view, _} = conn |> log_in_user(user) |> live(~p"/users/settings")
+
+    view
+    |> form("#profile-form", user: %{name: "Ada Lovelace", email: user.email})
+    |> render_change()
+
+    view |> form("#avatar-source-form", avatar: %{source: "gravatar"}) |> render_change()
+    assert has_element?(view, "#profile-form input[name='user[name]'][value='Ada Lovelace']")
     assert has_element?(view, ".profile-avatar img[src^='https://www.gravatar.com/avatar/']")
     assert Accounts.get_user!(user.id).avatar_source == "gravatar"
+    assert Accounts.get_user!(user.id).name == nil
+
+    view
+    |> form("#profile-form", user: %{name: "Ada Lovelace", email: user.email})
+    |> render_submit()
+
+    assert Accounts.get_user!(user.id).name == "Ada Lovelace"
+    assert Accounts.get_user!(user.id).email == user.email
   end
 
-  describe "Settings page" do
-    test "renders settings page", %{conn: conn} do
-      {:ok, _lv, html} =
-        conn
-        |> log_in_user(user_fixture())
-        |> live(~p"/users/settings")
+  test "one profile save queues email confirmation while retaining the active address", %{
+    conn: conn
+  } do
+    user = user_fixture()
+    new_email = unique_user_email()
+    {:ok, view, _} = conn |> log_in_user(user) |> live(~p"/users/settings")
 
-      assert html =~ "Change Email"
-      assert html =~ "Save Password"
+    result =
+      view
+      |> form("#profile-form", user: %{name: "Grace Hopper", email: new_email})
+      |> render_submit()
+
+    assert result =~ "A link to confirm your email change"
+    assert has_element?(view, "#pending-email", new_email)
+    assert Accounts.get_user!(user.id).name == "Grace Hopper"
+    assert Accounts.get_user_by_email(user.email).id == user.id
+    refute Accounts.get_user_by_email(new_email)
+  end
+
+  test "invalid email prevents the name from being saved", %{conn: conn} do
+    user = user_fixture()
+    {:ok, view, _} = conn |> log_in_user(user) |> live(~p"/users/settings")
+
+    result =
+      view
+      |> form("#profile-form", user: %{name: "Unsaved", email: "with spaces"})
+      |> render_submit()
+
+    assert result =~ "must have the @ sign and no spaces"
+    assert Accounts.get_user!(user.id).name == nil
+  end
+
+  test "existing password requires current password before trigger action", %{conn: conn} do
+    user = user_fixture() |> set_password()
+    conn = log_in_user(conn, user)
+    {:ok, view, _} = live(conn, ~p"/users/settings")
+    assert has_element?(view, "#password-toggle", "Change Password")
+    view |> element("#password-toggle") |> render_click()
+    assert has_element?(view, "input[name='user[current_password]']")
+
+    result =
+      view
+      |> form("#password_form",
+        user: %{
+          current_password: "wrong",
+          password: "a new secure password",
+          password_confirmation: "a new secure password"
+        }
+      )
+      |> render_submit()
+
+    assert result =~ "is incorrect"
+    refute has_element?(view, "#password_form[phx-trigger-action]")
+    assert Accounts.get_user_by_email_and_password(user.email, valid_user_password())
+
+    form =
+      form(view, "#password_form",
+        user: %{
+          current_password: valid_user_password(),
+          password: "a new secure password",
+          password_confirmation: "a new secure password"
+        }
+      )
+
+    render_submit(form)
+    changed = follow_trigger_action(form, conn)
+    assert redirected_to(changed) == ~p"/users/settings"
+    assert Accounts.get_user_by_email_and_password(user.email, "a new secure password")
+  end
+
+  test "passwordless account may set a password", %{conn: conn} do
+    user = user_fixture()
+    conn = log_in_user(conn, user)
+    {:ok, view, _} = live(conn, ~p"/users/settings")
+    view |> element("#password-toggle") |> render_click()
+
+    form =
+      form(view, "#password_form",
+        user: %{
+          password: "a first secure password",
+          password_confirmation: "a first secure password"
+        }
+      )
+
+    render_submit(form)
+    changed = follow_trigger_action(form, conn)
+    assert redirected_to(changed) == ~p"/users/settings"
+    assert Accounts.get_user_by_email_and_password(user.email, "a first secure password")
+  end
+
+  test "provider logos have visible names and three linked indicators", %{conn: conn} do
+    previous = Application.get_env(:stack_bridge, :oauth_providers, %{})
+    # Restore provider settings after isolated synthetic linking assertions.
+    on_exit(fn -> Application.put_env(:stack_bridge, :oauth_providers, previous) end)
+
+    Application.put_env(
+      :stack_bridge,
+      :oauth_providers,
+      Map.new(~w(google github microsoft), &{&1, [client_id: "test", client_secret: "test"]})
+    )
+
+    user = user_fixture() |> Map.put(:authenticated_at, DateTime.utc_now(:second))
+
+    for provider <- ~w(google github microsoft) do
+      assert {:ok, _} =
+               StackBridge.Accounts.Social.authenticate(
+                 provider,
+                 %{"sub" => "named-#{provider}", "tid" => "tenant"},
+                 StackBridge.Accounts.Scope.for_user(user)
+               )
     end
 
-    test "redirects if user is not logged in", %{conn: conn} do
-      assert {:error, redirect} = live(conn, ~p"/users/settings")
+    {:ok, view, _} = conn |> log_in_user(user) |> live(~p"/users/settings")
 
-      assert {:redirect, %{to: path, flash: flash}} = redirect
-      assert path == ~p"/users/log-in"
-      assert %{"error" => "You must log in to access this page."} = flash
-    end
-
-    test "redirects if user is not in sudo mode", %{conn: conn} do
-      {:ok, conn} =
-        conn
-        |> log_in_user(user_fixture(),
-          token_authenticated_at: DateTime.add(DateTime.utc_now(:second), -11, :minute)
-        )
-        |> live(~p"/users/settings")
-        |> follow_redirect(conn, ~p"/users/log-in")
-
-      assert conn.resp_body =~ "You must re-authenticate to access this page."
+    for {id, name} <- [{"github", "GitHub"}, {"google", "Google"}, {"microsoft", "Microsoft"}] do
+      assert has_element?(view, "#oauth-link-#{id} .provider-label", name)
+      assert has_element?(view, "#oauth-link-#{id} .provider-check")
     end
   end
 
-  describe "update email form" do
-    setup %{conn: conn} do
-      user = user_fixture()
-      %{conn: log_in_user(conn, user), user: user}
-    end
+  test "settings require authentication and recent sign-in", %{conn: conn} do
+    assert {:error, {:redirect, %{to: "/users/log-in"}}} = live(conn, ~p"/users/settings")
 
-    test "updates the user email", %{conn: conn, user: user} do
-      new_email = unique_user_email()
+    expired =
+      log_in_user(conn, user_fixture(),
+        token_authenticated_at: DateTime.add(DateTime.utc_now(:second), -11, :minute)
+      )
 
-      {:ok, lv, _html} = live(conn, ~p"/users/settings")
-
-      result =
-        lv
-        |> form("#email_form", %{
-          "user" => %{"email" => new_email}
-        })
-        |> render_submit()
-
-      assert result =~ "A link to confirm your email"
-      assert Accounts.get_user_by_email(user.email)
-    end
-
-    test "renders errors with invalid data (phx-change)", %{conn: conn} do
-      {:ok, lv, _html} = live(conn, ~p"/users/settings")
-
-      result =
-        lv
-        |> element("#email_form")
-        |> render_change(%{
-          "action" => "update_email",
-          "user" => %{"email" => "with spaces"}
-        })
-
-      assert result =~ "Change Email"
-      assert result =~ "must have the @ sign and no spaces"
-    end
-
-    test "renders errors with invalid data (phx-submit)", %{conn: conn, user: user} do
-      {:ok, lv, _html} = live(conn, ~p"/users/settings")
-
-      result =
-        lv
-        |> form("#email_form", %{
-          "user" => %{"email" => user.email}
-        })
-        |> render_submit()
-
-      assert result =~ "Change Email"
-      assert result =~ "did not change"
-    end
-  end
-
-  describe "update password form" do
-    setup %{conn: conn} do
-      user = user_fixture()
-      %{conn: log_in_user(conn, user), user: user}
-    end
-
-    test "updates the user password", %{conn: conn, user: user} do
-      new_password = valid_user_password()
-
-      {:ok, lv, _html} = live(conn, ~p"/users/settings")
-
-      form =
-        form(lv, "#password_form", %{
-          "user" => %{
-            "email" => user.email,
-            "password" => new_password,
-            "password_confirmation" => new_password
-          }
-        })
-
-      render_submit(form)
-
-      new_password_conn = follow_trigger_action(form, conn)
-
-      assert redirected_to(new_password_conn) == ~p"/users/settings"
-
-      assert get_session(new_password_conn, :user_token) != get_session(conn, :user_token)
-
-      assert Phoenix.Flash.get(new_password_conn.assigns.flash, :info) =~
-               "Password updated successfully"
-
-      assert Accounts.get_user_by_email_and_password(user.email, new_password)
-    end
-
-    test "renders errors with invalid data (phx-change)", %{conn: conn} do
-      {:ok, lv, _html} = live(conn, ~p"/users/settings")
-
-      result =
-        lv
-        |> element("#password_form")
-        |> render_change(%{
-          "user" => %{
-            "password" => "too short",
-            "password_confirmation" => "does not match"
-          }
-        })
-
-      assert result =~ "Save Password"
-      assert result =~ "should be at least 12 character(s)"
-      assert result =~ "does not match password"
-    end
-
-    test "renders errors with invalid data (phx-submit)", %{conn: conn} do
-      {:ok, lv, _html} = live(conn, ~p"/users/settings")
-
-      result =
-        lv
-        |> form("#password_form", %{
-          "user" => %{
-            "password" => "too short",
-            "password_confirmation" => "does not match"
-          }
-        })
-        |> render_submit()
-
-      assert result =~ "Save Password"
-      assert result =~ "should be at least 12 character(s)"
-      assert result =~ "does not match password"
-    end
+    assert {:error, {:redirect, %{to: "/users/log-in"}}} = live(expired, ~p"/users/settings")
   end
 
   describe "confirm email" do

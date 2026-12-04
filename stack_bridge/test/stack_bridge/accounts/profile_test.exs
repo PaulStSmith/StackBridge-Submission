@@ -4,6 +4,54 @@ defmodule StackBridge.Accounts.ProfileTest do
   alias StackBridge.Accounts.{Profile, Scope, Social}
   alias StackBridge.Accounts
 
+  test "failed email delivery rolls back name changes and retains the active email" do
+    user = user_fixture()
+    scope = Scope.for_user(user)
+    # Replace only the delivery boundary to verify rollback without a network outage.
+    failed_delivery = fn _user, _old, _url -> {:error, :smtp_unavailable} end
+
+    assert {:error, :email_delivery} =
+             Profile.save_details(
+               scope,
+               %{"name" => "Unsaved", "email" => unique_user_email()},
+               & &1,
+               failed_delivery
+             )
+
+    assert Accounts.get_user!(user.id).name == nil
+    assert Accounts.get_user!(user.id).email == user.email
+    assert Profile.pending_email(scope) == nil
+  end
+
+  test "only the newest requested email can be confirmed and the account ID stays the same" do
+    user = user_fixture()
+    scope = Scope.for_user(user)
+    ref = make_ref()
+    # Capture synthetic tokens at URL generation; only the local test mailer receives messages.
+    url = fn token ->
+      send(self(), {ref, token})
+      "https://example.test/confirm/" <> token
+    end
+
+    assert {:ok, _} =
+             Profile.save_details(
+               scope,
+               %{"name" => "First", "email" => unique_user_email()},
+               url
+             )
+
+    assert_received {^ref, first}
+    email = unique_user_email()
+    assert {:ok, _} = Profile.save_details(scope, %{"name" => "Second", "email" => email}, url)
+    assert_received {^ref, second}
+    assert Profile.pending_email(scope) == email
+    assert {:error, _} = Accounts.update_user_email(user, first)
+    assert {:ok, updated} = Accounts.update_user_email(user, second)
+    assert updated.id == user.id
+    assert Accounts.get_user!(user.id).email == email
+    assert Accounts.get_user!(user.id).name == "Second"
+  end
+
   test "name changes preserve credentials and cannot target another account" do
     user = user_fixture()
     other = user_fixture()

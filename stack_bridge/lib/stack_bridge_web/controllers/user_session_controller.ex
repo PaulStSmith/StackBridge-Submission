@@ -51,18 +51,39 @@ defmodule StackBridgeWeb.UserSessionController do
   end
 
   @doc "Require recent authentication and revoke older sessions after a password change."
-  def update_password(conn, %{"user" => user_params} = params) do
+  def update_password(conn, %{"user" => user_params}) do
     user = conn.assigns.current_scope.user
-    true = Accounts.sudo_mode?(user)
-    {:ok, {_user, expired_tokens}} = Accounts.update_user_password(user, user_params)
+    validation = Accounts.change_settings_password(user, user_params, hash_password: false)
 
-    # disconnect all existing LiveViews with old sessions
-    UserAuth.disconnect_sessions(expired_tokens)
+    if Accounts.sudo_mode?(user) and validation.valid? do
+      case Accounts.update_user_password(user, user_params) do
+        {:ok, {updated, expired_tokens}} ->
+          # Revoke all older sessions; derive the replacement identity from the server,
+          # never a hidden email field supplied by the browser.
+          UserAuth.disconnect_sessions(expired_tokens)
 
-    conn
-    |> put_session(:user_return_to, ~p"/users/settings")
-    |> create(params, "Password updated successfully!")
+          conn
+          |> put_session(:user_return_to, ~p"/users/settings")
+          |> put_flash(:info, "Password updated successfully!")
+          |> UserAuth.log_in_user(%{updated | authenticated_at: DateTime.utc_now(:second)})
+
+        {:error, _} ->
+          password_failure(conn)
+      end
+    else
+      password_failure(conn)
+    end
   end
+
+  # Forged direct POSTs and stale credentials fail without changing a password or raising.
+  defp password_failure(conn),
+    do:
+      conn
+      |> put_flash(
+        :error,
+        "Password not changed. Check your current password and new password, then try again."
+      )
+      |> redirect(to: ~p"/users/settings")
 
   @doc "Revoke the current session, disconnect its LiveViews and remove browser authentication cookies."
   def delete(conn, _params) do

@@ -150,6 +150,18 @@ defmodule StackBridge.Accounts do
     User.password_changeset(user, attrs, opts)
   end
 
+  @doc "Validate settings passwords; existing passwords require proof even after social reauthentication."
+  def change_settings_password(user, attrs, opts \\ []) do
+    changeset = User.password_changeset(user, attrs, opts)
+    current = Map.get(attrs, "current_password", Map.get(attrs, :current_password, ""))
+
+    if user.hashed_password && not User.valid_password?(user, current || "") do
+      Ecto.Changeset.add_error(changeset, :current_password, "is incorrect")
+    else
+      changeset
+    end
+  end
+
   @doc """
   Updates the user password.
 
