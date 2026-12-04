@@ -53,7 +53,11 @@
         />
       </div>
 
-      <h2>{resource.skill_name}</h2><p>{resource.title}</p>
+      <div class="resource-skill">
+        <Layouts.skill_badge skill_id={resource.id} />
+        <h2>{resource.skill_name}</h2>
+      </div>
+      <p>{resource.title}</p>
 
       <div class="resource-provider">{resource.provider}</div>
 

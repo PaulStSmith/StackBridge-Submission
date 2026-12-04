@@ -67,6 +67,10 @@ The development database contains synthetic example data from this smoke test an
 - Production uses PostgreSQL, a non-root release container, database health check, verified SMTP STARTTLS and Secure cookies. CI now checks both database adapters and boots the production container; results must be read back before claiming production-image verification.
 - Google, GitHub and Microsoft have configuration, UI and validated identity/session boundaries. No real provider credentials, live callbacks, public hosting, SMTP delivery or multi-device hosted walkthrough have been verified. See `deployment.md` for setup and remaining checks.
 
+## Skill artwork — December 4
+
+Skill artwork: all 105 mappings pass local-asset/symbol coverage checks (152 ExUnit tests total). Browser checked branded and conceptual hex badges, Elixir search, both appearance themes and the lesson heading. At 390 × 844 the lesson client and scroll widths were both 375; no horizontal overflow. SVG provenance and licensing are recorded in `skill-icons.md`.
+
 ## Remaining submission work (current)
 
 - Record and host the screen-only demo, under three minutes. The native recording selection overlay could not be controlled reliably through desktop automation; no completed video is claimed.

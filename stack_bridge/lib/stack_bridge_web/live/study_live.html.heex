@@ -2,7 +2,12 @@
   <Layouts.breadcrumbs current={@task.name} in_library />
   <section class="study-hero">
     <div>
-      <span class="eyebrow">YOUR LEARNING STUDIO</span><h1>{@task.name}</h1><p>
+      <span class="eyebrow">YOUR LEARNING STUDIO</span>
+      <div class="study-skill-title">
+        <Layouts.skill_badge skill_id={@task.id} />
+        <h1>{@task.name}</h1>
+      </div>
+      <p>
         Understand it. Build with it. Make it yours.
       </p>
     </div>
@@ -115,7 +120,7 @@
 
     <aside class="study-notebook panel">
       <div class="notebook-heading">
-        <.icon name="hero-pencil-square" class="size-5" /><span>Your notebook</span><span class="status-pill">Local</span>
+        <.icon name="hero-pencil-square" class="size-5" /><span>Your notebook</span><span class="status-pill">Private</span>
       </div>
 
       <p class="helper">

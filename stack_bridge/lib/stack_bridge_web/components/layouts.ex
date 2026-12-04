@@ -60,7 +60,27 @@ defmodule StackBridgeWeb.Layouts do
     """
   end
 
-  # Allow only supported appearance cookie values on the initial HTML response; missing or tampered values fall back to System.
+  attr :skill_id, :string, required: true
+  attr :class, :string, default: ""
+
+  @doc "Renders a decorative hex sticker beside an already visible skill name."
+  def skill_badge(assigns) do
+    assigns = assign(assigns, :artwork, StackBridgeWeb.SkillIcons.get(assigns.skill_id))
+
+    ~H"""
+    <span class={["skill-badge", @class]} data-skill-icon={@skill_id} aria-hidden="true">
+      <span class="skill-badge-face">
+        <%= case @artwork do %>
+          <% {:logo, path} -> %>
+            <img src={path} alt="" width="40" height="40" loading="lazy" />
+          <% {:symbol, name} -> %>
+            <.icon name={name} class="size-8" />
+        <% end %>
+      </span>
+    </span>
+    """
+  end
+
   attr :intent, :string, default: "login", values: ~w(login link)
 
   @doc "Renders configured social providers with CSRF-protected POST initiation."
