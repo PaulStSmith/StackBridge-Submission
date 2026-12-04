@@ -7,7 +7,8 @@ defmodule StackBridge.CoachTest do
     ids = Enum.map(Planner.build(profile).steps, & &1.id)
 
     transport = fn payload, _ ->
-      assert payload.response_format == %{type: "json_object"}
+      assert payload.response_format.type == "json_schema"
+      assert payload.response_format.json_schema.schema.required == ["explanation", "moves"]
 
       {:ok,
        %{
@@ -15,7 +16,7 @@ defmodule StackBridge.CoachTest do
            %{
              "message" => %{
                "content" =>
-                 Jason.encode!(%{explanation: "Start with a practical win.", step_ids: ids})
+                 Jason.encode!(%{explanation: "The existing order is suitable.", moves: []})
              }
            }
          ]
@@ -41,7 +42,11 @@ defmodule StackBridge.CoachTest do
                "choices" => [
                  %{
                    "message" => %{
-                     "content" => Jason.encode!(%{explanation: "Oops", step_ids: ["invented"]})
+                     "content" =>
+                       Jason.encode!(%{
+                         explanation: "Oops",
+                         moves: [%{step_id: "invented", after_id: "$end"}]
+                       })
                    }
                  }
                ]
@@ -52,5 +57,20 @@ defmodule StackBridge.CoachTest do
     end
 
     assert {:error, :invalid_request} = Coach.propose(profile, "")
+  end
+
+  test "schema-shaped output cannot use self anchors or violate prerequisites" do
+    profile = %Profile{}
+
+    for invalid <- [
+          [%{"step_id" => "elixir", "after_id" => "$start"}],
+          [%{"step_id" => "elixir", "after_id" => "elixir"}]
+        ] do
+      assert {:error, :invalid_proposal} =
+               Coach.validate(profile, %{
+                 "explanation" => "A reordered path",
+                 "moves" => invalid
+               })
+    end
   end
 end

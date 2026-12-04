@@ -1,0 +1,62 @@
+defmodule Mix.Tasks.Stackbridge.Coach.Check do
+  use Mix.Task
+  @shortdoc "Verify the real coach with synthetic data (requires a running model)"
+  @moduledoc """
+  Calls the configured real LLM endpoint using a synthetic profile. No profile is
+  read from or written to the database. Run with `mix stackbridge.coach.check`.
+  The endpoint must return a valid, changed order that preserves completed work.
+  """
+
+  @impl Mix.Task
+  def run(_) do
+    Mix.Task.run("app.start")
+    alias StackBridge.{Coach, Learning.Planner, Learning.Profile}
+
+    profile = %Profile{
+      experience: "Synthetic example: experienced C# API developer",
+      skills: %{"233" => 2},
+      completed: ["functional"]
+    }
+
+    before = Planner.build(profile)
+    started = System.monotonic_time(:millisecond)
+
+    request =
+      "Move ExUnit immediately after Elixir so I test as I learn. Put Phoenix LiveView last. Keep all steps, including completed ones."
+
+    case Coach.propose(profile, request) do
+      {:ok, proposal} ->
+        after_plan = Planner.build(%{profile | step_order: proposal.step_ids})
+
+        if proposal.step_ids == Enum.map(before.steps, & &1.id),
+          do: Mix.raise("Coach returned an unchanged order")
+
+        unless after_plan.done_count == before.done_count, do: Mix.raise("Completion changed")
+
+        unless List.last(proposal.step_ids) == "phoenix" and
+                 Enum.find_index(proposal.step_ids, &(&1 == "exunit")) ==
+                   Enum.find_index(proposal.step_ids, &(&1 == "elixir")) + 1,
+               do:
+                 Mix.raise(
+                   "Coach did not follow the requested order: #{Enum.join(proposal.step_ids, ", ")}"
+                 )
+
+        Mix.shell().info(
+          Jason.encode!(
+            %{
+              model: Application.get_env(:stack_bridge, :coach)[:model],
+              elapsed_ms: System.monotonic_time(:millisecond) - started,
+              before: Enum.map(before.steps, & &1.id),
+              after: proposal.step_ids,
+              explanation: proposal.explanation,
+              completed_steps_preserved: after_plan.done_count
+            },
+            pretty: true
+          )
+        )
+
+      {:error, reason} ->
+        Mix.raise("Real coach check failed: #{reason}")
+    end
+  end
+end

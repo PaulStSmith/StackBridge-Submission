@@ -2,6 +2,29 @@ defmodule StackBridge.Learning.PlannerTest do
   use ExUnit.Case, async: true
   alias StackBridge.Learning.{Catalog, Planner, Profile}
 
+  test "explicit moves compute the requested order and preserve every completed step" do
+    profile = %Profile{skills: %{"233" => 2}, completed: ["functional"]}
+
+    moves = [
+      %{"step_id" => "exunit", "after_id" => "elixir"},
+      %{"step_id" => "phoenix", "after_id" => "$end"}
+    ]
+
+    assert {:ok, ["functional", "elixir", "exunit", "ecto", "phoenix"] = ids} =
+             Planner.move_steps(profile, moves)
+
+    assert Planner.build(%{profile | step_order: ids}).done_count == 1
+
+    assert {:error, :invalid_moves} =
+             Planner.move_steps(profile, [%{"step_id" => "missing", "after_id" => "$end"}])
+
+    assert {:error, :invalid_moves} =
+             Planner.move_steps(profile, [%{"step_id" => "phoenix", "after_id" => "$start"}])
+
+    assert {:error, :invalid_moves} = Planner.move_steps(profile, "not a list")
+    assert {:error, :invalid_moves} = Planner.move_steps(profile, List.duplicate(hd(moves), 9))
+  end
+
   test "proficiency covers requirements and estimates shrink with existing knowledge" do
     profile = %Profile{skills: %{"233" => 2, "elixir" => 1}}
     plan = Planner.build(profile)

@@ -36,21 +36,37 @@ Run checks with `.\scripts\mix.ps1 precommit` (or `mix precommit` inside `stack_
 
 ### LLM coach
 
-The default endpoint is local Ollama at `http://localhost:11434/v1/chat/completions`, with model `qwen3:4b`. Install/run Ollama separately and download that model, or point the service at an existing OpenAI-compatible provider. No model or paid account is bundled.
+The default endpoint is local Ollama at `http://localhost:11434/v1/chat/completions`, using **Qwen2.5 7B Instruct**. Install/run Ollama and download the model, or point the service at an existing provider supporting JSON-schema outputs. No paid account is required for local inference.
+
+```powershell
+ollama pull qwen2.5:7b-instruct
+```
+
+Keep Ollama running when using the coach. On Windows the installed app owns the local server; don't also start a second `ollama serve` process on the same port. This model downloads about 4.7 GB and runs on the verified RTX 4060. Cold starts can take longer than warm requests.
+
+The real-model smoke check uses synthetic data without modifying saved profiles:
+
+```powershell
+.\scripts\mix.ps1 stackbridge.coach.check
+```
+
+It checks that the model returns a valid changed order, follows a concrete positional request, and preserves completed work. This is an opt-in integration check; normal tests do not require Ollama.
 
 Set these environment variables before starting the server:
 
 - `STACKBRIDGE_LLM_URL`: full chat-completions endpoint.
 - `STACKBRIDGE_LLM_MODEL`: model name available on that endpoint.
 - `STACKBRIDGE_LLM_API_KEY`: optional provider key; never put it in source or logs.
+- `STACKBRIDGE_LLM_TIMEOUT_MS`: bounded response timeout, default `60000`.
+- `STACKBRIDGE_LLM_REASONING_EFFORT`: defaults to `none` for loopback endpoints; unset by default for remote providers. Set to an empty string to omit the field.
 
-The coach receives the experience text, request, time budget and current steps. A remote endpoint sends this content to that provider. Keys remain server-side. The response must contain each existing step exactly once, respect explicit prerequisites and explain the change. Requests time out; invalid responses and provider failures leave the existing plan intact. Proposals require acceptance, and stale proposals are rejected.
+The coach receives the experience text, request, time budget and current step names/completion. A remote endpoint sends this content to that provider. Keys remain server-side. The provider must support JSON-schema structured outputs. The model returns a short explanation and up to eight explicit moves (after a known step, to the start, or to the end). A pure Elixir executor computes the final order, preserves every step and validates prerequisites. Output is limited to 600 tokens. Requests time out; invalid responses and provider failures leave the existing plan intact. Proposals require acceptance, and stale proposals are rejected. Inspect the proposed order: structural validation cannot guarantee that an LLM understood every natural-language preference.
 
 ### Current scope and next work
 
 Implemented: three curated goals, the supplied taxonomy plus five explicit Elixir skills, proficiency gaps, estimated sessions, persisted progress, and asynchronous coach proposals.
 
-This is a local single-user workspace with one shared profile, bound to loopback in development. It has no authentication. A real model success still needs end-to-end verification; automated coach tests use explicit test doubles. Next work: verify the live model, refine transfer-of-knowledge explanations, export sanitized agent sessions, prepare the three-minute demo and publish the submission repository.
+This is a local single-user workspace with one shared profile, bound to loopback in development. It has no authentication. Qwen2.5 7B Instruct is verified through real-model smoke checks and browser preview, acceptance and reload with completion preserved. Normal automated tests use explicit test doubles; run the opt-in check above for real inference. See `docs/verification.md` for evidence and limitations. Next work: refine transfer-of-knowledge explanations, export sanitized agent sessions, prepare the three-minute demo and publish the submission repository.
 
 ## Challenge evidence
 
