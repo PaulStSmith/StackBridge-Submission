@@ -1,7 +1,6 @@
 # Work log
 
 ## About your build
-
 | | |
 |---|---|
 | Stack you built in | Elixir, Phoenix LiveView, Ecto, SQLite |
@@ -11,7 +10,6 @@
 | Extensions built, if any | Saved appearance; 105-skill resource library, shared learning studio and local notebooks |
 
 ## Decisions
-
 ### D1. Build StackBridge with Phoenix LiveView
 
 - **When:** day 1
@@ -187,6 +185,12 @@
 - **Choice:** Dedicated StackBridge project, PostgreSQL 18, non-expiring production branch in US East; direct TLS connection with certificate/hostname verification and Azure pool size 5. Retain free-plan scale-to-zero after five idle minutes.
 - **Trade-offs:** Free-plan quotas and cold starts apply. Database lives outside Azure. Credentials move in memory through a temporary loopback-only, nonce-protected form into Azure settings; no credential files, chat values or git secrets.
 - **Agent's role:** Codex created and named the free project, transferred the connection, applied all six real Ecto migrations and verified committed tables through SQL and the Neon console. Closed the temporary transfer server. Local SQLite data stayed untouched; SMTP still blocks application startup.
+
+### D20. Deliver mail through verified Zoho SMTP
+
+- **Context/choice:** User approved a dedicated StackBridge SMTP app password; use the existing Zoho sender on port 587 with STARTTLS instead of another paid mail service. Store the credential only in Azure settings.
+- **Trade-offs:** Permit five certificate intermediates to accommodate Zoho; CA and hostname verification remain mandatory. Direct `/app/bin/server` startup avoids Azure shell quoting errors; the application supervises release migrations.
+- **Agent role/evidence:** Codex authenticated SMTP before transfer, diagnosed the live TLS chain-depth failure and corrected it. Azure health returned 204 and LiveView connected over WebSockets; email confirmation is being rechecked after deployment.
 
 ## Anything else
 

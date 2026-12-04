@@ -109,6 +109,9 @@ if config_env() == :prod do
     retries: 0,
     tls_options: [
       verify: :verify_peer,
+      # Zoho's verified chain includes intermediates beyond OTP's default depth.
+      # Allow that chain while retaining CA trust and hostname verification.
+      depth: 5,
       cacerts: :public_key.cacerts_get(),
       server_name_indication: String.to_charlist(smtp_host),
       customize_hostname_check: [match_fun: :public_key.pkix_verify_hostname_match_fun(:https)]
