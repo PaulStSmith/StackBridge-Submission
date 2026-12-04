@@ -191,7 +191,7 @@
 
 ### D24. Apply the approved logo consistently
 
-- **Choice/agent:** User approved the blue bridge-and-stack concept for the app and provider branding. Codex reused the transparent master in the header and declared PNG favicon/touch-icon links, retaining the same mark across themes; no new credential or OAuth scope is needed. Provider uploads and live deployment are verified separately, and Google branding may require review.
+- **Choice/agent:** User approved the blue bridge-and-stack concept for the app and provider branding. Codex reused the transparent master in the header and declared PNG favicon/touch-icon links, retaining the same mark across themes; no new credential or OAuth scope is needed. Live header checked in light/dark and restored to System; HTTP favicon matched the approved master. Microsoft upload returned 204; GitHub confirmed its logo update after keyboard picker activation. Google initially rejected unverified domain ownership; matching DNS proof and the subsequently verified brand were observed, then Codex published it and read back branding shown to users / External In production. Cloudflare connector remained in an authentication loop after reconnection; browser inspection avoided duplicate DNS writes.
 
 ## Anything else
 

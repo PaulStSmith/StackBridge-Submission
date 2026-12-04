@@ -101,3 +101,9 @@ All checks below used the actual deployed HTTPS app, actual provider authorizati
 - Google uses External/Testing with the approved test user; public production publishing is pending. Microsoft used the ByteForge personal account; organizational tenant policy/admin consent is outside this verification.
 - Azure read-back confirmed all seven required provider setting names without exposing values; final `/health` returned 204. Dedicated OAuth credential values stayed in memory and Azure. The temporary transfer process was stopped and its nonce file removed.
 - No application code changed in this setup. Existing 152-test/dual-adapter CI results remain the code baseline; live browser checks above verify the new external configuration.
+
+## Deployed logo and provider branding — December 4
+
+Live header visually verified in both light and dark themes; appearance restored to System. Server-declared PNG favicon returned 200/image/png and matched the approved logo byte-for-byte by SHA-256. Browser automation's injected favicon badge was excluded from that server verification.
+
+GitHub confirmed its app-logo update after the upload/crop flow. Microsoft accepted its logo with HTTP 204. Google's ownership issue was resolved outside the rejected branding attempt: the exact DNS proof was already present when inspected; a fresh console showed verified branding. Published that verified brand and read back that it is shown to users, plus External/In production audience status. No duplicate DNS or OAuth credential/scope changes were made. This does not claim a new school-account sign-in test.
