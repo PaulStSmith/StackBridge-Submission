@@ -1,7 +1,5 @@
 <Layouts.app flash={@flash}>
-  <div class="study-breadcrumb">
-    <.link navigate={~p"/"}>My path</.link><span>/</span><.link navigate={~p"/library"}>Library</.link><span>/</span><span>{@task.name}</span>
-  </div>
+  <Layouts.breadcrumbs current={@task.name} in_library />
   <section class="study-hero">
     <div>
       <span class="eyebrow">YOUR LEARNING STUDIO</span><h1>{@task.name}</h1><p>

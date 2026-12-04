@@ -37,6 +37,21 @@ defmodule StackBridgeWeb.Layouts do
     """
   end
 
+  attr :current, :string, required: true
+  attr :in_library, :boolean, default: false
+
+  @doc "Renders a consistent route back to the path from library and study pages."
+  def breadcrumbs(assigns) do
+    ~H"""
+    <nav id="breadcrumbs" class="study-breadcrumb" aria-label="Breadcrumb">
+      <.link navigate={~p"/"}>My path</.link><span aria-hidden="true">/</span>
+      <.link :if={@in_library} navigate={~p"/library"}>Library</.link>
+      <span :if={@in_library} aria-hidden="true">/</span>
+      <span aria-current="page">{@current}</span>
+    </nav>
+    """
+  end
+
   # Allow only supported appearance cookie values on the initial HTML response; missing or tampered values fall back to System.
   @doc "Allow only supported appearance cookie values on the initial HTML response; missing or tampered values fall back to System."
   def theme_preference(conn) do

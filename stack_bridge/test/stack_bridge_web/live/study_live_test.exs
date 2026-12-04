@@ -5,6 +5,8 @@ defmodule StackBridgeWeb.StudyLiveTest do
 
   test "library search links to a shared workspace for every skill", %{conn: conn} do
     {:ok, view, _} = live(conn, ~p"/library")
+    assert has_element?(view, "#breadcrumbs a[href='/']", "My path")
+    assert has_element?(view, "#breadcrumbs [aria-current=page]", "Library")
     assert has_element?(view, "#learn-elixir")
     view |> form("#resource-search", search: %{query: "SQLite"}) |> render_change()
     assert has_element?(view, "#learn-277")
@@ -16,6 +18,7 @@ defmodule StackBridgeWeb.StudyLiveTest do
   test "learning material never completes a step and notes survive reload", %{conn: conn} do
     {:ok, _} = Learning.save_profile(Learning.get_profile(), %{})
     {:ok, view, _} = live(conn, ~p"/learn/elixir")
+    assert has_element?(view, "#breadcrumbs a[href='/library']", "Library")
     assert has_element?(view, "#open-course[target=_blank][rel='noopener noreferrer']")
     assert has_element?(view, "#learn-section") and has_element?(view, "#practice-section")
     assert has_element?(view, "#prove-section")

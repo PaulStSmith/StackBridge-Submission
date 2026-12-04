@@ -141,6 +141,12 @@
 - **Agent's role:** Codex researched sources, designed and implements the interface, validation and persistence under the user's expansion request.
 - **Looking back:** 34 tests pass; browser verified search, notes/flags after reload, explicit completion and both themes. Library/studio mobile widths have no overflow. Notebooks are excluded from coach prompts; completion and evidence save atomically. Previous demo narration needs revision.
 
+### D12. Keep the library return path visible
+
+- **Context/options:** User could not return from Library through breadcrumbs. Considered adding a one-off link versus one shared accessible breadcrumb component.
+- **Choice:** Shared My path / Library / current skill trail, including a visible return link on Library itself; preserve header navigation.
+- **Agent's role:** Codex implements the user's navigation correction before account work, with the shared component documented in code.
+
 ## Anything else
 
 - Official brief, taxonomy, stack tiers and original work-log template are retained in `starter-kit/`.
