@@ -13,9 +13,7 @@
 ### D1. Build StackBridge with Phoenix LiveView
 
 - **When:** day 1; **Area:** architecture, interface, agent setup
-- **Context:** Deliver five demonstrated capabilities in the assigned Far tier within five days.
-- **Options considered:** Rust web service; Elixir with Phoenix LiveView.
-- **Choice:** Elixir, LiveView, Ecto and SQLite; a local single-user flow first.
+- **Context:** Deliver five demonstrated capabilities in the assigned Far tier within five days. **Options considered:** Rust web service; Elixir with Phoenix LiveView. **Choice:** Elixir, LiveView, Ecto and SQLite; a local single-user flow first.
 - **Why:** One language for domain and interactive UI, simple local persistence. Trade-off: learn functional design and BEAM tooling; local scope excludes production multi-user access.
 - **Agent's role:** Codex recommended this stack and a planner that adapts while preserving progress. The user chose Elixir and StackBridge and authorized setup, implementation, decisions and commits. **Commits:** `633d9fa`, `81e899f`, `a4759db`.
 - **Looking back:** The generated app runs locally and profile/progress flows work in the browser. LiveView kept interactions in Elixir.
@@ -23,9 +21,7 @@
 ### D2. Keep planning deterministic and preserve evidence
 
 - **When:** day 1; **Area:** data, planning, testing
-- **Context:** Taxonomy parents are categories, while learning order and proficiency need explicit rules.
-- **Options considered:** Ask an LLM to invent the whole path; use curated goal requirements and deterministic planning.
-- **Choice:** Pure planner over the supplied taxonomy plus explicit Elixir extensions; Ecto stores profiles and completed skill IDs in SQLite.
+- **Context:** Taxonomy parents are categories, while learning order and proficiency need explicit rules. **Options considered:** Ask an LLM to invent the whole path; use curated goal requirements and deterministic planning. **Choice:** Pure planner over the supplied taxonomy plus explicit Elixir extensions; Ecto stores profiles and completed skill IDs in SQLite.
 - **Why:** Repeatable gaps, transparent estimates, progress survives goal changes and provider outages. Trade-off: a small curated goal catalog rather than arbitrary goals at launch.
 - **Agent's role:** Codex separated taxonomy from prerequisites and designed persistence and regression checks; the user delegated implementation choices. **Commits:** `81e899f`, `a4759db`.
 - **Looking back:** Persistence, gap estimates, empty plans and stale-edit regression tests pass; a small catalog kept behavior explainable.
@@ -192,6 +188,10 @@
 ### D22. Prepare public Google sign-in disclosures
 
 - **Context/choice:** User asked to admit all Google users and verify direct sign-in plus explicit linking. Google blocked publishing on incomplete branding; add public overview/privacy/terms routes instead of pointing at nonexistent policies or requesting extra scopes. **Trade-offs/agent:** Codex documented actual stored identity/learning data, processors, manual deletion contact and coach boundaries, with public navigation and no private-profile loading. Keep automatic email merging disabled; verified new social users can register, existing users explicitly link after authentication. Google publishing and live checks are recorded separately after completion.
+
+### D23. Explore a bridge-and-stack brand mark
+
+- **Choice/agent:** User requested a logo. Codex used built-in image generation for a transparent cobalt-blue symbol combining stacked layers and a bridge arch. Saved the concept and prompt under `docs/brand`; this is a design artifact, not yet a replacement for the deployed header or favicon.
 
 ## Anything else
 
