@@ -20,8 +20,7 @@
 - **Options considered:** Rust web service; Elixir with Phoenix LiveView.
 - **Choice:** Elixir, LiveView, Ecto and SQLite; a local single-user flow first.
 - **Why:** One language for domain and interactive UI, simple local persistence. Trade-off: learn functional design and BEAM tooling; local scope excludes production multi-user access.
-- **Agent's role:** Codex recommended this stack and a planner that adapts while preserving progress. The user chose Elixir and StackBridge and authorized setup, implementation, decisions and commits.
-- **Commits:** `633d9fa`, `81e899f`, `a4759db`.
+- **Agent's role:** Codex recommended this stack and a planner that adapts while preserving progress. The user chose Elixir and StackBridge and authorized setup, implementation, decisions and commits. **Commits:** `633d9fa`, `81e899f`, `a4759db`.
 - **Looking back:** The generated app runs locally and profile/progress flows work in the browser. LiveView kept interactions in Elixir.
 
 ### D2. Keep planning deterministic and preserve evidence
@@ -32,8 +31,7 @@
 - **Options considered:** Ask an LLM to invent the whole path; use curated goal requirements and deterministic planning.
 - **Choice:** Pure planner over the supplied taxonomy plus explicit Elixir extensions; Ecto stores profiles and completed skill IDs in SQLite.
 - **Why:** Repeatable gaps, transparent estimates, progress survives goal changes and provider outages. Trade-off: a small curated goal catalog rather than arbitrary goals at launch.
-- **Agent's role:** Codex separated taxonomy from prerequisites and designed persistence and regression checks; the user delegated implementation choices.
-- **Commits:** `81e899f`, `a4759db`.
+- **Agent's role:** Codex separated taxonomy from prerequisites and designed persistence and regression checks; the user delegated implementation choices. **Commits:** `81e899f`, `a4759db`.
 - **Looking back:** Persistence, gap estimates, empty plans and stale-edit regression tests pass; a small catalog kept behavior explainable.
 
 ### D3. Make adaptation explicit and recoverable
@@ -44,8 +42,7 @@
 - **Options considered:** Chat-only advice; automatic plan rewriting; validated reorder proposals with explicit acceptance.
 - **Choice:** Async LLM request returns an explanation and a permutation of existing steps. Validate IDs and explicit prerequisites, preview it, require acceptance and reject outdated proposals. Use a configurable OpenAI-compatible endpoint, defaulting to local Ollama.
 - **Why:** Clear before/after demo, no fabricated skills or lost completion, no paid provider required. Trade-off: first coach version only reorders existing steps.
-- **Agent's role:** Codex chose the bounded contract, timeout and failure UX, and implemented the LiveView flow under the user's delegated scope.
-- **Commits:** `a4759db`.
+- **Agent's role:** Codex chose the bounded contract, timeout and failure UX, and implemented the LiveView flow under the user's delegated scope. **Commits:** `a4759db`.
 - **Looking back:** All 18 automated tests pass, including malformed output, invalid ordering, acceptance and stale proposals. Browser verification confirmed persistence and unavailable-provider recovery. Live provider success still needs an available model.
 
 ### D4. Verify the coach against local inference
@@ -56,8 +53,7 @@
 - **Options considered:** Paid remote API; local Qwen3 4B; local Qwen2.5 7B Instruct after positional-reliability failures with the smaller model.
 - **Choice:** Run official Ollama/Qwen2.5 7B Instruct locally with a strict response schema, compact context and 600-token output limit. Disable local thinking by default, allow a configurable 60-second timeout, and add an opt-in synthetic smoke check.
 - **Why:** No API subscription or credential requirement and no profile transmission off the machine. Trade-off: model download and local inference resources.
-- **Agent's role:** The user requested a real-model full-flow verification; Codex selected the existing configured model and owns setup, diagnosis and verification.
-- **Commits:** `a8efb45`.
+- **Agent's role:** The user requested a real-model full-flow verification; Codex selected the existing configured model and owns setup, diagnosis and verification. **Commits:** `a8efb45`.
 - **Looking back:** Local inference works on the RTX 4060. Generic JSON mode echoed input and full permutations remained unreliable; D5 replaced them with deterministic moves. Real Qwen2.5 smoke checks and browser acceptance/reload pass. Preview remains necessary for semantic review.
 
 ### D5. Execute model intent as deterministic moves
@@ -68,8 +64,7 @@
 - **Options considered:** More prompt tuning; let the model return explicit moves and compute the permutation in Elixir.
 - **Choice:** Schema-constrained `step_id`/`after_id` moves, with start/end sentinels; a pure executor preserves every step and validates the final prerequisite order before preview.
 - **Why:** The model interprets intent while deterministic code handles list manipulation. Trade-off: intentionally bounded movement vocabulary; users still review meaning before acceptance.
-- **Agent's role:** Codex rejected semantically wrong real proposals and redesigned the boundary based on observed failures, under the user's full-flow verification request.
-- **Commits:** `a8efb45`.
+- **Agent's role:** Codex rejected semantically wrong real proposals and redesigned the boundary based on observed failures, under the user's full-flow verification request. **Commits:** `a8efb45`.
 - **Looking back:** The real model returned the requested moves in 1.8 seconds in a warm smoke check. Browser preview, acceptance and reload preserved the correct order and completed work. Regression tests cover unknown/self anchors, prerequisite violations and the eight-move bound.
 
 ### D6. Follow system appearance with a saved override
@@ -80,8 +75,7 @@
 - **Options considered:** A light/dark-only toggle; System/Light/Dark with native CSS color-scheme and a saved override.
 - **Choice:** Default to System, use CSS light-dark color tokens, and save a validated appearance cookie. Render the preference on the initial HTML and update it through the existing JavaScript bundle. Use blue accents in both palettes.
 - **Why:** System changes apply automatically, explicit choices survive reloads, and the first render uses the saved scheme without an inline bootstrap script. Trade-off: persistence requires browser cookies.
-- **Agent's role:** Codex selected the native-CSS/cookie approach and incorporated the user's blue-accent correction before implementation.
-- **Commits:** `7c25db1`.
+- **Agent's role:** Codex selected the native-CSS/cookie approach and incorporated the user's blue-accent correction before implementation. **Commits:** `7c25db1`.
 - **Looking back:** Browser checks confirmed blue light/dark palettes, saved overrides after reload, selection retained through a LiveView update, and System matching the current dark OS preference. Restored the temporary progress edit used for the update check. All 20 tests and the asset build pass.
 
 ### D7. Document every application function
@@ -92,8 +86,7 @@
 - **Options considered:** Public API docs only; function-level documentation throughout application code, callbacks and helpers.
 - **Choice:** Public Elixir API docs plus clause/private-helper comments, JavaScript callback documentation and inline explanations at planning, concurrency, provider and theme boundaries. Preserve upstream vendor sources.
 - **Why:** Readers can follow intent and constraints where the code executes, including framework-generated application code. Trade-off: comments must evolve with behavior.
-- **Agent's role:** Codex applies the user's documentation preference and records it in project instructions for future changes.
-- **Commits:** `e7a1c93`.
+- **Agent's role:** Codex applies the user's documentation preference and records it in project instructions for future changes. **Commits:** `e7a1c93`.
 - **Looking back:** Audited all 94 named Elixir function clauses for documentation, including private helpers and callbacks. Executable-syntax comparison confirms unchanged behavior across 22 edited Elixir files. All 20 tests, formatting, compilation and asset checks pass.
 
 ### D8. Close the editable-gap and replanning gaps
@@ -104,8 +97,7 @@
 - **Options considered:** Treat known-skill editing as sufficient; expose explicit goal-scoped additions/skips and reconcile accepted order on edits.
 - **Choice:** Persist added/excluded requirement IDs, reset them when switching goals, include explicit prerequisites for additions, preserve completion, and retain any still-valid accepted order on profile edits.
 - **Why:** Makes requirement customization demonstrable and prevents an unrelated schedule edit from undoing coach work. Trade-off: custom taxonomy skills use a transparent generic exercise and estimate.
-- **Agent's role:** Codex identified both gaps during the requested official-brief audit and implements documented regression-tested fixes.
-- **Commits:** `f3fa990`.
+- **Agent's role:** Codex identified both gaps during the requested official-brief audit and implements documented regression-tested fixes. **Commits:** `f3fa990`.
 - **Looking back:** Automated domain/UI regressions pass; isolated browser checks verified add, skip and restore. Preserved each goal's curated exercises and kept the customization disclosure open across edits. Narrow layout has no horizontal overflow.
 
 ### D9. Separate development from reviewed submission artifacts
@@ -116,8 +108,7 @@
 - **Options considered:** One public working repo; private development plus a reviewed public mirror with identical history.
 - **Choice:** Keep private/public remotes with fast-forward-only pushes. Export allowlisted public conversation messages and tool-call metadata, redact identifiers, and exclude raw outputs, arguments, internal reasoning and injected context.
 - **Why:** Judges retain the real decision chronology without exposing unrelated local or account data. Trade-off: redacted evidence is deliberately less detailed than raw sessions and exports are point-in-time snapshots.
-- **Agent's role:** The user requested both repository visibilities; Codex prepares the privacy-reviewed artifacts and repository checks.
-- **Commits:** `f3fa990`.
+- **Agent's role:** The user requested both repository visibilities; Codex prepares the privacy-reviewed artifacts and repository checks. **Commits:** `f3fa990`.
 - **Looking back:** Sanitized evidence and preserved history published to both remotes at identical `b7a9523`; private/public visibility verified. Fresh Ubuntu CI passed in both repositories. Later documentation commits follow the same mirrored-history policy.
 
 ### D10. Isolate the submission demonstration
@@ -128,8 +119,7 @@
 - **Options considered:** Record the current workspace; run a separate loopback instance with a dedicated synthetic database.
 - **Choice:** Provide an explicitly enabled demo instance on port 4001 with a workspace-local ignored SQLite database. Verify narrow layouts, keyboard access, real-model success and a controlled provider failure.
 - **Why:** Reproducible review/recording without touching the main database. Trade-off: a second local process during demo preparation.
-- **Agent's role:** Codex chooses isolation as part of the requested submission audit and prepares the demonstration artifacts.
-- **Commits:** `f3fa990`.
+- **Agent's role:** Codex chooses isolation as part of the requested submission audit and prepares the demonstration artifacts. **Commits:** `f3fa990`.
 - **Looking back:** User requested a preview before recording and TTS narration. Live rehearsal took 1:11; real proposal first observed after 13.544 seconds. Saved a 2:40 cue plan and clean narration script; audio and recording remain pending. Failure was not part of this rehearsal. Native recording selection is not reliably accessible to automation.
 
 ### D11. Guide learning with attributed resources
@@ -189,7 +179,14 @@
 - **Choice:** Explicit main-branch image publishing from the public repository, tagged by full source commit and labeled with provenance; runtime secrets stay out of builds. Use the existing B1 plan for the isolated web application.
 - **Trade-offs:** New GitHub packages start private; anonymous image access must be enabled and verified before Azure can pull without a credential. Database, email and live provider access remain separate deployment dependencies.
 - **Agent's role:** Codex prepares the release workflow, verifies the ByteForge tenant through an explicitly scoped Graph token and configures public hostname/provider callbacks within the user's deployment request.
-- **Looking back:** Image 19358c4 published publicly; Azure web app and domain binding configured, managed TLS verified over TLS 1.3. Database/email settings remain missing. Automatic review rejected autonomous Microsoft registration/secret creation; explicit approval requested. GitHub registration form is prepared; the attempted Google project is not accessible and is not claimed configured.
+- **Looking back:** Image 19358c4 published publicly; Azure web app and domain binding configured, managed TLS verified over TLS 1.3. Database/email settings remain missing. Automatic review rejected autonomous Microsoft registration/secret creation; explicit approval requested. GitHub registration is created; its secret requires identity verification. Microsoft registration and secret were explicitly approved and stored in Azure. The attempted Google project remains inaccessible.
+
+### D19. Connect approved free Neon PostgreSQL
+
+- **Context/options:** User explicitly approved Neon Free and prioritized finishing its setup. Compared direct PostgreSQL with the transaction pooler for migrations and runtime.
+- **Choice:** Dedicated StackBridge project, PostgreSQL 18, non-expiring production branch in US East; direct TLS connection with certificate/hostname verification and Azure pool size 5. Retain free-plan scale-to-zero after five idle minutes.
+- **Trade-offs:** Free-plan quotas and cold starts apply. Database lives outside Azure. Credentials move in memory through a temporary loopback-only, nonce-protected form into Azure settings; no credential files, chat values or git secrets.
+- **Agent's role:** Codex created and named the free project, transferred the connection, applied all six real Ecto migrations and verified committed tables through SQL and the Neon console. Closed the temporary transfer server. Local SQLite data stayed untouched; SMTP still blocks application startup.
 
 ## Anything else
 
