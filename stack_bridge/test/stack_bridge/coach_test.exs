@@ -6,6 +6,7 @@ defmodule StackBridge.CoachTest do
     profile = %Profile{completed: ["233"]}
     ids = Enum.map(Planner.build(profile).steps, & &1.id)
 
+    # Inspect the outgoing response contract and return a deterministic model-shaped body without network access.
     transport = fn payload, _ ->
       assert payload.response_format.type == "json_schema"
       assert payload.response_format.json_schema.schema.required == ["explanation", "moves"]
@@ -33,9 +34,13 @@ defmodule StackBridge.CoachTest do
     profile = %Profile{}
 
     for transport <- [
+          # Simulate a transport timeout returned as data.
           fn _, _ -> {:error, :timeout} end,
+          # Simulate a raised client failure to exercise exception recovery.
           fn _, _ -> raise "connection failure" end,
+          # Simulate a successful HTTP body containing malformed completion JSON.
           fn _, _ -> {:ok, %{"choices" => [%{"message" => %{"content" => "bad json"}}]}} end,
+          # Simulate valid JSON that references a skill outside the current plan.
           fn _, _ ->
             {:ok,
              %{

@@ -2,6 +2,14 @@ defmodule StackBridge.Coach do
   @moduledoc "A bounded LLM proposal: reorder known steps, explain why, never silently mutate a profile."
   alias StackBridge.Learning.Planner
 
+  @doc """
+  Requests a versioned, validated reorder proposal from the configured model.
+
+  The optional `:transport` function substitutes HTTP in deterministic tests.
+  Provider failures, exceptions, malformed responses and invalid moves become
+  recoverable errors. Neither success nor failure writes profile state.
+  """
+  # Call the configured provider with bounded context and output, then convert validated moves into a versioned preview. No profile is saved here.
   def propose(profile, request, options \\ []) do
     if String.length(String.trim(request)) in 1..1000 do
       plan = Planner.build(profile)
@@ -46,6 +54,8 @@ defmodule StackBridge.Coach do
             payload
         end
 
+      # Structured output restricts shape, not correctness. Execute and validate
+      # the moves locally before attaching the revision used for later acceptance.
       with {:ok, body} <- transport.(payload, config),
            {:ok, proposal} <- decode(body),
            {:ok, validated} <- validate(profile, proposal) do
@@ -60,6 +70,8 @@ defmodule StackBridge.Coach do
     _ -> {:error, :unavailable}
   end
 
+  @doc "Validates a model response and returns the deterministically computed step order."
+  # Treat schema-shaped model output as untrusted: bound the explanation and execute moves through domain validation before returning a preview.
   def validate(profile, %{"explanation" => explanation, "moves" => moves})
       when is_binary(explanation) do
     with true <- String.length(String.trim(explanation)) in 1..250,
@@ -70,8 +82,10 @@ defmodule StackBridge.Coach do
     end
   end
 
+  # Reject any response that does not match the expected explanation-and-moves contract.
   def validate(_, _), do: {:error, :invalid_proposal}
 
+  # Constrain provider output to a short explanation and known-ID moves. Domain validation still checks anchors and final prerequisites.
   defp proposal_format(steps) do
     %{
       type: "json_schema",
@@ -113,11 +127,14 @@ defmodule StackBridge.Coach do
     }
   end
 
+  # Extract and decode the first chat completion's content; malformed JSON remains a recoverable error.
   defp decode(%{"choices" => [%{"message" => %{"content" => content}} | _]})
        when is_binary(content), do: Jason.decode(content)
 
+  # Reject missing choices, unsupported bodies and non-text completion content.
   defp decode(_), do: {:error, :invalid_response}
 
+  # Send one bounded HTTP request with optional server-side credentials. Do not retry automatically or expose provider bodies and keys to the UI.
   defp request(payload, config) do
     headers =
       case Keyword.get(config, :api_key) do

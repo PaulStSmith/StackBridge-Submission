@@ -1,6 +1,8 @@
 defmodule StackBridge.MixProject do
   use Mix.Project
 
+  # Declare application metadata, compile paths, dependencies and LiveView-aware compilers.
+  @doc "Declare application metadata, compile paths, dependencies and LiveView-aware compilers."
   def project do
     [
       app: :stack_bridge,
@@ -18,6 +20,8 @@ defmodule StackBridge.MixProject do
   # Configuration for the OTP application.
   #
   # Type `mix help compile.app` for more information.
+  # Start the OTP supervision tree with logging and runtime diagnostics available.
+  @doc "Start the OTP supervision tree with logging and runtime diagnostics available."
   def application do
     [
       mod: {StackBridge.Application, []},
@@ -25,6 +29,8 @@ defmodule StackBridge.MixProject do
     ]
   end
 
+  # Run the precommit alias in the test environment so its compilation and checks use test configuration.
+  @doc "Run the precommit alias in the test environment so its compilation and checks use test configuration."
   def cli do
     [
       preferred_envs: [precommit: :test]
@@ -32,12 +38,15 @@ defmodule StackBridge.MixProject do
   end
 
   # Specifies which paths to compile per environment.
+  # Compile test support modules only in the test environment.
   defp elixirc_paths(:test), do: ["lib", "test/support"]
+  # Keep test doubles and helpers out of development and release builds.
   defp elixirc_paths(_), do: ["lib"]
 
   # Specifies your project dependencies.
   #
   # Type `mix help deps` for examples and options.
+  # Declare runtime and build dependencies; mix.lock pins the resolved versions for reproducible setup.
   defp deps do
     [
       {:phoenix, "~> 1.8.17"},
@@ -79,6 +88,7 @@ defmodule StackBridge.MixProject do
   #     $ mix setup
   #
   # See the documentation for `Mix` for more info on aliases.
+  # Compose setup, database, asset and precommit workflows; the test alias prepares its own SQLite schema.
   defp aliases do
     [
       setup: ["deps.get", "ecto.setup", "assets.setup", "assets.build"],

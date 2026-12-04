@@ -35,8 +35,10 @@ defmodule StackBridge.DataCase do
   @doc """
   Sets up the sandbox based on the test tags.
   """
+  # Give each database test a sandbox owner and register cleanup; synchronous tests share access with their spawned LiveViews.
   def setup_sandbox(tags) do
     pid = Ecto.Adapters.SQL.Sandbox.start_owner!(StackBridge.Repo, shared: not tags[:async])
+    # Release this test's sandbox owner after all assertions, including failures.
     on_exit(fn -> Ecto.Adapters.SQL.Sandbox.stop_owner(pid) end)
   end
 
@@ -48,8 +50,11 @@ defmodule StackBridge.DataCase do
       assert %{password: ["password is too short"]} = errors_on(changeset)
 
   """
+  # Turn changeset errors into assertion-friendly messages by expanding their interpolation placeholders.
   def errors_on(changeset) do
+    # Expand each field error while retaining the field-to-message structure used in assertions.
     Ecto.Changeset.traverse_errors(changeset, fn {message, opts} ->
+      # Resolve placeholder names from existing atoms only; do not create atoms from message text.
       Regex.replace(~r"%{(\w+)}", message, fn _, key ->
         opts |> Keyword.get(String.to_existing_atom(key), key) |> to_string()
       end)

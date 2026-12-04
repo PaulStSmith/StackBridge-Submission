@@ -6,6 +6,7 @@ defmodule StackBridge.Application do
   use Application
 
   @impl true
+  # Start telemetry, SQLite, migration support, discovery, pubsub and the endpoint under the application supervisor.
   def start(_type, _args) do
     children = [
       StackBridgeWeb.Telemetry,
@@ -29,11 +30,13 @@ defmodule StackBridge.Application do
   # Tell Phoenix to update the endpoint configuration
   # whenever the application is updated.
   @impl true
+  # Forward runtime configuration changes to the endpoint, including settings removed by a release upgrade.
   def config_change(changed, _new, removed) do
     StackBridgeWeb.Endpoint.config_change(changed, removed)
     :ok
   end
 
+  # Run automatic migrations only in releases; development and test setup invoke the explicit Mix migration tasks.
   defp skip_migrations?() do
     # By default, sqlite migrations are run when using a release
     System.get_env("RELEASE_NAME") == nil

@@ -84,6 +84,18 @@
 - **Commits:** `7c25db1`.
 - **Looking back:** Browser checks confirmed blue light/dark palettes, saved overrides after reload, selection retained through a LiveView update, and System matching the current dark OS preference. Restored the temporary progress edit used for the update check. All 20 tests and the asset build pass.
 
+### D7. Document every application function
+
+- **When:** day 1
+- **Area:** maintainability, agent setup
+- **Context:** The user requested in-code documentation for every function regardless of visibility, with extra explanation for intricate logic.
+- **Options considered:** Public API docs only; function-level documentation throughout application code, callbacks and helpers.
+- **Choice:** Public Elixir API docs plus clause/private-helper comments, JavaScript callback documentation and inline explanations at planning, concurrency, provider and theme boundaries. Preserve upstream vendor sources.
+- **Why:** Readers can follow intent and constraints where the code executes, including framework-generated application code. Trade-off: comments must evolve with behavior.
+- **Agent's role:** Codex applies the user's documentation preference and records it in project instructions for future changes.
+- **Commits:** Pending verification; implementing commits use `Decision: D7`.
+- **Looking back:** Audited all 94 named Elixir function clauses for documentation, including private helpers and callbacks. Executable-syntax comparison confirms unchanged behavior across 22 edited Elixir files. All 20 tests, formatting, compilation and asset checks pass.
+
 ## Anything else
 
 - Official brief, taxonomy, stack tiers and original work-log template are retained in `starter-kit/`.

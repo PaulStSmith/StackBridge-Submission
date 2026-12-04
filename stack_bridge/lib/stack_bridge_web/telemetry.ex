@@ -2,11 +2,14 @@ defmodule StackBridgeWeb.Telemetry do
   use Supervisor
   import Telemetry.Metrics
 
+  # Start the named telemetry supervisor as an application child.
+  @doc "Start the named telemetry supervisor as an application child."
   def start_link(arg) do
     Supervisor.start_link(__MODULE__, arg, name: __MODULE__)
   end
 
   @impl true
+  # Supervise the periodic telemetry poller; reporters can be added without coupling metrics to business logic.
   def init(_arg) do
     children = [
       # Telemetry poller will execute the given period measurements
@@ -19,6 +22,8 @@ defmodule StackBridgeWeb.Telemetry do
     Supervisor.init(children, strategy: :one_for_one)
   end
 
+  # Declare endpoint, channel, repository and VM measurements with explicit units for compatible reporters.
+  @doc "Declare endpoint, channel, repository and VM measurements with explicit units for compatible reporters."
   def metrics do
     [
       # Phoenix Metrics
@@ -83,6 +88,7 @@ defmodule StackBridgeWeb.Telemetry do
     ]
   end
 
+  # Return application measurements for the poller; the empty list avoids introducing unimplemented background queries.
   defp periodic_measurements do
     [
       # A module, function and arguments to be invoked periodically.

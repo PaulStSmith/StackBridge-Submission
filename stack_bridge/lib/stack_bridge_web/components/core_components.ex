@@ -53,7 +53,9 @@ defmodule StackBridgeWeb.CoreComponents do
 
   slot :inner_block, doc: "the optional inner block that renders the flash message"
 
+  # Render a dismissible flash notification with an optional custom body and severity-specific styling.
   def flash(assigns) do
+    # Choose a stable severity-based ID only when the caller did not supply one.
     assigns = assign_new(assigns, :id, fn -> "flash-#{assigns.kind}" end)
 
     ~H"""
@@ -99,9 +101,11 @@ defmodule StackBridgeWeb.CoreComponents do
   attr :variant, :string, values: ~w(primary)
   slot :inner_block, required: true
 
+  # Choose link or button markup from navigation attributes while sharing the component's visual treatment.
   def button(%{rest: rest} = assigns) do
     variants = %{"primary" => "btn-primary", nil => "btn-primary btn-soft"}
 
+    # Provide default button styling lazily, preserving an explicit caller override.
     assigns =
       assign_new(assigns, :class, fn ->
         ["btn", Map.fetch!(variants, assigns[:variant])]
@@ -187,24 +191,30 @@ defmodule StackBridgeWeb.CoreComponents do
     include: ~w(accept autocomplete capture cols disabled form list max maxlength min minlength
                 multiple pattern placeholder readonly required rows size step)
 
+  # Adapt an Ecto form field into explicit input assigns and show validation messages only for fields the user has interacted with.
   def input(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do
     errors = if Phoenix.Component.used_input?(field), do: field.errors, else: []
 
     assigns
     |> assign(field: nil, id: assigns.id || field.id)
     |> assign(:errors, Enum.map(errors, &translate_error(&1)))
+    # Use bracketed field names for multiple selections while preserving caller-supplied names.
     |> assign_new(:name, fn -> if assigns.multiple, do: field.name <> "[]", else: field.name end)
+    # Read the form field value only when the caller has not overridden it.
     |> assign_new(:value, fn -> field.value end)
     |> input()
   end
 
+  # Render hidden form state without a visible label or field wrapper.
   def input(%{type: "hidden"} = assigns) do
     ~H"""
     <input type="hidden" id={@id} name={@name} value={@value} {@rest} />
     """
   end
 
+  # Pair the checkbox with a false-valued hidden input so an unchecked control still submits a value.
   def input(%{type: "checkbox"} = assigns) do
+    # Normalize checkbox values only when checked state was not explicitly supplied.
     assigns =
       assign_new(assigns, :checked, fn ->
         Phoenix.HTML.Form.normalize_value("checkbox", assigns[:value])
@@ -237,6 +247,7 @@ defmodule StackBridgeWeb.CoreComponents do
     """
   end
 
+  # Render labeled options with Phoenix's selected-value normalization and field errors.
   def input(%{type: "select"} = assigns) do
     ~H"""
     <div class="fieldset mb-2">
@@ -258,6 +269,7 @@ defmodule StackBridgeWeb.CoreComponents do
     """
   end
 
+  # Render a labeled multiline value with normalized content and validation feedback.
   def input(%{type: "textarea"} = assigns) do
     ~H"""
     <div class="fieldset mb-2">
@@ -279,6 +291,7 @@ defmodule StackBridgeWeb.CoreComponents do
   end
 
   # All other inputs text, datetime-local, url, password, etc. are handled here...
+  # Render the remaining native input types with normalized values and optional error styling.
   def input(assigns) do
     ~H"""
     <div class="fieldset mb-2">
@@ -302,6 +315,7 @@ defmodule StackBridgeWeb.CoreComponents do
   end
 
   # Helper used by inputs to generate form errors
+  # Render one validation message alongside an icon while leaving escaping to HEEx.
   defp error(assigns) do
     ~H"""
     <p class="mt-1.5 flex gap-2 items-center text-sm text-error">
@@ -318,6 +332,7 @@ defmodule StackBridgeWeb.CoreComponents do
   slot :subtitle
   slot :actions
 
+  # Render a section heading with optional subtitle and action slots.
   def header(assigns) do
     ~H"""
     <header class={[@actions != [] && "flex items-center justify-between gap-6", "pb-4"]}>
@@ -359,9 +374,11 @@ defmodule StackBridgeWeb.CoreComponents do
 
   slot :action, doc: "the slot for showing user actions in the last table column"
 
+  # Render ordinary rows or LiveView streams with consistent row identities and optional actions.
   def table(assigns) do
     assigns =
       with %{rows: %Phoenix.LiveView.LiveStream{}} <- assigns do
+        # Stream entries already carry DOM IDs; reuse them unless the caller provides a row identity function.
         assign(assigns, row_id: assigns.row_id || fn {id, _item} -> id end)
       end
 
@@ -411,6 +428,7 @@ defmodule StackBridgeWeb.CoreComponents do
     attr :title, :string, required: true
   end
 
+  # Render a labeled description list from item slots.
   def list(assigns) do
     ~H"""
     <ul class="list">
@@ -445,6 +463,7 @@ defmodule StackBridgeWeb.CoreComponents do
   attr :name, :string, required: true
   attr :class, :any, default: "size-4"
 
+  # Render a supported Heroicons CSS class; the build-time plugin supplies the SVG mask.
   def icon(%{name: "hero-" <> _} = assigns) do
     ~H"""
     <span class={[@name, @class]} />
@@ -453,6 +472,8 @@ defmodule StackBridgeWeb.CoreComponents do
 
   ## JS Commands
 
+  # Compose a client-side show command with the shared entry transition; no server event is needed.
+  @doc "Compose a client-side show command with the shared entry transition; no server event is needed."
   def show(js \\ %JS{}, selector) do
     JS.show(js,
       to: selector,
@@ -464,6 +485,8 @@ defmodule StackBridgeWeb.CoreComponents do
     )
   end
 
+  # Compose a client-side hide command with the shared exit transition.
+  @doc "Compose a client-side hide command with the shared exit transition."
   def hide(js \\ %JS{}, selector) do
     JS.hide(js,
       to: selector,
@@ -475,8 +498,9 @@ defmodule StackBridgeWeb.CoreComponents do
   end
 
   @doc """
-  Translates an error message using gettext.
+  Interpolates an error message's placeholders without a configured translation backend.
   """
+  # Interpolate Ecto error placeholders without Gettext; message translation is not configured for this application.
   def translate_error({msg, opts}) do
     # You can make use of gettext to translate error messages by
     # uncommenting and adjusting the following code:
@@ -487,14 +511,17 @@ defmodule StackBridgeWeb.CoreComponents do
     #   Gettext.dgettext(StackBridgeWeb.Gettext, "errors", msg, opts)
     # end
 
+    # Apply every interpolation option to the current message.
     Enum.reduce(opts, msg, fn {key, value}, acc ->
+      # Convert placeholder values to text without treating them as executable template content.
       String.replace(acc, "%{#{key}}", fn _ -> to_string(value) end)
     end)
   end
 
   @doc """
-  Translates the errors for a field from a keyword list of errors.
+  Selects a field's errors and interpolates their placeholders.
   """
+  # Select validation errors for one field and interpolate each message.
   def translate_errors(errors, field) when is_list(errors) do
     for {^field, {msg, opts}} <- errors, do: translate_error({msg, opts})
   end

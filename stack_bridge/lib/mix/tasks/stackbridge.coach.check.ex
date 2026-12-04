@@ -8,6 +8,7 @@ defmodule Mix.Tasks.Stackbridge.Coach.Check do
   """
 
   @impl Mix.Task
+  # Exercise the real configured provider with synthetic data, verify the requested exact positions and completion preservation, and fail Mix on any mismatch.
   def run(_) do
     Mix.Task.run("app.start")
     alias StackBridge.{Coach, Learning.Planner, Learning.Profile}

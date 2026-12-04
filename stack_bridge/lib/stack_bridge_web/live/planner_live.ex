@@ -4,6 +4,7 @@ defmodule StackBridgeWeb.PlannerLive do
   alias StackBridge.Learning.{Catalog, Planner, Profile}
 
   @impl true
+  # Load persisted workspace state and initialize forms, transient coach state and streamed collections for the initial render and reconnect.
   def mount(_, _, socket) do
     profile = Learning.get_profile()
 
@@ -23,10 +24,12 @@ defmodule StackBridgeWeb.PlannerLive do
   end
 
   @impl true
+  # Save the profile form through the shared validation and stale-write handling path.
   def handle_event("save_profile", %{"profile" => attrs}, socket) do
     save(socket, attrs)
   end
 
+  # Parse a selected proficiency without creating atoms from user input; let domain validation reject unknown skill IDs.
   def handle_event("add_skill", %{"skill" => %{"skill_id" => id, "level" => level}}, socket) do
     case Integer.parse(level) do
       {number, ""} when number in 1..3 ->
@@ -37,10 +40,12 @@ defmodule StackBridgeWeb.PlannerLive do
     end
   end
 
+  # Remove one declared proficiency and rebuild the path without deleting completion evidence.
   def handle_event("remove_skill", %{"id" => id}, socket) do
     save(socket, %{skills: Map.delete(socket.assigns.profile.skills, id)})
   end
 
+  # Toggle a known step and refresh the UI, recovering from stale data instead of silently dropping newer edits.
   def handle_event("complete", %{"id" => id}, socket) do
     case Learning.toggle_step(socket.assigns.profile, id) do
       {:ok, profile} -> {:noreply, refresh(socket, profile)}
@@ -48,6 +53,7 @@ defmodule StackBridgeWeb.PlannerLive do
     end
   end
 
+  # Start one asynchronous coach request for a saved profile. Capture only the profile and request, not the entire LiveView socket.
   def handle_event("ask_coach", %{"coach" => %{"request" => request}}, socket) do
     profile = socket.assigns.profile
     coach = Application.get_env(:stack_bridge, :coach_client, StackBridge.Coach)
@@ -61,16 +67,20 @@ defmodule StackBridgeWeb.PlannerLive do
          coach_error: nil,
          coach_form: to_form(%{"request" => request}, as: :coach)
        )
+       # The worker performs inference only; the result handler decides whether the captured revision is still current.
        |> start_async(:coach, fn -> coach.propose(profile, request) end)}
     else
       {:noreply, put_flash(socket, :info, "Save your profile before asking the coach.")}
     end
   end
 
+  # Reload the persisted profile before accepting: the proposal's lock version must still match, and the database update is locked again.
   def handle_event("accept_proposal", _, socket) do
     proposal = socket.assigns.proposal
     profile = Learning.get_profile()
 
+    # This catches edits made in another tab, not just changes known by this socket.
+    # The subsequent optimistic database lock also closes the read-to-write race.
     if proposal && proposal.version == profile.lock_version do
       case Learning.apply_order(profile, proposal.step_ids) do
         {:ok, profile} ->
@@ -90,9 +100,11 @@ defmodule StackBridgeWeb.PlannerLive do
     end
   end
 
+  # Discard the transient preview without writing to the database.
   def handle_event("dismiss_proposal", _, socket), do: {:noreply, assign(socket, proposal: nil)}
 
   @impl true
+  # Display a successful preview only if the local profile has not changed while inference ran; persistence is checked again on acceptance.
   def handle_async(:coach, {:ok, {:ok, proposal}}, socket) do
     if proposal.version == socket.assigns.profile.lock_version do
       {:noreply, assign(socket, coaching: false, proposal: proposal)}
@@ -106,6 +118,7 @@ defmodule StackBridgeWeb.PlannerLive do
     end
   end
 
+  # Collapse provider errors and task exits into a recoverable message; the saved plan and progress remain usable.
   def handle_async(:coach, _, socket) do
     {:noreply,
      assign(socket,
@@ -116,6 +129,7 @@ defmodule StackBridgeWeb.PlannerLive do
      )}
   end
 
+  # Persist validated edits, show form errors in place, and distinguish stale writes from ordinary validation failures.
   defp save(socket, attrs) do
     case Learning.save_profile(socket.assigns.profile, attrs) do
       {:ok, profile} ->
@@ -135,6 +149,7 @@ defmodule StackBridgeWeb.PlannerLive do
     end
   end
 
+  # Reload the latest workspace after a conflict and ask the user to retry against the current state.
   defp recover(socket),
     do:
       socket
@@ -144,9 +159,11 @@ defmodule StackBridgeWeb.PlannerLive do
         "The profile changed elsewhere. We've loaded the latest version; please try again."
       )
 
+  # Recompute derived state, clear outdated previews, rebuild forms and reset both streams together so cards cannot display stale progress.
   defp refresh(socket, profile) do
     plan = Planner.build(profile)
 
+    # Materialize catalog labels alongside persisted proficiency for the known-skills stream.
     known =
       Enum.map(profile.skills, fn {id, level} ->
         %{id: id, name: Catalog.skill(id)["name"], level: level}
@@ -168,6 +185,8 @@ defmodule StackBridgeWeb.PlannerLive do
     |> stream(:steps, plan.steps, reset: true)
   end
 
+  # Render the validated final step order as readable names; model IDs have already been checked against the catalog.
+  @doc "Render the validated final step order as readable names; model IDs have already been checked against the catalog."
   def proposal_names(proposal) do
     Enum.map(proposal.step_ids, &Catalog.skill(&1)["name"]) |> Enum.join(" → ")
   end

@@ -17,8 +17,12 @@ defmodule StackBridgeWeb do
   those modules here.
   """
 
+  # Allow only these asset directories and files through the endpoint's static plug.
+  @doc "Allow only these asset directories and files through the endpoint's static plug."
   def static_paths, do: ~w(assets fonts images favicon.ico robots.txt)
 
+  # Provide route macros and connection/controller imports inside router modules.
+  @doc "Provide route macros and connection/controller imports inside router modules."
   def router do
     quote do
       use Phoenix.Router, helpers: false
@@ -30,12 +34,16 @@ defmodule StackBridgeWeb do
     end
   end
 
+  # Provide the Phoenix channel behavior for channel modules.
+  @doc "Provide the Phoenix channel behavior for channel modules."
   def channel do
     quote do
       use Phoenix.Channel
     end
   end
 
+  # Configure HTML/JSON controllers and verified routes without importing view-only helpers.
+  @doc "Configure HTML/JSON controllers and verified routes without importing view-only helpers."
   def controller do
     quote do
       use Phoenix.Controller, formats: [:html, :json]
@@ -46,6 +54,8 @@ defmodule StackBridgeWeb do
     end
   end
 
+  # Provide the LiveView behavior together with shared components, layouts and verified routes.
+  @doc "Provide the LiveView behavior together with shared components, layouts and verified routes."
   def live_view do
     quote do
       use Phoenix.LiveView
@@ -54,6 +64,8 @@ defmodule StackBridgeWeb do
     end
   end
 
+  # Provide shared view helpers to any stateful LiveComponents introduced later.
+  @doc "Provide shared view helpers to any stateful LiveComponents introduced later."
   def live_component do
     quote do
       use Phoenix.LiveComponent
@@ -62,6 +74,8 @@ defmodule StackBridgeWeb do
     end
   end
 
+  # Provide function-component support and the controller helpers needed by root templates.
+  @doc "Provide function-component support and the controller helpers needed by root templates."
   def html do
     quote do
       use Phoenix.Component
@@ -75,6 +89,7 @@ defmodule StackBridgeWeb do
     end
   end
 
+  # Build the quoted imports and aliases shared by templates and live modules; keep runtime business logic outside these macros.
   defp html_helpers do
     quote do
       # HTML escaping functionality
@@ -91,6 +106,8 @@ defmodule StackBridgeWeb do
     end
   end
 
+  # Bind compile-time route verification to this application's endpoint, router and allowed static paths.
+  @doc "Bind compile-time route verification to this application's endpoint, router and allowed static paths."
   def verified_routes do
     quote do
       use Phoenix.VerifiedRoutes,
@@ -103,6 +120,7 @@ defmodule StackBridgeWeb do
   @doc """
   When used, dispatch to the appropriate controller/live_view/etc.
   """
+  # Dispatch a module's `use StackBridgeWeb, :kind` declaration to the corresponding quoted setup.
   defmacro __using__(which) when is_atom(which) do
     apply(__MODULE__, which, [])
   end

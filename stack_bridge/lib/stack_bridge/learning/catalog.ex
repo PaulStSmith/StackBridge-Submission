@@ -50,11 +50,17 @@ defmodule StackBridge.Learning.Catalog do
     ]
   }
 
+  # Normalize organizer numeric IDs and application extension IDs to strings so forms, persistence and model output share one identity format.
+  @doc "Normalize organizer numeric IDs and application extension IDs to strings so forms, persistence and model output share one identity format."
   def skills,
     do: Enum.map(@taxonomy ++ @extensions, &Map.update!(&1, "id", fn id -> to_string(id) end))
 
+  # Find a known skill by its normalized ID; return nil for unknown IDs so callers can reject them.
+  @doc "Find a known skill by its normalized ID; return nil for unknown IDs so callers can reject them."
   def skill(id), do: Enum.find(skills(), &(&1["id"] == id))
 
+  # Expose the curated goal labels and stable IDs used by the profile form.
+  @doc "Expose the curated goal labels and stable IDs used by the profile form."
   def goals,
     do: [
       {"Build an Elixir web app", "elixir_web"},
@@ -62,14 +68,22 @@ defmodule StackBridge.Learning.Catalog do
       {"Build a React frontend", "frontend"}
     ]
 
+  # Return the allowlist used to validate persisted goal selections.
+  @doc "Return the allowlist used to validate persisted goal selections."
   def goal_ids, do: Enum.map(goals(), &elem(&1, 1))
 
+  # Resolve a display label, retaining the supplied ID as a readable fallback.
+  @doc "Resolve a display label, retaining the supplied ID as a readable fallback."
   def goal_name(id),
     do: Enum.find_value(goals(), id, fn {name, key} -> if key == id, do: name end)
 
+  # Fetch the curated requirements for a validated goal; unknown goals indicate a caller invariant violation.
+  @doc "Fetch the curated requirements for a validated goal; unknown goals indicate a caller invariant violation."
   def requirements(goal), do: Map.fetch!(@requirements, goal)
 
   # Explicit learning prerequisites, independent of the taxonomy's parent categories.
+  # Return explicit learning dependencies; organizer taxonomy parent IDs describe categories and are never inferred as prerequisites.
+  @doc "Return explicit learning dependencies; organizer taxonomy parent IDs describe categories and are never inferred as prerequisites."
   def prerequisites do
     %{
       "elixir" => ["functional"],

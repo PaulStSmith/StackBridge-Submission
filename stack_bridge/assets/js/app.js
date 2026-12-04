@@ -35,7 +35,9 @@ const liveSocket = new LiveSocket("/live", Socket, {
 
 // Show progress bar on live navigation and form submits
 topbar.config({barColors: {0: "#29d"}, shadowColor: "rgba(0, 0, 0, .3)"})
+// Delay the loading indicator so fast navigations do not flash a progress bar.
 window.addEventListener("phx:page-loading-start", _info => topbar.show(300))
+// Hide the indicator when LiveView finishes navigation or form submission.
 window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 
 // connect if there are any LiveViews on the page
@@ -54,6 +56,7 @@ window.liveSocket = liveSocket
 //     2. click on elements to jump to their definitions in your code editor
 //
 if (process.env.NODE_ENV === "development") {
+  // Attach development-only log forwarding and modifier-key source navigation.
   window.addEventListener("phx:live_reload:attached", ({detail: reloader}) => {
     // Enable server log streaming to client.
     // Disable with reloader.disableServerLogs()
@@ -64,8 +67,11 @@ if (process.env.NODE_ENV === "development") {
     //   * click with "c" key pressed to open at caller location
     //   * click with "d" key pressed to open at function component definition location
     let keyDown
+    // Remember the active source-navigation modifier until its matching release.
     window.addEventListener("keydown", e => keyDown = e.key)
+    // Clear modifier state so ordinary clicks retain their normal application behavior.
     window.addEventListener("keyup", _e => keyDown = null)
+    // Intercept only source-navigation clicks; leave all other clicks untouched.
     window.addEventListener("click", e => {
       if(keyDown === "c"){
         e.preventDefault()

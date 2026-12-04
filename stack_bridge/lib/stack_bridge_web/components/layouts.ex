@@ -4,6 +4,8 @@ defmodule StackBridgeWeb.Layouts do
   attr :flash, :map, required: true
   slot :inner_block, required: true
 
+  # Render the shared header, appearance selector, content shell and flash messages for the workspace.
+  @doc "Render the shared header, appearance selector, content shell and flash messages for the workspace."
   def app(assigns) do
     ~H"""
     <header class="site-header">
@@ -32,6 +34,8 @@ defmodule StackBridgeWeb.Layouts do
     """
   end
 
+  # Allow only supported appearance cookie values on the initial HTML response; missing or tampered values fall back to System.
+  @doc "Allow only supported appearance cookie values on the initial HTML response; missing or tampered values fall back to System."
   def theme_preference(conn) do
     case conn.cookies["stackbridge_theme"] do
       theme when theme in ["system", "light", "dark"] -> theme
@@ -41,6 +45,8 @@ defmodule StackBridgeWeb.Layouts do
 
   attr :flash, :map, required: true
 
+  # Render dismissible notifications and connection status in one accessible live region.
+  @doc "Render dismissible notifications and connection status in one accessible live region."
   def flash_group(assigns) do
     ~H"""
     <div id="flash-group" aria-live="polite" class="flash-group">

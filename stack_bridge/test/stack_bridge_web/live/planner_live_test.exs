@@ -4,6 +4,7 @@ defmodule StackBridgeWeb.PlannerLiveTest do
   alias StackBridge.Learning
 
   setup do
+    # Restore the default coach client after each test so injected doubles cannot leak into another test.
     on_exit(fn -> Application.delete_env(:stack_bridge, :coach_client) end)
     :ok
   end

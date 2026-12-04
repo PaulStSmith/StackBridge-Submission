@@ -44,6 +44,7 @@ defmodule StackBridge.Learning.PlannerTest do
   end
 
   test "all covered goal produces an empty finished plan" do
+    # Give the fixture every required proficiency to exercise the genuinely empty-path outcome.
     skills =
       Map.new(Catalog.requirements("elixir_web"), fn {id, level, _, _, _} -> {id, level} end)
 

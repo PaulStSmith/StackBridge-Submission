@@ -11,6 +11,8 @@ Build in Elixir with Phoenix LiveView, Ecto and SQLite. Keep planning and progre
 
 ## Verification
 
+- Document every application function and method, including private helpers, callbacks and function clauses. Use Elixir `@doc` for public APIs and explanatory comments for private functions; explain intricate invariants and trade-offs in place. Keep JavaScript callbacks and test helpers documented as well.
+
 - Run `mix format --check-formatted`, `mix compile --warnings-as-errors` and relevant `mix test` checks before committing implementation.
 - Test persistence, path changes retaining progress, malformed agent output and provider failure.
 - Keep runtime keys in environment variables. Never commit secrets, client data or raw session logs.
