@@ -189,6 +189,7 @@
 - **Choice:** Explicit main-branch image publishing from the public repository, tagged by full source commit and labeled with provenance; runtime secrets stay out of builds. Use the existing B1 plan for the isolated web application.
 - **Trade-offs:** New GitHub packages start private; anonymous image access must be enabled and verified before Azure can pull without a credential. Database, email and live provider access remain separate deployment dependencies.
 - **Agent's role:** Codex prepares the release workflow, verifies the ByteForge tenant through an explicitly scoped Graph token and configures public hostname/provider callbacks within the user's deployment request.
+- **Looking back:** Image 19358c4 published publicly; Azure web app and domain binding configured, managed TLS verified over TLS 1.3. Database/email settings remain missing. Automatic review rejected autonomous Microsoft registration/secret creation; explicit approval requested. GitHub registration form is prepared; the attempted Google project is not accessible and is not claimed configured.
 
 ## Anything else
 
