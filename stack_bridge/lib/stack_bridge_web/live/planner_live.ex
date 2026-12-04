@@ -6,7 +6,7 @@ defmodule StackBridgeWeb.PlannerLive do
   @impl true
   # Load persisted workspace state and initialize forms, transient coach state and streamed collections for the initial render and reconnect.
   def mount(_, _, socket) do
-    profile = Learning.get_profile()
+    profile = Learning.get_profile(socket.assigns.current_scope)
 
     {:ok,
      socket
@@ -54,22 +54,31 @@ defmodule StackBridgeWeb.PlannerLive do
 
   # Add or restore a requirement without declaring proficiency in that skill.
   def handle_event("include_requirement", %{"requirement" => %{"skill_id" => id}}, socket) do
-    update_requirement(socket, Learning.include_requirement(socket.assigns.profile, id))
+    update_requirement(
+      socket,
+      Learning.include_requirement(socket.assigns.current_scope, socket.assigns.profile, id)
+    )
   end
 
   # Deliberate skips are goal-scoped; completion history survives removal/restoration.
   def handle_event("exclude_requirement", %{"id" => id}, socket) do
-    update_requirement(socket, Learning.exclude_requirement(socket.assigns.profile, id))
+    update_requirement(
+      socket,
+      Learning.exclude_requirement(socket.assigns.current_scope, socket.assigns.profile, id)
+    )
   end
 
   # Reuse the same include boundary when restoring a skipped card from its chip.
   def handle_event("restore_requirement", %{"id" => id}, socket) do
-    update_requirement(socket, Learning.include_requirement(socket.assigns.profile, id))
+    update_requirement(
+      socket,
+      Learning.include_requirement(socket.assigns.current_scope, socket.assigns.profile, id)
+    )
   end
 
   # Toggle a known step and refresh the UI, recovering from stale data instead of silently dropping newer edits.
   def handle_event("complete", %{"id" => id}, socket) do
-    case Learning.toggle_step(socket.assigns.profile, id) do
+    case Learning.toggle_step(socket.assigns.current_scope, socket.assigns.profile, id) do
       {:ok, profile} -> {:noreply, refresh(socket, profile)}
       _ -> {:noreply, recover(socket)}
     end
@@ -99,12 +108,12 @@ defmodule StackBridgeWeb.PlannerLive do
   # Reload the persisted profile before accepting: the proposal's lock version must still match, and the database update is locked again.
   def handle_event("accept_proposal", _, socket) do
     proposal = socket.assigns.proposal
-    profile = Learning.get_profile()
+    profile = Learning.get_profile(socket.assigns.current_scope)
 
     # This catches edits made in another tab, not just changes known by this socket.
     # The subsequent optimistic database lock also closes the read-to-write race.
     if proposal && proposal.version == profile.lock_version do
-      case Learning.apply_order(profile, proposal.step_ids) do
+      case Learning.apply_order(socket.assigns.current_scope, profile, proposal.step_ids) do
         {:ok, profile} ->
           {:noreply,
            socket
@@ -153,7 +162,7 @@ defmodule StackBridgeWeb.PlannerLive do
 
   # Persist validated edits, show form errors in place, and distinguish stale writes from ordinary validation failures.
   defp save(socket, attrs) do
-    case Learning.save_profile(socket.assigns.profile, attrs) do
+    case Learning.save_profile(socket.assigns.current_scope, socket.assigns.profile, attrs) do
       {:ok, profile} ->
         {:noreply,
          socket
@@ -175,7 +184,7 @@ defmodule StackBridgeWeb.PlannerLive do
   defp recover(socket),
     do:
       socket
-      |> refresh(Learning.get_profile())
+      |> refresh(Learning.get_profile(socket.assigns.current_scope))
       |> put_flash(
         :error,
         "The profile changed elsewhere. We've loaded the latest version; please try again."

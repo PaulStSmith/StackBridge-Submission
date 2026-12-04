@@ -5,6 +5,7 @@ defmodule StackBridge.Learning.Profile do
   alias StackBridge.Learning.Catalog
 
   schema "profiles" do
+    belongs_to :user, StackBridge.Accounts.User
     field :experience, :string, default: ""
     field :goal, :string, default: "elixir_web"
     field :daily_minutes, :integer, default: 30

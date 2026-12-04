@@ -6,9 +6,9 @@ A guided learning workspace that respects what you already know. Built for Proxi
 
 Enter skills, levels, experience, a goal and daily time budget. StackBridge identifies gaps, builds an actionable path, tracks progress and lets an LLM coach propose changes without discarding completed work.
 
-The first version targets a local single-user workflow. Planning and progress remain available if the LLM provider fails.
+Each learner signs in to a private server-stored workspace. Paths, progress and notebooks follow the account across devices when deployed. Planning and progress remain available if the LLM provider fails.
 
-Every learning step now opens a shared **Learn → Practice → Prove** studio: an attributed resource, the practical exercise, and a persistent local notebook. The searchable library covers all **105 skills**, prioritizing free English material. Sources include full courses, tutorials, books, guides and learning hubs, labeled by format. Provider content opens on its original site; external services, accounts, software and optional labs can have separate costs. See [research and interface decisions](docs/learning-platform.md).
+Every learning step now opens a shared **Learn → Practice → Prove** studio: an attributed resource, the practical exercise, and a persistent private notebook. The searchable library covers all **105 skills**, prioritizing free English material. Sources include full courses, tutorials, books, guides and learning hubs, labeled by format. Provider content opens on its original site; external services, accounts, software and optional labs can have separate costs. See [research and interface decisions](docs/learning-platform.md).
 
 ## Development
 
@@ -28,15 +28,15 @@ On other platforms, run `cd stack_bridge`, `mix local.hex --force`, `mix setup`,
 
 Run checks with `.\scripts\mix.ps1 precommit` (or `mix precommit` inside `stack_bridge`). It compiles with warnings as errors, formats code and runs ExUnit. For a non-mutating format check, use `mix format --check-formatted`.
 
-When upgrading an existing checkout, run `.\scripts\mix.ps1 ecto.migrate` (or `mix ecto.migrate`) before restarting. The notebook migration adds a default empty map and retains existing profiles, completion and ordering.
+When upgrading an existing checkout, run `.\scripts\mix.ps1 ecto.migrate` (or `mix ecto.migrate`) before restarting. The migrations retain existing data; legacy shared profiles stay unowned rather than being assigned automatically. Sign up and use `/dev/mailbox` for local confirmation email.
 
 ### Using the planner
 
 The header's **Appearance** selector offers **System**, **Light** and **Dark**, with blue accents in both palettes. System is the default and follows OS appearance changes automatically. A browser cookie remembers an explicit choice and applies it on the initial response; choose System to resume following the OS.
 
-1. Choose a goal, enter experience and a daily time budget, then build the path.
+1. Register or sign in, then choose a goal, enter experience and a daily time budget and build the path.
 2. Add skills and proficiency. Skills meeting the target disappear from the gap list.
-3. Complete a step and reload: SQLite retains your progress.
+3. Complete a step and reload: your account retains its progress.
 4. Change goals or time budgets. Completed skill IDs remain recorded, even when temporarily outside the current path.
 5. Ask the coach for a different emphasis. Inspect its proposed order and accept or dismiss it.
 
@@ -80,7 +80,7 @@ The coach receives the experience text, request, time budget and current step na
 
 Implemented: three curated goals, the supplied taxonomy plus five explicit Elixir skills, editable learning requirements, proficiency gaps, estimated sessions, persisted progress, and asynchronous coach proposals.
 
-This is a local single-user workspace with one shared profile, bound to loopback in development. It has no authentication. Qwen2.5 7B Instruct is verified through real-model smoke checks and browser preview, acceptance and reload with completion preserved. Normal automated tests use explicit test doubles; run the opt-in check above for real inference. See `docs/verification.md` for evidence, `docs/submission-audit.md` for checklist status and `evidence/README.md` for the sanitized session export policy. The final hosted screen recording and submission form remain to be completed.
+Email-link authentication supports optional passwords and configured Google, GitHub and Microsoft sign-in. Learning reads and writes enforce account ownership. Development uses SQLite and production uses PostgreSQL; the container, release migration command, SMTP configuration and health check are prepared. See [deployment and provider setup](docs/deployment.md) before hosting. Live hosting, email delivery and real social callbacks still need configuration and verification. Qwen2.5 7B Instruct is verified through real-model smoke checks and browser preview, acceptance and reload with completion preserved. Normal automated tests use explicit test doubles; run the opt-in check above for real inference. See `docs/verification.md` for evidence, `docs/submission-audit.md` for checklist status and `evidence/README.md` for the sanitized session export policy. The final hosted screen recording and submission form remain to be completed.
 
 ## Challenge evidence
 

@@ -10,6 +10,24 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        database: [sqlite, postgres]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # Disposable CI credentials, never deployment credentials.
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: stack_bridge_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      STACKBRIDGE_TEST_POSTGRES: ${{ matrix.database == 'postgres' && 'true' || 'false' }}
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/stack_bridge_test
     defaults:
       run:
         working-directory: stack_bridge
@@ -37,3 +55,7 @@ jobs:
       - name: Verify evidence exporter
         working-directory: .
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: Verify production container and database readiness
+        if: matrix.database == 'postgres'
+        working-directory: .
+        run: bash scripts/verify-container.sh

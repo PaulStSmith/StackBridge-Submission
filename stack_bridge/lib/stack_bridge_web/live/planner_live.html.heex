@@ -1,10 +1,11 @@
-<Layouts.app flash={@flash}>
+<Layouts.app flash={@flash} current_scope={@current_scope}>
   <section class="hero-intro">
     <div>
       <span class="eyebrow">LESS RELEARNING. MORE BUILDING.</span><h1>
         Your next chapter<br />starts with what you know.
       </h1><p>A practical bridge from your experience to the work you want to do next.</p>
     </div>
+
     <div class="hero-note">
       <.icon name="hero-arrow-trending-up" class="size-7" /><span>Small steps.<br /><strong>Real momentum.</strong></span>
     </div>
@@ -15,6 +16,7 @@
       <div class="section-heading">
         <span class="section-number">01</span><h2>Your starting point</h2>
       </div>
+
       <.form for={@form} id="profile-form" phx-submit="save_profile" class="space-y-5">
         <.input
           field={@form[:goal]}
@@ -48,6 +50,7 @@
         <h3>Bring your skills with you</h3><p class="helper">
           1 · Familiar &nbsp; 2 · Working &nbsp; 3 · Advanced
         </p>
+
         <div id="known-skills" phx-update="stream" class="known-skills">
           <div :for={{dom_id, skill} <- @streams.known} id={dom_id} class="skill-chip">
             <span>{skill.name} <b>{skill.level}</b></span><button
@@ -58,9 +61,11 @@
             ><.icon name="hero-x-mark" class="size-3" /></button>
           </div>
         </div>
+
         <p :if={@known_empty?} class="helper">
           Add the skills you already use. We'll skip what you've mastered.
         </p>
+
         <.form for={@skill_form} id="skill-form" phx-submit="add_skill" class="add-skill-form">
           <.input
             field={@skill_form[:skill_id]}
@@ -82,6 +87,7 @@
           /></button>
         </.form>
       </div>
+
       <div class="profile-footnote">
         <.icon name="hero-book-open" class="size-4" /><span>Built on Proxify's skill taxonomy, with curated learning goals.</span>
       </div>
@@ -93,15 +99,18 @@
           <span class="eyebrow">YOUR LEARNING PATH</span><h2>{@goal_name}</h2>
         </div><span class="status-pill">{if @saved?, do: "Saved locally", else: "Preview"}</span>
       </div>
+
       <details
         id="requirement-customization"
         class="requirement-customization panel"
         open={@customizing?}
       >
         <summary phx-click="toggle_customization">Customize this goal</summary>
+
         <p class="helper">
           Add a skill you want to learn, or skip a step for this goal. Completed work stays recorded. Additions include explicit prerequisites; taxonomy-only skills use a 60-minute baseline estimate.
         </p>
+
         <.form
           for={@requirement_form}
           id="requirement-form"
@@ -117,6 +126,7 @@
           />
           <button id="include-requirement" class="secondary-button" disabled={!@saved?}>Add to path</button>
         </.form>
+
         <div id="excluded-requirements" phx-update="stream" class="known-skills">
           <button
             :for={{dom_id, requirement} <- @streams.excluded}
@@ -128,6 +138,7 @@
           >Restore {requirement.name}</button>
         </div>
       </details>
+
       <div id="path-summary" class="summary-grid">
         <div><strong>{@plan.sessions}</strong><span>daily sessions left</span></div><div>
           <strong>{@plan.remaining_minutes}<small> min</small></strong><span>estimated learning time</span>
@@ -135,20 +146,24 @@
           <strong>{@plan.done_count}<small> / {length(@plan.steps)}</small></strong><span>steps completed</span>
         </div>
       </div>
+
       <div :if={@plan.covered != []} id="covered-skills" class="covered-note">
         <.icon name="hero-check-circle" class="size-5" /><p>
           <strong>You can skip {Enum.join(@plan.covered, ", ")}.</strong>
           Your current proficiency already meets this goal.
         </p>
       </div>
+
       <div :if={@plan.next} id="next-step" class="next-step">
         <span class="eyebrow">UP NEXT</span><strong>{@plan.next.name}</strong><span>Start with a {@profile.daily_minutes}-minute session. Pick up where you left off.</span>
       </div>
+
       <div :if={@plan.next == nil} id="path-complete" class="covered-note">
         <.icon name="hero-check-circle" class="size-5" /><p>
           You're ready for this goal. Choose another goal to keep growing.
         </p>
       </div>
+
       <div id="learning-steps" phx-update="stream" class="steps-list">
         <article
           :for={{dom_id, step} <- @streams.steps}
@@ -195,6 +210,7 @@
           </div>
         </article>
       </div>
+
       <p class="helper path-helper">
         Estimates are planning guides. Update your profile anytime; completed skills stay recorded.
       </p>
@@ -207,6 +223,7 @@
             </p>
           </div>
         </div>
+
         <.form for={@coach_form} id="coach-form" phx-submit="ask_coach">
           <.input
             field={@coach_form[:request]}
@@ -229,12 +246,15 @@
             /></button>
           </div>
         </.form>
+
         <div :if={@coaching} id="coach-loading" role="status" class="coach-message">
           The coach is reviewing your path. You can keep working.
         </div>
+
         <div :if={@coach_error} id="coach-error" role="alert" class="coach-message coach-error">
           {@coach_error}
         </div>
+
         <div :if={@proposal} id="coach-proposal" class="proposal">
           <span class="eyebrow">PROPOSED PATH · NOT APPLIED YET</span><p>
             {@proposal.explanation}

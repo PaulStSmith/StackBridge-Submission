@@ -2,6 +2,7 @@ defmodule StackBridgeWeb.Layouts do
   use StackBridgeWeb, :html
   embed_templates "layouts/*"
   attr :flash, :map, required: true
+  attr :current_scope, :any, default: nil
   slot :inner_block, required: true
 
   # Render the shared header, appearance selector, content shell and flash messages for the workspace.
@@ -13,6 +14,13 @@ defmodule StackBridgeWeb.Layouts do
       <div class="header-actions">
         <nav class="learning-nav" aria-label="Learning workspace">
           <.link navigate={~p"/"}>My path</.link><.link navigate={~p"/library"}>Library</.link>
+          <.link
+            :if={@current_scope}
+            navigate={~p"/users/settings"}
+            aria-label={"Account for #{@current_scope.user.email}"}
+          >Account</.link>
+          <.link :if={@current_scope} href={~p"/users/log-out"} method="delete">Log out</.link>
+          <.link :if={!@current_scope} navigate={~p"/users/log-in"}>Sign in</.link>
         </nav>
         <span class="workspace-badge"><span></span>Your workspace</span>
         <div id="theme-control" phx-update="ignore" class="theme-control">
@@ -53,6 +61,27 @@ defmodule StackBridgeWeb.Layouts do
   end
 
   # Allow only supported appearance cookie values on the initial HTML response; missing or tampered values fall back to System.
+  attr :intent, :string, default: "login", values: ~w(login link)
+
+  @doc "Renders configured social providers with CSRF-protected POST initiation."
+  def social_sign_in(assigns) do
+    assigns = assign(assigns, :providers, StackBridge.Accounts.OAuth.providers())
+
+    ~H"""
+    <div :if={@providers != []} id={"social-#{@intent}"} class="social-providers">
+      <.link
+        :for={provider <- @providers}
+        id={"oauth-#{@intent}-#{provider.id}"}
+        href={~p"/auth/#{provider.id}?intent=#{@intent}"}
+        method="post"
+        class="secondary-button"
+      >
+        {if @intent == "link", do: "Connect", else: "Continue with"} {provider.name}
+      </.link>
+    </div>
+    """
+  end
+
   @doc "Allow only supported appearance cookie values on the initial HTML response; missing or tampered values fall back to System."
   def theme_preference(conn) do
     case conn.cookies["stackbridge_theme"] do

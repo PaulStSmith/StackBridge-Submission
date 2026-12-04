@@ -1,5 +1,8 @@
 import Config
 
+config :stack_bridge, :dev_routes, true
+config :stack_bridge, :mail_from, "demo@example.com"
+
 # Configure your database
 config :stack_bridge, StackBridge.Repo,
   database: Path.expand("../stack_bridge_dev.db", __DIR__),

@@ -1,4 +1,4 @@
-<Layouts.app flash={@flash}>
+<Layouts.app flash={@flash} current_scope={@current_scope}>
   <Layouts.breadcrumbs current="Library" />
   <section class="library-intro">
     <div>
@@ -6,10 +6,12 @@
         A place to begin.<br />A reason to keep going.
       </h1><p>Courses, tutorials and field guides for every skill on your horizon.</p>
     </div>
+
     <div class="library-seal">
       <.icon name="hero-book-open" class="size-8" /><strong>{@total_count}</strong><span>skills to explore</span>
     </div>
   </section>
+
   <section class="library-toolbar panel">
     <.form for={@search_form} id="resource-search" phx-change="search" phx-submit="search">
       <.input
@@ -26,15 +28,19 @@
         class="size-4"
       /></button>
     </.form>
+
     <span id="resource-count" role="status">{@result_count} resources · English · free learning material</span>
   </section>
+
   <p class="library-note">
     A curated starting point, not a course marketplace. Formats vary; external accounts, software and optional labs may have their own costs.
   </p>
+
   <div id="resource-library" phx-update="stream" class="resource-grid">
     <p id="library-empty" class="library-empty hidden only:block">
       No matches. Try a skill name or provider.
     </p>
+
     <article
       :for={{dom_id, resource} <- @streams.resources}
       id={dom_id}
@@ -46,8 +52,11 @@
           class="size-4"
         />
       </div>
+
       <h2>{resource.skill_name}</h2><p>{resource.title}</p>
+
       <div class="resource-provider">{resource.provider}</div>
+
       <.link
         id={"learn-#{resource.id}"}
         navigate={~p"/learn/#{resource.id}"}

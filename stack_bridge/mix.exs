@@ -49,10 +49,15 @@ defmodule StackBridge.MixProject do
   # Declare runtime and build dependencies; mix.lock pins the resolved versions for reproducible setup.
   defp deps do
     [
+      {:pbkdf2_elixir, "~> 2.0"},
       {:phoenix, "~> 1.8.17"},
       {:phoenix_ecto, "~> 4.5"},
       {:ecto_sql, "~> 3.13"},
       {:ecto_sqlite3, ">= 0.0.0"},
+      {:postgrex, ">= 0.0.0"},
+      {:swoosh, "~> 1.19"},
+      {:gen_smtp, "~> 1.3"},
+      {:assent, "~> 0.4.0"},
       {:phoenix_html, "~> 4.1"},
       {:phoenix_live_reload, "~> 1.2", only: :dev},
       {:phoenix_live_view, "~> 1.2.0"},

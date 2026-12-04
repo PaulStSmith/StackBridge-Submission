@@ -1,25 +1,43 @@
 defmodule StackBridge.Learning do
-  @moduledoc "Persistence boundary for the local single-user workspace."
+  @moduledoc "Ownership-enforcing persistence boundary for each learner workspace."
   import Ecto.Changeset
+  alias StackBridge.Accounts.{Scope, User}
   alias StackBridge.{Repo, Learning.Profile, Learning.Planner, Learning.Catalog}
 
-  @doc "Returns the saved local profile, or an unsaved profile reserved for workspace ID 1."
-  # Load the shared local workspace; an unsaved profile keeps ID 1 for its first insert.
-  def get_profile, do: Repo.get(Profile, 1) || %Profile{id: 1}
+  @doc "Returns only the authenticated learner profile, or an owned unsaved preview."
+  # Never fall back to the former shared profile or accept a user ID from a form.
+  def get_profile(%Scope{user: %User{id: id}}) when not is_nil(id),
+    do: Repo.get_by(Profile, user_id: id) || %Profile{user_id: id}
+
+  # Anonymous callers have no saved workspace; they cannot discover legacy rows.
+  def get_profile(_), do: nil
 
   @doc "Saves a bounded notebook, optionally completing a current step in the same locked write."
-  def save_study(profile, id, attrs, complete? \\ false) do
+  def save_study(scope, profile, id, attrs, complete? \\ false)
+
+  # Match authenticated ownership before validating any proposed study changes.
+  def save_study(
+        %Scope{user: %User{id: owner_id}} = scope,
+        %Profile{user_id: owner_id} = profile,
+        id,
+        attrs,
+        complete?
+      )
+      when not is_nil(owner_id) do
     with true <- Catalog.skill(id) != nil,
          {:ok, record} <- StackBridge.Learning.Study.validate(attrs),
          {:ok, completed} <- study_completion(profile, id, complete?) do
       profile
       |> change(study_records: Map.put(profile.study_records, id, record), completed: completed)
-      |> persist()
+      |> persist(scope)
     else
       false -> {:error, :unknown_skill}
       error -> error
     end
   end
+
+  # Deny anonymous and cross-account calls before examining or changing learner data.
+  def save_study(_, _, _, _, _), do: {:error, :unauthorized}
 
   # Saving notes alone never changes the learner's mastery assertion.
   defp study_completion(profile, _, false), do: {:ok, profile.completed}
@@ -34,7 +52,12 @@ defmodule StackBridge.Learning do
 
   @doc "Validates profile edits and rebuilds ordering while retaining completed skill IDs."
   # Validate editable profile fields and reset custom ordering so the changed goal is planned afresh. Completion history is deliberately retained.
-  def save_profile(profile, attrs) do
+  def save_profile(
+        %Scope{user: %User{id: owner_id}} = scope,
+        %Profile{user_id: owner_id} = profile,
+        attrs
+      )
+      when not is_nil(owner_id) do
     changeset = Profile.changeset(profile, attrs)
 
     # Custom requirements belong to the selected goal; completed work is global.
@@ -45,11 +68,19 @@ defmodule StackBridge.Learning do
         changeset
       end
 
-    changeset |> reconcile_order() |> persist()
+    changeset |> reconcile_order() |> persist(scope)
   end
 
+  # Deny anonymous and cross-account calls before examining or changing learner data.
+  def save_profile(_, _, _), do: {:error, :unauthorized}
+
   @doc "Includes a known taxonomy skill in this goal, restoring it if previously skipped."
-  def include_requirement(profile, id) do
+  def include_requirement(
+        %Scope{user: %User{id: owner_id}} = scope,
+        %Profile{user_id: owner_id} = profile,
+        id
+      )
+      when not is_nil(owner_id) do
     if Catalog.skill(id) do
       profile
       |> change(
@@ -57,23 +88,34 @@ defmodule StackBridge.Learning do
         excluded_requirements: List.delete(profile.excluded_requirements, id)
       )
       |> reconcile_order()
-      |> persist()
+      |> persist(scope)
     else
       {:error, :unknown_skill}
     end
   end
 
+  # Deny anonymous and cross-account calls before examining or changing learner data.
+  def include_requirement(_, _, _), do: {:error, :unauthorized}
+
   @doc "Skips a requirement for the current goal without deleting its completion evidence."
-  def exclude_requirement(profile, id) do
+  def exclude_requirement(
+        %Scope{user: %User{id: owner_id}} = scope,
+        %Profile{user_id: owner_id} = profile,
+        id
+      )
+      when not is_nil(owner_id) do
     if Enum.any?(Catalog.profile_requirements(profile), &(elem(&1, 0) == id)) do
       profile
       |> change(excluded_requirements: Enum.uniq(profile.excluded_requirements ++ [id]))
       |> reconcile_order()
-      |> persist()
+      |> persist(scope)
     else
       {:error, :unknown_skill}
     end
   end
+
+  # Deny anonymous and cross-account calls before examining or changing learner data.
+  def exclude_requirement(_, _, _), do: {:error, :unauthorized}
 
   # Retain surviving accepted positions and append newly relevant steps. If the
   # merged order violates prerequisites, fall back to the curated dependency order.
@@ -92,29 +134,50 @@ defmodule StackBridge.Learning do
 
   @doc "Toggles a current step; returns an error for unknown steps or a stale database revision."
   # Toggle completion only for a step in the current gap list; keep off-path completion history intact for future goal changes.
-  def toggle_step(profile, id) do
+  def toggle_step(
+        %Scope{user: %User{id: owner_id}} = scope,
+        %Profile{user_id: owner_id} = profile,
+        id
+      )
+      when not is_nil(owner_id) do
     if Enum.any?(Planner.build(profile).steps, &(&1.id == id)) do
       completed =
         if id in profile.completed,
           do: List.delete(profile.completed, id),
           else: Enum.uniq(profile.completed ++ [id])
 
-      profile |> change(completed: completed) |> persist()
+      profile |> change(completed: completed) |> persist(scope)
     else
       {:error, :unknown_step}
     end
   end
 
+  # Deny anonymous and cross-account calls before examining or changing learner data.
+  def toggle_step(_, _, _), do: {:error, :unauthorized}
+
   @doc "Saves a validated accepted order without altering completion history."
   # Persist an accepted permutation only after rechecking membership and prerequisite constraints.
-  def apply_order(profile, ids) do
+  def apply_order(
+        %Scope{user: %User{id: owner_id}} = scope,
+        %Profile{user_id: owner_id} = profile,
+        ids
+      )
+      when not is_nil(owner_id) do
     if Planner.valid_order?(profile, ids),
-      do: profile |> change(step_order: ids) |> persist(),
+      do: profile |> change(step_order: ids) |> persist(scope),
       else: {:error, :invalid_order}
   end
 
+  # Deny anonymous and cross-account calls before examining or changing learner data.
+  def apply_order(_, _, _), do: {:error, :unauthorized}
+
   # Insert a new workspace or update it with optimistic locking. Surface stale writes as changeset errors rather than overwriting newer work.
-  defp persist(changeset) do
+  defp persist(changeset, scope) do
+    # Ownership is also part of SQL UPDATE's WHERE clause. A forged struct with
+    # another row ID cannot bypass isolation merely by changing its user_id field.
+    changeset = %{changeset | filters: Map.put(changeset.filters, :user_id, scope.user.id)}
+    changeset = changeset |> foreign_key_constraint(:user_id) |> unique_constraint(:user_id)
+
     result =
       case changeset.data.__meta__.state do
         :built ->

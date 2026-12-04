@@ -17,12 +17,12 @@ Official spec checked on December 4, 2026 against `proxify-hackathons/go-beyond-
 | Run locally | Windows helper and cross-platform Mix instructions, SQLite setup, provider configuration and real-model smoke check. | Met |
 | Public repository | `https://github.com/PaulStSmith/StackBridge-Submission`; private development counterpart is `PaulStSmith/StackBridge`. | Published; identical preserved history |
 | README / stack entry | Root README states stack and complete local commands; submission text prepared separately. | Prepared |
-| Decision log under 200 lines | `.worklog/README.md`, recorded with implementation, decision trailers and commit references. | Met; 147 lines |
-| Guided learning extension | All 105 skills have an attributed starting resource; common Learn/Practice/Prove studio and persistent local notebooks. | Implemented; 34 tests and browser checks pass |
+| Decision log under 200 lines | `.worklog/README.md`, recorded with implementation, decision trailers and commit references. | Met; under 200 lines |
+| Guided learning extension | All 105 skills have an attributed starting resource; common Learn/Practice/Prove studio and private persistent notebooks. | Implemented; account isolation and browser checks pass |
 | Agent configuration and session logs | Both AGENTS files; allowlisted, redacted real-session snapshot with provenance and tested exporter. | Published; filtered snapshot and provenance included |
 | Preserve git history | No squash, rebase or force-push. Private/public remotes share the same reviewed history. | Met; both remotes verified |
 | No secrets/client material | Raw sessions, databases, local caches and `.env` files excluded. Redacted evidence omits all tool arguments/outputs and internal context. | Reviewed before publication |
 | Demo video | Screen recording only, at most 3 minutes, all five capabilities visibly running; real model success and failure included. | Recording and hosting pending |
 | Submission form | Project name, summary, full description, repository URL, demo URL and stack. | Draft text prepared; not submitted |
 
-The service intentionally remains a local single-user workspace, with curated rather than arbitrary goals. Neither authentication nor hosted deployment is required by the official brief. Appearance themes are an extension, not a substitute for any core capability.
+The service now supports private authenticated workspaces, retaining curated rather than arbitrary goals. Authentication and deployment preparation extend the official brief. Google, GitHub and Microsoft integration requires real provider credentials and callback verification. Hosting and SMTP delivery remain pending; see `deployment.md`. Appearance themes are an extension, not a substitute for any core capability.

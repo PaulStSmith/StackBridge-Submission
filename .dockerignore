@@ -1,0 +1,19 @@
+# Send only source required by the release build.
+.git
+.tools
+.mix
+.hex
+.codex
+.agents
+artifacts
+evidence
+**/_build
+**/deps
+**/node_modules
+**/*.db
+**/*.db-*
+**/.env
+**/.env.*
+**/*.log
+**/erl_crash.dump
+**/__pycache__

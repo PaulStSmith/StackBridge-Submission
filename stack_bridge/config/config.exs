@@ -7,6 +7,33 @@
 # General application configuration
 import Config
 
+# Production releases use PostgreSQL; the opt-in test setting exercises the same
+# adapter in CI while ordinary local development remains SQLite-compatible.
+config :stack_bridge,
+       :ecto_adapter,
+       if(
+         config_env() == :prod or
+           (config_env() == :test and System.get_env("STACKBRIDGE_TEST_POSTGRES") == "true"),
+         do: Ecto.Adapters.Postgres,
+         else: Ecto.Adapters.SQLite3
+       )
+
+config :stack_bridge, StackBridge.Mailer, adapter: Swoosh.Adapters.Local
+config :swoosh, :api_client, false
+
+config :stack_bridge, :scopes,
+  user: [
+    default: true,
+    module: StackBridge.Accounts.Scope,
+    assign_key: :current_scope,
+    access_path: [:user, :id],
+    schema_key: :user_id,
+    schema_type: :id,
+    schema_table: :users,
+    test_data_fixture: StackBridge.AccountsFixtures,
+    test_setup_helper: :register_and_log_in_user
+  ]
+
 config :stack_bridge,
   ecto_repos: [StackBridge.Repo],
   generators: [timestamp_type: :utc_datetime]

@@ -8,6 +8,8 @@ defmodule StackBridgeWeb.Endpoint do
     store: :cookie,
     key: "_stack_bridge_key",
     signing_salt: "26h51Cd7",
+    encryption_salt: "learning-session-v1",
+    secure: Application.compile_env(:stack_bridge, :secure_cookies, false),
     same_site: "Lax"
   ]
 

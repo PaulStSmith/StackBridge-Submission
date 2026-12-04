@@ -1,4 +1,4 @@
-<Layouts.app flash={@flash}>
+<Layouts.app flash={@flash} current_scope={@current_scope}>
   <Layouts.breadcrumbs current={@task.name} in_library />
   <section class="study-hero">
     <div>
@@ -6,10 +6,12 @@
         Understand it. Build with it. Make it yours.
       </p>
     </div>
+
     <div class="study-hero-mark" aria-hidden="true">
       <span>01</span><span>02</span><span>03</span>
     </div>
   </section>
+
   <div class="study-context">
     <span class="status-pill">{if @in_path?, do: "On your path", else: "Exploring the library"}</span><span :if={
       @in_path?
@@ -18,13 +20,19 @@
       class="study-complete"
     >Step completed</span>
   </div>
+
   <button
     :if={!@in_path?}
     id="add-learning-to-path"
     type="button"
     phx-click="add_to_path"
+    disabled={!@current_scope}
     class="secondary-button"
   >Add this skill to my path</button>
+  <p :if={!@current_scope} class="covered-note">
+    <.link navigate={~p"/users/log-in"}>Sign in to save your learning, notes and progress on any device.</.link>
+  </p>
+
   <.form for={@study_form} id="study-form" phx-submit="save_study" class="study-workspace">
     <div class="study-lessons">
       <section id="learn-section" class="study-section panel">
@@ -33,6 +41,7 @@
             <span class="eyebrow">UNDERSTAND THE IDEAS</span><h2>Learn</h2>
           </div>
         </div>
+
         <div id="course-resource" class="course-source">
           <span class="resource-format">{@resource.format} · {@resource.language}</span><h3>
             {@resource.title}
@@ -48,39 +57,47 @@
             Source researched {@resource.reviewed_on} · opens on the provider's website
           </p>
         </div>
+
         <.input
           field={@study_form[:read]}
           type="checkbox"
           label="I've worked through the relevant learning material"
         />
       </section>
+
       <section id="practice-section" class="study-section panel">
         <div class="study-section-title">
           <span class="study-number">02</span><div>
             <span class="eyebrow">TURN KNOWLEDGE INTO SOMETHING REAL</span><h2>Practice</h2>
           </div>
         </div>
+
         <h3>Your challenge</h3><p>{@task.exercise}</p>
+
         <div class="practice-prompt">
           <.icon name="hero-light-bulb" class="size-5" /><p>
             Build a small version first. Change one thing, observe the result, then explain why it works in your notebook.
           </p>
         </div>
+
         <.input
           field={@study_form[:practiced]}
           type="checkbox"
           label="I've tried the hands-on exercise"
         />
       </section>
+
       <section id="prove-section" class="study-section panel">
         <div class="study-section-title">
           <span class="study-number">03</span><div>
             <span class="eyebrow">LEAVE EVIDENCE YOU CAN RETURN TO</span><h2>Prove</h2>
           </div>
         </div>
+
         <h3>Done when</h3><p>{@task.evidence}</p><p class="helper">
           Progress is your own assessment. StackBridge does not grade code or certify completion of an external course.
         </p>
+
         <button
           :if={@in_path? && !@task.done}
           id="finish-learning-step"
@@ -95,13 +112,16 @@
         /></.link>
       </section>
     </div>
+
     <aside class="study-notebook panel">
       <div class="notebook-heading">
         <.icon name="hero-pencil-square" class="size-5" /><span>Your notebook</span><span class="status-pill">Local</span>
       </div>
+
       <p class="helper">
         What clicked? What needs another attempt? Keep a trail for your future self.
       </p>
+
       <.input
         field={@study_form[:notes]}
         type="textarea"
@@ -120,6 +140,7 @@
       />
       <button
         id="save-notebook"
+        disabled={!@current_scope}
         type="submit"
         class="primary-button w-full"
         phx-disable-with="Saving…"
@@ -127,6 +148,7 @@
       <p class="helper">
         Saved with this skill, even when your goal changes. Notes are not sent to the coach.
       </p>
+
       <.link navigate={~p"/"} class="notebook-back">Return to my path<.icon
         name="hero-arrow-right"
         class="size-4"

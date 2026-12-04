@@ -147,6 +147,21 @@
 - **Choice:** Shared My path / Library / current skill trail, including a visible return link on Library itself; preserve header navigation.
 - **Agent's role:** Codex implements the user's navigation correction before account work, with the shared component documented in code.
 
+### D13. Scope learning to authenticated accounts
+
+- **Context/options:** User requested sign-in, private progress and deployment preparation. Compared custom auth with Phoenix's maintained generator; local-only storage with hosted PostgreSQL.
+- **Choice:** Phoenix email-link auth with optional passwords after confirmation; scope every profile read/write to the authenticated owner. Preserve legacy unowned data without auto-claiming it. Use PostgreSQL in production, SQLite locally, SMTP delivery and a reproducible release.
+- **Trade-offs:** Cross-device use needs a deployed server, database and working email provider. Existing Ollama stays local until a reachable inference endpoint is configured. No paid service or public deployment is provisioned implicitly.
+- **Agent's role:** Codex implements the user's requested boundary, documents generated functions and verifies isolation, auth and deployment configuration. User reiterated all-function documentation.
+- **Looking back:** 151 tests pass, including scoped reads/writes, forged ownership, persistence, existing coach failures and path changes. Browser confirmed email registration, saved private notes/completion, anonymous isolation and recovery after sign-in. Format, compilation and assets pass; PostgreSQL/container verification is delegated to CI. No hosted availability is claimed.
+
+### D14. Offer social sign-in without email-based merging
+
+- **Context/options:** User requested social login and explicitly included Microsoft alongside Google/GitHub. Compared custom OAuth parsing with Assent's maintained strategies.
+- **Choice:** Fixed provider allowlist, Req transport, PKCE/state and OIDC nonce validation; stable provider identities without stored access tokens. Link accounts only through a recent authenticated session. Unverified provider emails require email confirmation.
+- **Trade-offs:** Provider registration/credentials and final callback URLs are still required. Matching email alone cannot merge accounts; existing learners sign in first and explicitly connect a provider.
+- **Agent's role:** Codex adds and documents the integration and tests protocol failures, identity isolation and linking boundaries. Live provider verification remains gated by real credentials.
+
 ## Anything else
 
 - Official brief, taxonomy, stack tiers and original work-log template are retained in `starter-kit/`.

@@ -58,7 +58,16 @@ The development database contains synthetic example data from this smoke test an
 
 - Guided learning expansion: 34 tests pass, including full catalog coverage, search, notebook validation/persistence, atomic completion, stale writes, unknown routes and coach prompt exclusion. Browser verified search, notebook flags/text after reload and explicit completion. Desktop light/dark and both mobile library/studio layouts checked; at 390 × 844 the client and scroll widths were both 375. These results supersede the earlier 25-test count.
 
-## Remaining submission work
+## Accounts and deployment preparation — December 4
+
+- 151 ExUnit tests pass locally, superseding the earlier count. Coverage includes independent profiles and notebooks, rejected cross-account and forged-owner writes, email/password/session flows, social identity linking, all three Assent authorization strategies with PKCE/state and OIDC nonce, invalid state, expired attempts and callback reuse.
+- Required format check and warnings-as-errors compilation pass; browser assets build successfully. Public and private functions, callbacks, clauses and test helpers have in-code documentation or explanatory comments.
+- Browser: registered a synthetic learner using the development-only mailbox, confirmed email, saved a path and private Elixir notebook/completion, reloaded, logged out, confirmed the public lesson showed no private notes, then signed in again and recovered saved work. No external email was sent.
+- Library breadcrumbs show My path / Library, with a shared accessible trail in lesson views. Anonymous planner access redirects to sign-in; public course discovery remains available.
+- Production uses PostgreSQL, a non-root release container, database health check, verified SMTP STARTTLS and Secure cookies. CI now checks both database adapters and boots the production container; results must be read back before claiming production-image verification.
+- Google, GitHub and Microsoft have configuration, UI and validated identity/session boundaries. No real provider credentials, live callbacks, public hosting, SMTP delivery or multi-device hosted walkthrough have been verified. See `deployment.md` for setup and remaining checks.
+
+## Remaining submission work (current)
 
 - Record and host the screen-only demo, under three minutes. The native recording selection overlay could not be controlled reliably through desktop automation; no completed video is claimed.
 - Insert the hosted demo URL and submit the prepared form text.

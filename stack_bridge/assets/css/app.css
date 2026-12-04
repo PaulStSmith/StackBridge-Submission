@@ -137,6 +137,11 @@ label { font-size:12px; font-weight:600; color:var(--muted); }
 .flash-message button { margin-left:12px; vertical-align:middle; }
 .flash-error { background:var(--error); }
 [hidden] { display:none!important; }
+.auth-card { max-width:480px; margin:0 auto; padding:32px; }
+.social-providers { display:grid; gap:10px; margin:22px 0; }.social-providers a { text-align:center; }
+.auth-card form { margin:24px 0; }.auth-card h1 { font-size:28px; line-height:1.25; letter-spacing:-.7px; }
+.auth-card h1 p { margin:0; }.auth-card .fieldset { margin:18px 0; }.auth-card .primary-button { margin-top:10px; }
+.auth-card a:not(.primary-button) { color:var(--accent); }.auth-divider { color:var(--subtle); text-align:center; border-top:1px solid var(--line); padding-top:20px; margin:24px 0; }
 /* A shared studio vocabulary keeps all skills familiar without copying provider UI. */
 .learning-nav { display:flex; gap:20px; font-size:12px; font-weight:600; white-space:nowrap; }
 .learning-nav a { color:var(--muted); text-decoration:none; }

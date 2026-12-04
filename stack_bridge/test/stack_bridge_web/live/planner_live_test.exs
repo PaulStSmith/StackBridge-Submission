@@ -3,8 +3,13 @@ defmodule StackBridgeWeb.PlannerLiveTest do
   import Phoenix.LiveViewTest
   alias StackBridge.Learning
 
-  test "learning requirements can be added, skipped and restored across reloads", %{conn: conn} do
-    {:ok, _} = Learning.save_profile(Learning.get_profile(), %{})
+  setup :register_and_log_in_user
+
+  test "learning requirements can be added, skipped and restored across reloads", %{
+    conn: conn,
+    scope: scope
+  } do
+    {:ok, _} = Learning.save_profile(scope, Learning.get_profile(scope), %{})
     {:ok, view, _} = live(conn, ~p"/")
     view |> element("#requirement-customization summary") |> render_click()
     view |> form("#requirement-form", requirement: %{skill_id: "13"}) |> render_submit()
@@ -26,41 +31,48 @@ defmodule StackBridgeWeb.PlannerLiveTest do
     :ok
   end
 
-  test "coach proposals need acceptance and stale proposals cannot overwrite edits", %{conn: conn} do
+  test "coach proposals need acceptance and stale proposals cannot overwrite edits", %{
+    conn: conn,
+    scope: scope
+  } do
     Application.put_env(:stack_bridge, :coach_client, StackBridge.Test.SuccessCoach)
-    {:ok, profile} = Learning.save_profile(Learning.get_profile(), %{})
+    {:ok, profile} = Learning.save_profile(scope, Learning.get_profile(scope), %{})
     {:ok, view, _} = live(conn, ~p"/")
     view |> form("#coach-form", coach: %{request: "A practical win first"}) |> render_submit()
     render_async(view)
     assert has_element?(view, "#coach-proposal")
-    assert Learning.get_profile().step_order == []
+    assert Learning.get_profile(scope).step_order == []
     view |> element("#accept-proposal") |> render_click()
     refute has_element?(view, "#coach-proposal")
-    assert Learning.get_profile().step_order != []
+    assert Learning.get_profile(scope).step_order != []
 
     view |> form("#coach-form", coach: %{request: "Another order"}) |> render_submit()
     render_async(view)
-    assert {:ok, _} = Learning.save_profile(Learning.get_profile(), %{daily_minutes: 60})
+
+    assert {:ok, _} =
+             Learning.save_profile(scope, Learning.get_profile(scope), %{daily_minutes: 60})
+
     view |> element("#accept-proposal") |> render_click()
     assert has_element?(view, "#flash-error")
-    assert Learning.get_profile().daily_minutes == 60
+    assert Learning.get_profile(scope).daily_minutes == 60
     assert profile.completed == []
   end
 
-  test "coach failure leaves progress tracking usable", %{conn: conn} do
+  test "coach failure leaves progress tracking usable", %{conn: conn, scope: scope} do
     Application.put_env(:stack_bridge, :coach_client, StackBridge.Test.FailureCoach)
-    {:ok, _} = Learning.save_profile(Learning.get_profile(), %{})
+    {:ok, _} = Learning.save_profile(scope, Learning.get_profile(scope), %{})
     {:ok, view, _} = live(conn, ~p"/")
     view |> form("#coach-form", coach: %{request: "Help me"}) |> render_submit()
     render_async(view)
     assert has_element?(view, "#coach-error")
     refute has_element?(view, "#coach-proposal")
     view |> element("#complete-233") |> render_click()
-    assert Learning.get_profile().completed == ["233"]
+    assert Learning.get_profile(scope).completed == ["233"]
   end
 
   test "save a profile, add proficiency and retain completed work after changing goals", %{
-    conn: conn
+    conn: conn,
+    scope: scope
   } do
     {:ok, view, _} = live(conn, ~p"/")
     assert has_element?(view, "#complete-233[disabled]")
@@ -82,16 +94,16 @@ defmodule StackBridgeWeb.PlannerLiveTest do
     |> render_submit()
 
     assert has_element?(view, "#complete-233[aria-pressed=true]")
-    assert Learning.get_profile().completed == ["233"]
+    assert Learning.get_profile(scope).completed == ["233"]
     {:ok, reloaded, _} = live(conn, ~p"/")
     assert has_element?(reloaded, "#complete-233[aria-pressed=true]")
   end
 
-  test "invalid profile remains editable", %{conn: conn} do
+  test "invalid profile remains editable", %{conn: conn, scope: scope} do
     {:ok, view, _} = live(conn, ~p"/")
     view |> form("#profile-form", profile: %{daily_minutes: "0"}) |> render_submit()
     assert has_element?(view, "#profile-form")
     assert has_element?(view, "#flash-error")
-    assert Learning.get_profile().__meta__.state == :built
+    assert Learning.get_profile(scope).__meta__.state == :built
   end
 end

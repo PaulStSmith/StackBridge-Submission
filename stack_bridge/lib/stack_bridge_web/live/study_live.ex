@@ -6,7 +6,13 @@ defmodule StackBridgeWeb.StudyLive do
 
   @impl true
   # Route parameters are validated before any catalog or notebook lookup.
-  def mount(_, _, socket), do: {:ok, assign(socket, profile: Learning.get_profile())}
+  def mount(_, _, socket),
+    do:
+      {:ok,
+       assign(socket,
+         profile:
+           Learning.get_profile(socket.assigns.current_scope) || %StackBridge.Learning.Profile{}
+       )}
 
   @impl true
   # Unknown IDs redirect safely instead of creating an invented skill or URL.
@@ -26,6 +32,7 @@ defmodule StackBridgeWeb.StudyLive do
   def handle_event("save_study", %{"study" => attrs} = params, socket) do
     with {:ok, profile} <-
            Learning.save_study(
+             socket.assigns.current_scope,
              socket.assigns.profile,
              socket.assigns.skill_id,
              attrs,
@@ -49,8 +56,13 @@ defmodule StackBridgeWeb.StudyLive do
 
   # Library browsing does not silently rewrite a plan; adding a skill is explicit.
   def handle_event("add_to_path", _, socket) do
-    with {:ok, profile} <- ensure_saved(socket.assigns.profile),
-         {:ok, profile} <- Learning.include_requirement(profile, socket.assigns.skill_id) do
+    with {:ok, profile} <- ensure_saved(socket.assigns.current_scope, socket.assigns.profile),
+         {:ok, profile} <-
+           Learning.include_requirement(
+             socket.assigns.current_scope,
+             profile,
+             socket.assigns.skill_id
+           ) do
       {:noreply,
        socket
        |> refresh(profile)
@@ -67,11 +79,11 @@ defmodule StackBridgeWeb.StudyLive do
   end
 
   # Preserve first-use profile validation before adding a library skill.
-  defp ensure_saved(%{__meta__: %{state: :built}} = profile),
-    do: Learning.save_profile(profile, %{})
+  defp ensure_saved(scope, %{__meta__: %{state: :built}} = profile),
+    do: Learning.save_profile(scope, profile, %{})
 
   # Reuse the caller revision so concurrent edits still trigger optimistic locking.
-  defp ensure_saved(profile), do: {:ok, profile}
+  defp ensure_saved(_scope, profile), do: {:ok, profile}
 
   # Rebuild a consistent task/notebook snapshot after a successful write or navigation.
   defp refresh(socket, profile) do
@@ -81,7 +93,7 @@ defmodule StackBridgeWeb.StudyLive do
     assign(socket,
       profile: profile,
       task: step || Catalog.learning_task(id),
-      in_path?: step != nil,
+      in_path?: socket.assigns.current_scope != nil and step != nil,
       resource: Resources.for_skill(id),
       page_title: Catalog.skill(id)["name"] <> " · Learn",
       study_form: to_form(Study.get(profile, id), as: :study)
