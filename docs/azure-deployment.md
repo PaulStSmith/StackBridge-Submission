@@ -13,7 +13,7 @@ The plan was initially created as F1 Free, then upgraded to Basic B1 after the u
 
 Microsoft's retail pricing API reported Canada Central Linux B1 at USD 0.018/hour on December 4, 2026, approximately USD 13.14 for 730 hours before taxes and other services. The plan accrues hosting charges while provisioned, including before the application is deployed. This is a retail estimate, not a subscription invoice quote. The authorization covers this hosting upgrade only.
 
-The subscription is pay-as-you-go, not proof of a new-account PostgreSQL free entitlement. Neon PostgreSQL is configured and migrated; Zoho SMTP settings are stored securely. The application is healthy; end-to-end email confirmation and cross-device account recovery are being verified.
+The subscription is pay-as-you-go, not proof of a new-account PostgreSQL free entitlement. Neon PostgreSQL is configured and migrated; Zoho SMTP settings are stored securely. The application is healthy. Real email confirmation and fresh sign-in recovered saved learning data in an independent browser. A physical second-device test remains for the user.
 
 The public address is `stackbridge.byteforge.biz`, bound to the isolated `byteforge-stackbridge` web app. Cloudflare has its CNAME and Azure ownership TXT record; unrelated DNS records were left unchanged. The Azure-managed certificate is bound with SNI and was verified through a normal TLS 1.3 connection, with the correct DNS name and expiry June 4, 2027. The installed CLI's certificate binding hit a deserialization bug; the documented ARM hostname-binding API completed the same operation successfully. Do not increase the instance count or hosting tier without authorization.
 
@@ -25,6 +25,8 @@ Neon: dedicated project **StackBridge**, PostgreSQL 18, Free plan, US East (N. V
 
 Zoho: dedicated app password stored only in Azure; sender and username use the existing mailbox, relay `smtppro.zoho.com`, port 587, mandatory STARTTLS. Direct SMTP authentication succeeded. The first live confirmation exposed OTP certificate chain depth limits; the release now allows five intermediates while retaining CA and hostname verification.
 
-Next: verify delivered confirmation and account recovery, then finish provider credentials and test from another device. Keep all runtime credentials out of source and logs.
+Verified email flow: Zoho delivered confirmation and magic-link messages to the user-approved mailbox. Confirmed the account, saved a path, notebook/evidence and a completed Elixir step, reloaded, logged out, and recovered the same work through a fresh sign-in in an independent browser. Anonymous lesson access showed no saved private notebook. No physical second device was used.
+
+Next: finish GitHub/Google credentials, test live social-provider callbacks and let the user check their physical second device. The hosted coach still needs an externally reachable inference provider; its local Ollama endpoint is not a cloud service. Keep all runtime credentials out of source and logs.
 
 Official references: [Linux custom-container quickstart](https://learn.microsoft.com/en-us/azure/app-service/quickstart-custom-container), [App Service limits](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits), and [Linux pricing](https://azure.microsoft.com/en-us/pricing/details/app-service/linux/).

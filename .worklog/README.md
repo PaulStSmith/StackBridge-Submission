@@ -190,7 +190,7 @@
 
 - **Context/choice:** User approved a dedicated StackBridge SMTP app password; use the existing Zoho sender on port 587 with STARTTLS instead of another paid mail service. Store the credential only in Azure settings.
 - **Trade-offs:** Permit five certificate intermediates to accommodate Zoho; CA and hostname verification remain mandatory. Direct `/app/bin/server` startup avoids Azure shell quoting errors; the application supervises release migrations.
-- **Agent role/evidence:** Codex authenticated SMTP before transfer, diagnosed the live TLS chain-depth failure and corrected it. Azure health returned 204 and LiveView connected over WebSockets; email confirmation is being rechecked after deployment.
+- **Agent role/evidence:** Codex authenticated SMTP before transfer, diagnosed the live TLS chain-depth failure and corrected it. Azure health returned 204 and LiveView connected over WebSockets. After the fix, Zoho delivered confirmation and login messages to the explicitly approved mailbox; confirmation, logout and independent-browser recovery of path, completion and notebook passed.
 
 ## Anything else
 
