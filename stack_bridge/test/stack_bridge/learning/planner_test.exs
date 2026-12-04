@@ -1,0 +1,38 @@
+defmodule StackBridge.Learning.PlannerTest do
+  use ExUnit.Case, async: true
+  alias StackBridge.Learning.{Catalog, Planner, Profile}
+
+  test "proficiency covers requirements and estimates shrink with existing knowledge" do
+    profile = %Profile{skills: %{"233" => 2, "elixir" => 1}}
+    plan = Planner.build(profile)
+    assert "Git" in plan.covered
+    refute Enum.any?(plan.steps, &(&1.id == "233"))
+    assert Enum.find(plan.steps, &(&1.id == "elixir")).minutes == 60
+    assert plan.sessions == ceil(plan.remaining_minutes / 30)
+  end
+
+  test "completion survives goal changes and completed steps are not next" do
+    profile = %Profile{completed: ["233", "elixir"]}
+    assert Planner.build(profile).next.id == "functional"
+    changed = %{profile | goal: "api_service"}
+    assert Enum.find(Planner.build(changed).steps, &(&1.id == "233")).done
+
+    assert Enum.find(Planner.build(%{changed | goal: "elixir_web"}).steps, &(&1.id == "elixir")).done
+  end
+
+  test "all covered goal produces an empty finished plan" do
+    skills =
+      Map.new(Catalog.requirements("elixir_web"), fn {id, level, _, _, _} -> {id, level} end)
+
+    assert %{steps: [], sessions: 0, next: nil} = Planner.build(%Profile{skills: skills})
+  end
+
+  test "order proposals must include each current step exactly once" do
+    profile = %Profile{}
+    ids = Enum.map(Planner.build(profile).steps, & &1.id)
+    assert Planner.valid_order?(profile, Enum.reverse(ids))
+    refute Planner.valid_order?(profile, ["made-up" | ids])
+    refute Planner.valid_order?(profile, tl(ids))
+    refute Planner.valid_order?(profile, %{})
+  end
+end

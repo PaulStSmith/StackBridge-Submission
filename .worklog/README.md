@@ -21,8 +21,20 @@
 - **Choice:** Elixir, LiveView, Ecto and SQLite; a local single-user flow first.
 - **Why:** One language for domain and interactive UI, simple local persistence. Trade-off: learn functional design and BEAM tooling; local scope excludes production multi-user access.
 - **Agent's role:** Codex recommended this stack and a planner that adapts while preserving progress. The user chose Elixir and StackBridge and authorized setup, implementation, decisions and commits.
-- **Commits:** Locate with `git log --grep="Decision: D1" --oneline`; hashes will be added in the next decision update.
+- **Commits:** `633d9fa`; subsequent implementation commits use `Decision: D1`.
 - **Looking back:** Pending implementation evidence.
+
+### D2. Keep planning deterministic and preserve evidence
+
+- **When:** day 1
+- **Area:** data, planning, testing
+- **Context:** Taxonomy parents are categories, while learning order and proficiency need explicit rules.
+- **Options considered:** Ask an LLM to invent the whole path; use curated goal requirements and deterministic planning.
+- **Choice:** Pure planner over the supplied taxonomy plus explicit Elixir extensions; Ecto stores profiles and completed skill IDs in SQLite.
+- **Why:** Repeatable gaps, transparent estimates, progress survives goal changes and provider outages. Trade-off: a small curated goal catalog rather than arbitrary goals at launch.
+- **Agent's role:** Codex separated taxonomy from prerequisites and designed persistence and regression checks; the user delegated implementation choices.
+- **Commits:** Locate with `git log --grep="Decision: D2" --oneline`; fill hashes in the next update.
+- **Looking back:** Pending test results.
 
 ## Anything else
 

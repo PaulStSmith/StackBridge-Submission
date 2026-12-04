@@ -1,0 +1,71 @@
+defmodule StackBridge.Learning.Catalog do
+  @moduledoc "Supplied taxonomy and explicitly curated learning requirements. Parent IDs are not prerequisites."
+  @external_resource Path.expand("../../../../starter-kit/skills.json", __DIR__)
+  @taxonomy @external_resource |> File.read!() |> Jason.decode!()
+
+  @extensions [
+    %{"id" => "elixir", "name" => "Elixir", "parent_id" => nil},
+    %{"id" => "functional", "name" => "Functional programming", "parent_id" => nil},
+    %{"id" => "phoenix", "name" => "Phoenix LiveView", "parent_id" => nil},
+    %{"id" => "ecto", "name" => "Ecto", "parent_id" => nil},
+    %{"id" => "exunit", "name" => "ExUnit", "parent_id" => nil}
+  ]
+
+  # id, target proficiency (1..3), estimated minutes, exercise, completion evidence
+  @requirements %{
+    "elixir_web" => [
+      {"233", 1, 30, "Create a Git repository and a small Mix project.",
+       "Commit a runnable Mix project."},
+      {"functional", 2, 90, "Transform a list of skill maps with Enum and pattern matching.",
+       "Write three passing tests without mutable state."},
+      {"elixir", 2, 120, "Model a learning step with structs and tagged tuples.",
+       "Handle success and failure through pattern matching."},
+      {"phoenix", 2, 120, "Build a LiveView form that updates a learning plan.",
+       "Submit the form and see a live update without reloading."},
+      {"ecto", 2, 90, "Persist a profile with an Ecto changeset.",
+       "Reload the application and recover the saved profile."},
+      {"exunit", 2, 60, "Test a successful flow and a failure boundary.",
+       "Run mix test with both cases passing."}
+    ],
+    "api_service" => [
+      {"233", 1, 30, "Version a small service with Git.", "Commit the runnable service."},
+      {"377", 2, 90, "Design and implement a REST endpoint.",
+       "Demonstrate success, invalid input and not-found responses."},
+      {"92", 2, 90, "Store service records in SQL.",
+       "Query saved records after restarting the service."},
+      {"13", 1, 60, "Package the service in a container.",
+       "Run it from a clean container build."},
+      {"1183", 1, 60, "Add a CI workflow for tests.", "Show a passing workflow on a commit."}
+    ],
+    "frontend" => [
+      {"21", 2, 60, "Build a semantic profile form.", "Complete the form using only a keyboard."},
+      {"22", 2, 90, "Style a responsive learning dashboard.", "Check narrow and wide layouts."},
+      {"7", 2, 90, "Transform profile data into visible learning steps.",
+       "Handle empty and invalid inputs."},
+      {"26", 2, 90, "Type profile and learning-step boundaries.", "Compile without type errors."},
+      {"9", 2, 120, "Build a stateful progress checklist.",
+       "Complete a step and preserve it after reload."},
+      {"521", 1, 60, "Test the profile-to-progress flow.",
+       "Run a passing browser interaction test."}
+    ]
+  }
+
+  def skills,
+    do: Enum.map(@taxonomy ++ @extensions, &Map.update!(&1, "id", fn id -> to_string(id) end))
+
+  def skill(id), do: Enum.find(skills(), &(&1["id"] == id))
+
+  def goals,
+    do: [
+      {"Build an Elixir web app", "elixir_web"},
+      {"Ship a backend API", "api_service"},
+      {"Build a React frontend", "frontend"}
+    ]
+
+  def goal_ids, do: Enum.map(goals(), &elem(&1, 1))
+
+  def goal_name(id),
+    do: Enum.find_value(goals(), id, fn {name, key} -> if key == id, do: name end)
+
+  def requirements(goal), do: Map.fetch!(@requirements, goal)
+end
