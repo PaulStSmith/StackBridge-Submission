@@ -57,7 +57,7 @@
 - **Choice:** Run official Ollama/Qwen2.5 7B Instruct locally with a strict response schema, compact context and 600-token output limit. Disable local thinking by default, allow a configurable 60-second timeout, and add an opt-in synthetic smoke check.
 - **Why:** No API subscription or credential requirement and no profile transmission off the machine. Trade-off: model download and local inference resources.
 - **Agent's role:** The user requested a real-model full-flow verification; Codex selected the existing configured model and owns setup, diagnosis and verification.
-- **Commits:** Pending verification; implementing commits use `Decision: D4`.
+- **Commits:** `a8efb45`.
 - **Looking back:** Local inference works on the RTX 4060. Generic JSON mode echoed input and full permutations remained unreliable; D5 replaced them with deterministic moves. Real Qwen2.5 smoke checks and browser acceptance/reload pass. Preview remains necessary for semantic review.
 
 ### D5. Execute model intent as deterministic moves
@@ -69,7 +69,7 @@
 - **Choice:** Schema-constrained `step_id`/`after_id` moves, with start/end sentinels; a pure executor preserves every step and validates the final prerequisite order before preview.
 - **Why:** The model interprets intent while deterministic code handles list manipulation. Trade-off: intentionally bounded movement vocabulary; users still review meaning before acceptance.
 - **Agent's role:** Codex rejected semantically wrong real proposals and redesigned the boundary based on observed failures, under the user's full-flow verification request.
-- **Commits:** Pending verification; implementing commits use `Decision: D5`.
+- **Commits:** `a8efb45`.
 - **Looking back:** The real model returned the requested moves in 1.8 seconds in a warm smoke check. Browser preview, acceptance and reload preserved the correct order and completed work. Regression tests cover unknown/self anchors, prerequisite violations and the eight-move bound.
 
 ## Anything else
