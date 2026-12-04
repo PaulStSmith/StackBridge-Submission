@@ -20,6 +20,7 @@ defmodule StackBridgeWeb.UserLive.Settings do
         </div>
 
         <div class="profile-preview"><Layouts.avatar user={@current_scope.user} /></div>
+
         <.form for={@profile_form} id="profile-form" phx-submit="save_profile">
           <.input
             class="sb-input"
@@ -27,11 +28,11 @@ defmodule StackBridgeWeb.UserLive.Settings do
             label="Name"
             autocomplete="name"
             maxlength="100"
-          />
-          <.button class="primary-button">Save name</.button>
+          /> <.button class="primary-button">Save name</.button>
         </.form>
 
         <h2>Profile picture</h2>
+
         <.form for={@avatar_form} id="avatar-source-form" phx-submit="select_avatar">
           <.input
             class="sb-input"
@@ -45,12 +46,14 @@ defmodule StackBridgeWeb.UserLive.Settings do
           </p>
           <.button class="secondary-button">Use selected picture</.button>
         </.form>
+
         <div id="avatar-cropper" phx-hook="AvatarCropper" phx-update="ignore" class="avatar-cropper">
           <label for="avatar-file">Upload a picture</label>
           <input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp" />
           <p class="helper">
             PNG, JPEG or WebP, up to 5 MB. Your original stays on this device; only the square crop is saved and displayed as a circle.
           </p>
+
           <div data-crop-controls hidden>
             <canvas width="256" height="256" class="crop-preview" aria-label="Circular crop preview" />
             <label>Zoom<input data-zoom type="range" min="1" max="3" step="0.01" value="1" /></label>
@@ -76,7 +79,6 @@ defmodule StackBridgeWeb.UserLive.Settings do
           <p data-crop-status role="status" class="helper" />
         </div>
         <div class="auth-divider" />
-
         <.form for={@email_form} id="email_form" phx-submit="update_email" phx-change="validate_email">
           <.input
             class="sb-input"
@@ -97,6 +99,16 @@ defmodule StackBridgeWeb.UserLive.Settings do
         <Layouts.social_sign_in intent="link" linked={@linked_providers} />
         <p class="helper">
           A green check means connected. You can connect Google, GitHub and Microsoft to this same account. Select an unchecked logo to connect it.
+        </p>
+
+        <.link
+          :if={"microsoft" in @linked_providers}
+          href={~p"/auth/microsoft?intent=photo"}
+          method="post"
+          class="secondary-button"
+        >Import Microsoft photo</.link>
+        <p :if={"microsoft" in @linked_providers} class="helper">
+          Optional: Microsoft will ask for permission to read your profile. We fetch your photo once and discard the access token. Sign-in still works if no photo is available.
         </p>
         <div class="auth-divider" />
         <.form
@@ -265,7 +277,7 @@ defmodule StackBridgeWeb.UserLive.Settings do
 
     providers =
       for i <- identities,
-          i.avatar_url != nil,
+          i.avatar_url != nil or i.avatar_photo != nil,
           do: {String.capitalize(i.provider) <> " photo", i.provider}
 
     upload = if user.avatar_png, do: [{"Uploaded crop", "upload"}], else: []
@@ -276,7 +288,7 @@ defmodule StackBridgeWeb.UserLive.Settings do
     |> assign(:avatar_form, to_form(%{"source" => user.avatar_source}, as: :avatar))
     |> assign(
       :avatar_options,
-      [{"Initials", "initials"}, {"Gravatar", "gravatar"}] ++ providers ++ upload
+      [{"Initials", "initials"}, {"Use Gravatar", "gravatar"}] ++ providers ++ upload
     )
     |> assign(:linked_providers, Enum.map(identities, & &1.provider))
   end

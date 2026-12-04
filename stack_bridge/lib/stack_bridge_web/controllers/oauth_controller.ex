@@ -8,17 +8,33 @@ defmodule StackBridgeWeb.OAuthController do
   @doc "Starts an allowlisted sign-in or explicitly requested, recently authenticated link."
   def request(conn, %{"provider" => provider} = params) do
     scope = conn.assigns.current_scope
-    linking? = params["intent"] == "link"
+    photo? = provider == "microsoft" and params["intent"] == "photo"
+    linking? = params["intent"] in ["link", "photo"]
 
-    if ((linking? and scope) && Accounts.sudo_mode?(scope.user)) or
-         (not linking? and is_nil(scope)) do
-      case client().authorize(provider, callback_url(provider)) do
+    photo_allowed? =
+      not photo? or
+        (not is_nil(scope) and
+           Enum.any?(
+             StackBridge.Accounts.Profile.identities(scope),
+             &(&1.provider == "microsoft")
+           ))
+
+    if photo_allowed? and
+         ((linking? and not is_nil(scope) and Accounts.sudo_mode?(scope.user)) or
+            (not linking? and is_nil(scope))) do
+      authorization =
+        if photo?,
+          do: client().authorize_photo(callback_url(provider)),
+          else: client().authorize(provider, callback_url(provider))
+
+      case authorization do
         {:ok, %{url: url, session_params: session_params}} ->
           attempt = %{
             provider: provider,
             params: session_params,
             issued_at: System.system_time(:second),
-            link_user_id: if(linking?, do: scope.user.id)
+            link_user_id: if(linking?, do: scope.user.id),
+            import_photo: photo?
           }
 
           conn |> put_session(:oauth_attempt, attempt) |> redirect(external: url)
@@ -40,11 +56,19 @@ defmodule StackBridgeWeb.OAuthController do
            attempt,
          true <- (System.system_time(:second) - issued) in 0..600,
          {:ok, scope} <- linking_scope(conn.assigns.current_scope, link_id),
-         {:ok, claims} <- client().callback(provider, callback_url(provider), params, stored),
+         {:ok, claims} <-
+           callback_claims(provider, params, stored, Map.get(attempt, :import_photo, false)),
          {:ok, user} <- Social.authenticate(provider, claims, scope) do
       if scope do
         conn
-        |> put_flash(:info, "Sign-in provider connected.")
+        |> put_flash(
+          :info,
+          if(Map.get(attempt, :import_photo),
+            do:
+              "Microsoft photo import completed. If a photo was available, choose Microsoft photo below.",
+            else: "Sign-in provider connected."
+          )
+        )
         |> redirect(to: ~p"/users/settings")
       else
         UserAuth.log_in_user(conn, user)
@@ -65,6 +89,14 @@ defmodule StackBridgeWeb.OAuthController do
         failed(conn)
     end
   end
+
+  # Optional photo permission is bound to the signed handshake, never callback query flags.
+  defp callback_claims(provider, params, stored, true),
+    do: client().callback(provider, callback_url(provider), params, stored, true)
+
+  # Ordinary sign-in retains its original scope and discards all provider tokens.
+  defp callback_claims(provider, params, stored, false),
+    do: client().callback(provider, callback_url(provider), params, stored)
 
   # Signed-in linking cannot be replayed after another account takes over the browser.
   defp linking_scope(%{user: %{id: id}} = scope, id), do: {:ok, scope}

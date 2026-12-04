@@ -30,7 +30,9 @@ config :phoenix, :filter_parameters, [
   "state",
   "client_secret",
   "avatar_data",
-  "avatar_png"
+  "avatar_png",
+  "avatar_photo",
+  "microsoft_photo"
 ]
 
 config :stack_bridge, :scopes,

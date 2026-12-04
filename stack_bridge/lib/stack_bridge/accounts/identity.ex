@@ -4,6 +4,7 @@ defmodule StackBridge.Accounts.Identity do
   import Ecto.Changeset
 
   schema "user_identities" do
+    field :avatar_photo, :binary, redact: true
     field :avatar_url, :string
     field :provider, :string
     field :subject, :string, redact: true

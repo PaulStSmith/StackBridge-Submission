@@ -27,7 +27,8 @@ defmodule StackBridge.Accounts.Profile do
 
   @doc "Select initials, opt-in Gravatar, an existing crop, or a connected provider's available photo."
   def select_avatar(%Scope{user: user} = scope, source) do
-    available = for i <- identities(scope), i.avatar_url != nil, do: i.provider
+    available =
+      for i <- identities(scope), i.avatar_url != nil or i.avatar_photo != nil, do: i.provider
 
     if source in ["initials", "gravatar"] or source in available or
          (source == "upload" and user.avatar_png != nil) do
@@ -127,8 +128,14 @@ defmodule StackBridge.Accounts.Profile do
   def avatar_url(%User{avatar_source: source} = user)
       when source in ~w(google github microsoft) do
     case Repo.get_by(Identity, user_id: user.id, provider: source) do
-      nil -> nil
-      identity -> identity.avatar_url
+      nil ->
+        nil
+
+      %{avatar_photo: photo} when is_binary(photo) ->
+        "data:image/jpeg;base64," <> Base.encode64(photo)
+
+      identity ->
+        identity.avatar_url
     end
   end
 

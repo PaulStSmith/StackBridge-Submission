@@ -106,12 +106,28 @@ defmodule StackBridge.Accounts.Social do
 
   # Refresh provider artwork without changing the selected avatar or stored display name.
   defp refresh_photo(identity, provider, claims, user) do
+    changes = [avatar_url: Profile.provider_photo(provider, claims["picture"])]
+    # The photo field is internal binary output from our Graph fetch, never a provider URL.
+    photo = claims[:microsoft_photo]
+
+    changes =
+      if provider == "microsoft" and valid_photo?(photo),
+        do: Keyword.put(changes, :avatar_photo, photo),
+        else: changes
+
     identity
-    |> Ecto.Changeset.change(avatar_url: Profile.provider_photo(provider, claims["picture"]))
+    |> Ecto.Changeset.change(changes)
     |> Repo.update()
     |> case do
       {:ok, _} -> {:ok, user}
       error -> error
     end
   end
+
+  # Keep imported JPEGs bounded and inert; Graph fetches use a fixed endpoint and no redirects.
+  defp valid_photo?(<<255, 216, 255, _::binary>> = photo),
+    do: byte_size(photo) <= 300_000 and String.ends_with?(photo, <<255, 217>>)
+
+  # Missing/failed imports retain the prior photo instead of breaking social sign-in.
+  defp valid_photo?(_), do: false
 end

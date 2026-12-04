@@ -29,12 +29,41 @@ defmodule StackBridge.Accounts.OAuth do
     _ -> {:error, :provider_unavailable}
   end
 
+  @doc "Request own-profile read permission only for the optional Microsoft photo import."
+  def authorize_photo(redirect_uri) do
+    with {:ok, strategy, config} <- config("microsoft", redirect_uri) do
+      strategy.authorize_url(
+        Keyword.put(config, :authorization_params,
+          scope: "openid email profile https://graph.microsoft.com/User.Read",
+          response_mode: "query"
+        )
+      )
+    end
+  rescue
+    # Optional import availability must not affect ordinary authentication.
+    _ -> {:error, :provider_unavailable}
+  end
+
   @doc "Validates the callback and returns trusted normalized claims, discarding provider tokens."
-  def callback(provider, redirect_uri, params, session_params) do
+  def callback(provider, redirect_uri, params, session_params, import_photo? \\ false) do
     with {:ok, strategy, config} <- config(provider, redirect_uri),
          {:ok, response} <-
            strategy.callback(Keyword.put(config, :session_params, session_params), params) do
-      {:ok, Map.merge(Map.get(response, :extra, %{}), response.user)}
+      claims = Map.merge(Map.get(response, :extra, %{}), response.user)
+
+      claims =
+        if provider == "microsoft" and import_photo?,
+          do:
+            Map.put(
+              claims,
+              :microsoft_photo,
+              StackBridge.Accounts.MicrosoftPhoto.fetch(
+                get_in(response, [:token, "access_token"])
+              )
+            ),
+          else: claims
+
+      {:ok, claims}
     end
   rescue
     # A failed token exchange or malformed response cannot establish a session.
