@@ -1,0 +1,199 @@
+<Layouts.app flash={@flash}>
+  <section class="hero-intro">
+    <div>
+      <span class="eyebrow">LESS RELEARNING. MORE BUILDING.</span><h1>
+        Your next chapter<br />starts with what you know.
+      </h1><p>A practical bridge from your experience to the work you want to do next.</p>
+    </div>
+    <div class="hero-note">
+      <.icon name="hero-arrow-trending-up" class="size-7" /><span>Small steps.<br /><strong>Real momentum.</strong></span>
+    </div>
+  </section>
+
+  <div class="workspace">
+    <aside class="profile-panel panel">
+      <div class="section-heading">
+        <span class="section-number">01</span><h2>Your starting point</h2>
+      </div>
+      <.form for={@form} id="profile-form" phx-submit="save_profile" class="space-y-5">
+        <.input
+          field={@form[:goal]}
+          type="select"
+          label="Where do you want to go?"
+          options={@goals}
+          class="sb-input"
+        />
+        <.input
+          field={@form[:experience]}
+          type="textarea"
+          label="Your experience"
+          placeholder="For example, 5 years building C# APIs and SQL databases"
+          maxlength="2000"
+          class="sb-input"
+        />
+        <.input
+          field={@form[:daily_minutes]}
+          type="number"
+          label="Minutes per day"
+          min="10"
+          max="240"
+          class="sb-input"
+        />
+        <button id="save-profile" class="primary-button w-full" phx-disable-with="Saving…">{if @saved?,
+          do: "Update my path",
+          else: "Build my path"}<.icon name="hero-arrow-right" class="size-4" /></button>
+      </.form>
+
+      <div class="skills-section">
+        <h3>Bring your skills with you</h3><p class="helper">
+          1 · Familiar &nbsp; 2 · Working &nbsp; 3 · Advanced
+        </p>
+        <div id="known-skills" phx-update="stream" class="known-skills">
+          <div :for={{dom_id, skill} <- @streams.known} id={dom_id} class="skill-chip">
+            <span>{skill.name} <b>{skill.level}</b></span><button
+              type="button"
+              phx-click="remove_skill"
+              phx-value-id={skill.id}
+              aria-label={"Remove #{skill.name}"}
+            ><.icon name="hero-x-mark" class="size-3" /></button>
+          </div>
+        </div>
+        <p :if={@known_empty?} class="helper">
+          Add the skills you already use. We'll skip what you've mastered.
+        </p>
+        <.form for={@skill_form} id="skill-form" phx-submit="add_skill" class="add-skill-form">
+          <.input
+            field={@skill_form[:skill_id]}
+            type="select"
+            label="Skill"
+            options={Enum.map(@skills, &{&1["name"], &1["id"]})}
+            class="sb-input"
+          />
+          <.input
+            field={@skill_form[:level]}
+            type="select"
+            label="Level"
+            options={[{"1", "1"}, {"2", "2"}, {"3", "3"}]}
+            class="sb-input"
+          />
+          <button id="add-skill" class="secondary-button" aria-label="Add skill"><.icon
+            name="hero-plus"
+            class="size-4"
+          /></button>
+        </.form>
+      </div>
+      <div class="profile-footnote">
+        <.icon name="hero-book-open" class="size-4" /><span>Built on Proxify's skill taxonomy, with curated learning goals.</span>
+      </div>
+    </aside>
+
+    <section class="path-column">
+      <div class="path-header">
+        <div>
+          <span class="eyebrow">YOUR LEARNING PATH</span><h2>{@goal_name}</h2>
+        </div><span class="status-pill">{if @saved?, do: "Saved locally", else: "Preview"}</span>
+      </div>
+      <div id="path-summary" class="summary-grid">
+        <div><strong>{@plan.sessions}</strong><span>daily sessions left</span></div><div>
+          <strong>{@plan.remaining_minutes}<small> min</small></strong><span>estimated learning time</span>
+        </div><div>
+          <strong>{@plan.done_count}<small> / {length(@plan.steps)}</small></strong><span>steps completed</span>
+        </div>
+      </div>
+      <div :if={@plan.covered != []} id="covered-skills" class="covered-note">
+        <.icon name="hero-check-circle" class="size-5" /><p>
+          <strong>You can skip {Enum.join(@plan.covered, ", ")}.</strong>
+          Your current proficiency already meets this goal.
+        </p>
+      </div>
+      <div :if={@plan.next} id="next-step" class="next-step">
+        <span class="eyebrow">UP NEXT</span><strong>{@plan.next.name}</strong><span>Start with a {@profile.daily_minutes}-minute session. Pick up where you left off.</span>
+      </div>
+      <div :if={@plan.next == nil} id="path-complete" class="covered-note">
+        <.icon name="hero-check-circle" class="size-5" /><p>
+          You're ready for this goal. Choose another goal to keep growing.
+        </p>
+      </div>
+      <div id="learning-steps" phx-update="stream" class="steps-list">
+        <article
+          :for={{dom_id, step} <- @streams.steps}
+          id={dom_id}
+          class={["step-card", step.done && "step-done"]}
+        >
+          <button
+            id={"complete-#{step.id}"}
+            type="button"
+            class="step-check"
+            phx-click="complete"
+            phx-value-id={step.id}
+            disabled={!@saved?}
+            aria-label={
+              if step.done, do: "Mark #{step.name} incomplete", else: "Complete #{step.name}"
+            }
+            aria-pressed={to_string(step.done)}
+          ><.icon name={if step.done, do: "hero-check", else: "hero-plus-small"} class="size-5" /></button>
+          <div class="step-content">
+            <div class="step-title">
+              <h3>{step.name}</h3><span>{step.minutes} min</span>
+            </div><p>{step.exercise}</p><div class="step-evidence">
+              <span>DONE WHEN</span>{step.evidence}
+            </div><div class="step-level">
+              Your level {step.current} → target {step.target}<span :if={step.done}>Completed · retained when your path changes</span>
+            </div>
+          </div>
+        </article>
+      </div>
+      <p class="helper path-helper">
+        Estimates are planning guides. Update your profile anytime; completed skills stay recorded.
+      </p>
+
+      <section id="coach-panel" class="coach-panel panel">
+        <div class="section-heading">
+          <span class="coach-symbol"><.icon name="hero-sparkles" class="size-5" /></span><div>
+            <h2>Make this path yours</h2><p>
+              Tell your coach what would make the next step more useful.
+            </p>
+          </div>
+        </div>
+        <.form for={@coach_form} id="coach-form" phx-submit="ask_coach">
+          <.input
+            field={@coach_form[:request]}
+            type="textarea"
+            label="What would you like to change?"
+            placeholder="I'd like a practical win early, before diving deeper into theory."
+            maxlength="1000"
+            required
+            class="sb-input"
+          />
+          <div class="coach-actions">
+            <span>Your plan changes only after you accept a proposal.</span><button
+              id="ask-coach"
+              class="primary-button"
+              disabled={!@saved? || @coaching || @plan.steps == []}
+              phx-disable-with="Thinking…"
+            >{if @coaching, do: "Thinking…", else: "Suggest a better order"}<.icon
+              name="hero-sparkles"
+              class="size-4"
+            /></button>
+          </div>
+        </.form>
+        <div :if={@coaching} id="coach-loading" role="status" class="coach-message">
+          The coach is reviewing your path. You can keep working.
+        </div>
+        <div :if={@coach_error} id="coach-error" role="alert" class="coach-message coach-error">
+          {@coach_error}
+        </div>
+        <div :if={@proposal} id="coach-proposal" class="proposal">
+          <span class="eyebrow">PROPOSED PATH · NOT APPLIED YET</span><p>
+            {@proposal.explanation}
+          </p><p class="proposal-order">{proposal_names(@proposal)}</p><div class="flex gap-3">
+            <button id="accept-proposal" class="primary-button" phx-click="accept_proposal">Accept this order</button><button
+              class="secondary-button"
+              phx-click="dismiss_proposal"
+            >Keep my path</button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </div>
+</Layouts.app>

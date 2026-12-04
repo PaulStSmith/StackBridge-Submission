@@ -68,4 +68,17 @@ defmodule StackBridge.Learning.Catalog do
     do: Enum.find_value(goals(), id, fn {name, key} -> if key == id, do: name end)
 
   def requirements(goal), do: Map.fetch!(@requirements, goal)
+
+  # Explicit learning prerequisites, independent of the taxonomy's parent categories.
+  def prerequisites do
+    %{
+      "elixir" => ["functional"],
+      "phoenix" => ["elixir"],
+      "ecto" => ["elixir"],
+      "exunit" => ["elixir"],
+      "26" => ["7"],
+      "9" => ["7"],
+      "521" => ["9"]
+    }
+  end
 end

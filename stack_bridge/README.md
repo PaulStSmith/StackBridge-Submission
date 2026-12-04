@@ -1,4 +1,6 @@
-# StackBridge
+# StackBridge application
+
+See the repository-root README for complete setup, coach configuration, scope and challenge evidence. Run Mix commands from this directory, or use `../scripts/mix.ps1` on Windows.
 
 To start your Phoenix server:
 

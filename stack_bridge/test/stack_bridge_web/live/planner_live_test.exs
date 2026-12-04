@@ -1,0 +1,79 @@
+defmodule StackBridgeWeb.PlannerLiveTest do
+  use StackBridgeWeb.ConnCase
+  import Phoenix.LiveViewTest
+  alias StackBridge.Learning
+
+  setup do
+    on_exit(fn -> Application.delete_env(:stack_bridge, :coach_client) end)
+    :ok
+  end
+
+  test "coach proposals need acceptance and stale proposals cannot overwrite edits", %{conn: conn} do
+    Application.put_env(:stack_bridge, :coach_client, StackBridge.Test.SuccessCoach)
+    {:ok, profile} = Learning.save_profile(Learning.get_profile(), %{})
+    {:ok, view, _} = live(conn, ~p"/")
+    view |> form("#coach-form", coach: %{request: "A practical win first"}) |> render_submit()
+    render_async(view)
+    assert has_element?(view, "#coach-proposal")
+    assert Learning.get_profile().step_order == []
+    view |> element("#accept-proposal") |> render_click()
+    refute has_element?(view, "#coach-proposal")
+    assert Learning.get_profile().step_order != []
+
+    view |> form("#coach-form", coach: %{request: "Another order"}) |> render_submit()
+    render_async(view)
+    assert {:ok, _} = Learning.save_profile(Learning.get_profile(), %{daily_minutes: 60})
+    view |> element("#accept-proposal") |> render_click()
+    assert has_element?(view, "#flash-error")
+    assert Learning.get_profile().daily_minutes == 60
+    assert profile.completed == []
+  end
+
+  test "coach failure leaves progress tracking usable", %{conn: conn} do
+    Application.put_env(:stack_bridge, :coach_client, StackBridge.Test.FailureCoach)
+    {:ok, _} = Learning.save_profile(Learning.get_profile(), %{})
+    {:ok, view, _} = live(conn, ~p"/")
+    view |> form("#coach-form", coach: %{request: "Help me"}) |> render_submit()
+    render_async(view)
+    assert has_element?(view, "#coach-error")
+    refute has_element?(view, "#coach-proposal")
+    view |> element("#complete-233") |> render_click()
+    assert Learning.get_profile().completed == ["233"]
+  end
+
+  test "save a profile, add proficiency and retain completed work after changing goals", %{
+    conn: conn
+  } do
+    {:ok, view, _} = live(conn, ~p"/")
+    assert has_element?(view, "#complete-233[disabled]")
+
+    view
+    |> form("#profile-form",
+      profile: %{experience: "C# APIs", goal: "elixir_web", daily_minutes: "30"}
+    )
+    |> render_submit()
+
+    assert has_element?(view, "#save-profile", "Update my path")
+    view |> form("#skill-form", skill: %{skill_id: "elixir", level: "1"}) |> render_submit()
+    assert has_element?(view, "#known-skills", "Elixir")
+    view |> element("#complete-233") |> render_click()
+    assert has_element?(view, "#complete-233[aria-pressed=true]")
+
+    view
+    |> form("#profile-form", profile: %{goal: "api_service", daily_minutes: "15"})
+    |> render_submit()
+
+    assert has_element?(view, "#complete-233[aria-pressed=true]")
+    assert Learning.get_profile().completed == ["233"]
+    {:ok, reloaded, _} = live(conn, ~p"/")
+    assert has_element?(reloaded, "#complete-233[aria-pressed=true]")
+  end
+
+  test "invalid profile remains editable", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/")
+    view |> form("#profile-form", profile: %{daily_minutes: "0"}) |> render_submit()
+    assert has_element?(view, "#profile-form")
+    assert has_element?(view, "#flash-error")
+    assert Learning.get_profile().__meta__.state == :built
+  end
+end

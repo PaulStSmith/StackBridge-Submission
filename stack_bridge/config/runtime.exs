@@ -1,5 +1,10 @@
 import Config
 
+config :stack_bridge, :coach,
+  url: System.get_env("STACKBRIDGE_LLM_URL", "http://localhost:11434/v1/chat/completions"),
+  model: System.get_env("STACKBRIDGE_LLM_MODEL", "qwen3:4b"),
+  api_key: System.get_env("STACKBRIDGE_LLM_API_KEY")
+
 # config/runtime.exs is executed for all environments, including
 # during releases. It is executed after compilation and before the
 # system starts, so it is typically used to load production configuration

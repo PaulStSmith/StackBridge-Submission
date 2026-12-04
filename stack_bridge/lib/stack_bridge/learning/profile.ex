@@ -17,6 +17,7 @@ defmodule StackBridge.Learning.Profile do
   def changeset(profile, attrs) do
     profile
     |> cast(attrs, [:experience, :goal, :daily_minutes, :skills])
+    |> update_change(:experience, &(&1 || ""))
     |> validate_required([:goal, :daily_minutes])
     |> validate_inclusion(:goal, Catalog.goal_ids())
     |> validate_number(:daily_minutes, greater_than_or_equal_to: 10, less_than_or_equal_to: 240)

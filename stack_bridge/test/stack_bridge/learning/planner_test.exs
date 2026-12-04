@@ -30,7 +30,8 @@ defmodule StackBridge.Learning.PlannerTest do
   test "order proposals must include each current step exactly once" do
     profile = %Profile{}
     ids = Enum.map(Planner.build(profile).steps, & &1.id)
-    assert Planner.valid_order?(profile, Enum.reverse(ids))
+    assert Planner.valid_order?(profile, ids)
+    refute Planner.valid_order?(profile, Enum.reverse(ids))
     refute Planner.valid_order?(profile, ["made-up" | ids])
     refute Planner.valid_order?(profile, tl(ids))
     refute Planner.valid_order?(profile, %{})

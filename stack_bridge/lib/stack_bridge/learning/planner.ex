@@ -49,8 +49,22 @@ defmodule StackBridge.Learning.Planner do
 
   def valid_order?(profile, ids) when is_list(ids) do
     expected = Enum.map(build(profile).steps, & &1.id)
-    length(ids) == length(expected) and Enum.sort(ids) == Enum.sort(expected)
+
+    length(ids) == length(expected) and Enum.sort(ids) == Enum.sort(expected) and
+      prerequisites_met?(profile, ids)
   end
 
   def valid_order?(_, _), do: false
+
+  defp prerequisites_met?(profile, ids) do
+    positions = ids |> Enum.with_index() |> Map.new()
+
+    Enum.all?(ids, fn id ->
+      id in profile.completed or
+        Enum.all?(Map.get(Catalog.prerequisites(), id, []), fn prerequisite ->
+          prerequisite in profile.completed or not Map.has_key?(positions, prerequisite) or
+            positions[prerequisite] < positions[id]
+        end)
+    end)
+  end
 end

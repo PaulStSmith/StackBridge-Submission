@@ -2,6 +2,12 @@ defmodule StackBridge.LearningTest do
   use StackBridge.DataCase
   alias StackBridge.Learning
 
+  test "experience can be cleared without violating persistence constraints" do
+    {:ok, profile} = Learning.save_profile(Learning.get_profile(), %{experience: "APIs"})
+    assert {:ok, updated} = Learning.save_profile(profile, %{experience: ""})
+    assert updated.experience == ""
+  end
+
   test "profiles, proficiency and completion persist across reloads and edits" do
     assert {:ok, profile} =
              Learning.save_profile(Learning.get_profile(), %{

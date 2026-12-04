@@ -17,7 +17,7 @@ defmodule StackBridgeWeb.Router do
   scope "/", StackBridgeWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    live "/", PlannerLive
   end
 
   # Other scopes may use custom stacks.
