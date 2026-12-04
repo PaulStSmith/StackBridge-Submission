@@ -55,6 +55,9 @@ defmodule StackBridgeWeb.Router do
 
     live_session :current_user,
       on_mount: [{StackBridgeWeb.UserAuth, :mount_current_scope}] do
+      live "/about", InformationLive, :about
+      live "/privacy", InformationLive, :privacy
+      live "/terms", InformationLive, :terms
       live "/library", LibraryLive
       live "/learn/:skill_id", StudyLive
       live "/users/register", UserLive.Registration, :new

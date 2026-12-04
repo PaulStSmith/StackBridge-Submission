@@ -189,6 +189,10 @@
 - **Trade-offs:** Google currently admits configured test users, not general public access. Microsoft publisher remains unverified; organizational tenant policies can differ from the tested personal account. Matching emails require explicit linking, preventing automatic account merges.
 - **Agent role/evidence:** Codex completed the GitHub verification, prepared and created the approved Google client/policy, and obtained per-provider consent. Human completed Microsoft passkey verification. All three linked to the existing account, then each passed logout, fresh provider login and recovery of the same path, completed step and private notebook/evidence. Transfer server stopped; authorization file removed; no credential files or source changes.
 
+### D22. Prepare public Google sign-in disclosures
+
+- **Context/choice:** User asked to admit all Google users and verify direct sign-in plus explicit linking. Google blocked publishing on incomplete branding; add public overview/privacy/terms routes instead of pointing at nonexistent policies or requesting extra scopes. **Trade-offs/agent:** Codex documented actual stored identity/learning data, processors, manual deletion contact and coach boundaries, with public navigation and no private-profile loading. Keep automatic email merging disabled; verified new social users can register, existing users explicitly link after authentication. Google publishing and live checks are recorded separately after completion.
+
 ## Anything else
 
 - Official brief, taxonomy, stack tiers and original work-log template are retained in `starter-kit/`.

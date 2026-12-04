@@ -39,6 +39,11 @@ defmodule StackBridgeWeb.Layouts do
     </header>
     <main class="site-main">{render_slot(@inner_block)}</main>
     <footer class="site-footer">
+      <nav aria-label="About and policies" class="flex gap-4">
+        <.link navigate={~p"/about"}>About</.link>
+        <.link navigate={~p"/privacy"}>Privacy</.link>
+        <.link navigate={~p"/terms"}>Terms</.link>
+      </nav>
       <span>Built for the next thing you want to build.</span><span>StackBridge / Proxify Hackathon 2026</span>
     </footer>
     <.flash_group flash={@flash} />
