@@ -39,7 +39,9 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 button:focus-visible,a:focus-visible { outline:3px solid var(--focus); outline-offset:4px; }
 .site-header { height:88px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:30px; padding:0 max(28px,calc((100vw - 1280px)/2)); background:var(--surface); }
 .brand { display:flex; align-items:center; gap:10px; font-weight:750; font-size:23px; letter-spacing:-.8px; text-decoration:none; color:var(--ink); }
-.brand-mark { background:var(--action); color:#fff; width:37px; height:39px; display:grid; place-items:center; border-radius:10px; }
+/* The transparent master has built-in padding; reserve its box to avoid layout
+   shift and let the same blue artwork sit directly on either theme's surface. */
+.brand-mark { width:52px; height:52px; object-fit:contain; flex-shrink:0; margin:-6px; }
 .brand-dot { color:var(--accent); margin-left:-10px; }
 .header-caption { color:var(--subtle); font-size:12px; padding-left:25px; border-left:1px solid var(--line); }
 .workspace-badge { margin-left:auto; font-size:12px; display:flex; align-items:center; gap:8px; }

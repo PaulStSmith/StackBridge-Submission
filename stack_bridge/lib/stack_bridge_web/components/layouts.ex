@@ -10,7 +10,13 @@ defmodule StackBridgeWeb.Layouts do
   def app(assigns) do
     ~H"""
     <header class="site-header">
-      <a href="/" class="brand"><span class="brand-mark"><.icon name="hero-square-3-stack-3d" class="size-6" /></span>StackBridge<span class="brand-dot">.</span></a><span class="header-caption">A little further, every day.</span>
+      <a href="/" class="brand"><img
+        src={~p"/images/stackbridge-logo.png"}
+        class="brand-mark"
+        width="52"
+        height="52"
+        alt=""
+      />StackBridge<span class="brand-dot">.</span></a><span class="header-caption">A little further, every day.</span>
       <div class="header-actions">
         <nav class="learning-nav" aria-label="Learning workspace">
           <.link navigate={~p"/"}>My path</.link><.link navigate={~p"/library"}>Library</.link>
