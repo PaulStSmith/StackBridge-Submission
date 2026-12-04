@@ -81,7 +81,7 @@
 - **Choice:** Default to System, use CSS light-dark color tokens, and save a validated appearance cookie. Render the preference on the initial HTML and update it through the existing JavaScript bundle. Use blue accents in both palettes.
 - **Why:** System changes apply automatically, explicit choices survive reloads, and the first render uses the saved scheme without an inline bootstrap script. Trade-off: persistence requires browser cookies.
 - **Agent's role:** Codex selected the native-CSS/cookie approach and incorporated the user's blue-accent correction before implementation.
-- **Commits:** Pending verification; implementing commits use `Decision: D6`.
+- **Commits:** `7c25db1`.
 - **Looking back:** Browser checks confirmed blue light/dark palettes, saved overrides after reload, selection retained through a LiveView update, and System matching the current dark OS preference. Restored the temporary progress edit used for the update check. All 20 tests and the asset build pass.
 
 ## Anything else
