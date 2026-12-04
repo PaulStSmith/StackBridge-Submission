@@ -107,6 +107,13 @@ defmodule StackBridgeWeb.Layouts do
         method="post"
         class="secondary-button"
       >
+        <img
+          src={~p"/images/auth/#{provider.id <> ".svg"}"}
+          alt=""
+          width="20"
+          height="20"
+          class="provider-logo"
+        />
         {if @intent == "link", do: "Connect", else: "Continue with"} {provider.name}
       </.link>
     </div>

@@ -13,3 +13,5 @@ Prompt: Create a polished original standalone app mark for StackBridge, a develo
 - Microsoft app registration: approved PNG upload returned HTTP 204 through Graph; no credential or permission changes were made.
 - Google: saved logo initially failed branding review because homepage ownership was unverified. The exact Search Console TXT proof was found already present in Cloudflare; no duplicate DNS record was added. A subsequent fresh console read showed the brand verified and awaiting publication. Published it and verified “Your branding has been verified and is being shown to users.” Audience read-back: External / In production. Provider-side propagation and individual tenant policies still apply.
 - Verification baseline: 153 tests, formatting and warnings-as-errors compilation passed for the implementation; the release image published successfully. These follow-up checks changed documentation and provider appearance only.
+
+Social button artwork: Google and GitHub SVGs from the Devicon project (MIT, matching the existing skill artwork source); Microsoft four-color window rendered as four SVG squares. Provider trademarks remain their owners property.

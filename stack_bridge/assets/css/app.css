@@ -140,7 +140,15 @@ label { font-size:12px; font-weight:600; color:var(--muted); }
 .flash-error { background:var(--error); }
 [hidden] { display:none!important; }
 .auth-card { max-width:480px; margin:0 auto; padding:32px; }
-.social-providers { display:grid; gap:10px; margin:22px 0; }.social-providers a { text-align:center; }
+.social-providers { display:grid; gap:10px; margin:22px 0; }
+/* Keep provider artwork on a neutral light surface in either theme so official
+   logo colors (including GitHub's black mark) remain legible without recoloring. */
+.social-providers a { display:flex; align-items:center; gap:12px; text-align:left; }
+.provider-logo { width:28px; height:28px; padding:4px; object-fit:contain; background:#fff; border-radius:5px; flex-shrink:0; }
+.login-email-summary { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:24px; }
+.login-email-summary span { min-width:0; overflow-wrap:anywhere; }
+.change-email { color:var(--accent); white-space:nowrap; background:none; border:0; padding:8px 0; text-decoration:underline; }
+.auth-card #login_form_magic { margin-top:0; }
 .auth-card form { margin:24px 0; }.auth-card h1 { font-size:28px; line-height:1.25; letter-spacing:-.7px; }
 .auth-card h1 p { margin:0; }.auth-card .fieldset { margin:18px 0; }.auth-card .primary-button { margin-top:10px; }
 .auth-card a:not(.primary-button) { color:var(--accent); }.auth-divider { color:var(--subtle); text-align:center; border-top:1px solid var(--line); padding-top:20px; margin:24px 0; }

@@ -1,109 +1,129 @@
 defmodule StackBridgeWeb.UserLive.LoginTest do
   use StackBridgeWeb.ConnCase
-
   import Phoenix.LiveViewTest
   import StackBridge.AccountsFixtures
+  alias StackBridge.Accounts
 
-  describe "login page" do
-    test "renders login page", %{conn: conn} do
-      {:ok, _lv, html} = live(conn, ~p"/users/log-in")
-
-      assert html =~ "Log in"
-      assert html =~ "Sign up"
-      assert html =~ "Log in with email"
-    end
+  # Exercise the same email-first transition as the browser before using second-step controls.
+  defp choose_email(view, email) do
+    view |> form("#login_form_email", user: %{email: email}) |> render_submit()
   end
 
-  describe "user login - magic link" do
-    test "sends magic link email when user exists", %{conn: conn} do
-      user = user_fixture()
-
-      {:ok, lv, _html} = live(conn, ~p"/users/log-in")
-
-      {:ok, _lv, html} =
-        form(lv, "#login_form_magic", user: %{email: user.email})
-        |> render_submit()
-        |> follow_redirect(conn, ~p"/users/log-in")
-
-      assert html =~ "If your email is in our system"
-
-      assert StackBridge.Repo.get_by!(StackBridge.Accounts.UserToken, user_id: user.id).context ==
-               "login"
-    end
-
-    test "does not disclose if user is registered", %{conn: conn} do
-      {:ok, lv, _html} = live(conn, ~p"/users/log-in")
-
-      {:ok, _lv, html} =
-        form(lv, "#login_form_magic", user: %{email: "idonotexist@example.com"})
-        |> render_submit()
-        |> follow_redirect(conn, ~p"/users/log-in")
-
-      assert html =~ "If your email is in our system"
-    end
+  test "email comes first and changing email clears the password step", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/users/log-in")
+    assert has_element?(view, "#login_form_email input[type=email]")
+    refute has_element?(view, "input[type=password]")
+    choose_email(view, "learner@example.com")
+    assert has_element?(view, "#selected-email", "learner@example.com")
+    assert has_element?(view, "#login_form_password input[type=checkbox]")
+    assert has_element?(view, "button", "Verify password")
+    assert has_element?(view, "button", "Send login link")
+    view |> element("button", "Change email") |> render_click()
+    assert has_element?(view, "#login-email[value='learner@example.com']")
+    refute has_element?(view, "input[type=password]")
+    choose_email(view, "another@example.com")
+    assert has_element?(view, "#selected-email", "another@example.com")
   end
 
-  describe "user login - password" do
-    test "redirects if user logs in with valid credentials", %{conn: conn} do
-      user = user_fixture() |> set_password()
-
-      {:ok, lv, _html} = live(conn, ~p"/users/log-in")
-
-      form =
-        form(lv, "#login_form_password",
-          user: %{email: user.email, password: valid_user_password(), remember_me: true}
-        )
-
-      conn = submit_form(form, conn)
-
-      assert redirected_to(conn) == ~p"/"
-    end
-
-    test "redirects to login page with a flash error if credentials are invalid", %{
-      conn: conn
-    } do
-      {:ok, lv, _html} = live(conn, ~p"/users/log-in")
-
-      form =
-        form(lv, "#login_form_password", user: %{email: "test@email.com", password: "123456"})
-
-      render_submit(form, %{user: %{remember_me: true}})
-
-      conn = follow_trigger_action(form, conn)
-      assert Phoenix.Flash.get(conn.assigns.flash, :error) == "Invalid email or password"
-      assert redirected_to(conn) == ~p"/users/log-in"
-    end
+  test "malformed email cannot advance, while unknown valid email can", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/users/log-in")
+    choose_email(view, "invalid")
+    assert has_element?(view, "#login_form_email")
+    choose_email(view, "unknown@example.com")
+    assert has_element?(view, "#login_form_password")
   end
 
-  describe "login navigation" do
-    test "redirects to registration page when the Register button is clicked", %{conn: conn} do
-      {:ok, lv, _html} = live(conn, ~p"/users/log-in")
+  test "login link uses selected email despite a forged hidden value", %{conn: conn} do
+    user = user_fixture()
+    other = user_fixture()
+    {:ok, view, _} = live(conn, ~p"/users/log-in")
+    choose_email(view, user.email)
 
-      {:ok, _login_live, login_html} =
-        lv
-        |> element("main a", "Sign up")
-        |> render_click()
-        |> follow_redirect(conn, ~p"/users/register")
+    {:ok, _, html} =
+      view
+      |> form("#login_form_magic")
+      |> render_submit(%{"user" => %{"email" => other.email}})
+      |> follow_redirect(conn, ~p"/users/log-in")
 
-      assert login_html =~ "Register"
-    end
+    assert html =~ "If your email is in our system"
+    assert StackBridge.Repo.get_by!(Accounts.UserToken, user_id: user.id).context == "login"
+    refute StackBridge.Repo.get_by(Accounts.UserToken, user_id: other.id)
   end
 
-  describe "re-authentication (sudo mode)" do
-    setup %{conn: conn} do
-      user = user_fixture()
-      %{user: user, conn: log_in_user(conn, user)}
-    end
+  test "unknown email gets the same link response without requiring a password", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/users/log-in")
+    choose_email(view, "unknown@example.com")
 
-    test "shows login page with email filled in", %{conn: conn, user: user} do
-      {:ok, _lv, html} = live(conn, ~p"/users/log-in")
+    {:ok, _, html} =
+      view
+      |> form("#login_form_magic")
+      |> render_submit()
+      |> follow_redirect(conn, ~p"/users/log-in")
 
-      assert html =~ "You need to reauthenticate"
-      refute html =~ "Register"
-      assert html =~ "Log in with email"
+    assert html =~ "If your email is in our system"
+  end
 
-      assert html =~
-               ~s(<input type="email" name="user[email]" id="login_form_magic_email" value="#{user.email}")
+  test "password login honors remember me and establishes a session", %{conn: conn} do
+    user = user_fixture() |> set_password()
+    {:ok, view, _} = live(conn, ~p"/users/log-in")
+    choose_email(view, user.email)
+
+    password_form =
+      form(view, "#login_form_password",
+        user: %{
+          email: user.email,
+          password: valid_user_password(),
+          remember_me: true
+        }
+      )
+
+    conn = submit_form(password_form, conn)
+    assert redirected_to(conn) == ~p"/"
+    assert conn.resp_cookies["_stack_bridge_web_user_remember_me"]
+  end
+
+  test "invalid password restores selected email for retry", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/users/log-in")
+    choose_email(view, "test@example.com")
+
+    password_form =
+      form(view, "#login_form_password", user: %{email: "test@example.com", password: "wrong"})
+
+    render_submit(password_form)
+    conn = follow_trigger_action(password_form, conn)
+    assert Phoenix.Flash.get(conn.assigns.flash, :error) == "Invalid email or password"
+    {:ok, view, _} = live(recycle(conn), ~p"/users/log-in")
+    assert has_element?(view, "#selected-email", "test@example.com")
+  end
+
+  test "reauthentication is pinned even when email-change events are forged", %{conn: conn} do
+    user = user_fixture()
+    {:ok, view, _} = live(log_in_user(conn, user), ~p"/users/log-in")
+    refute has_element?(view, "button", "Change email")
+    render_click(view, "change_email")
+    assert has_element?(view, "#selected-email", user.email)
+    refute has_element?(view, "#login_form_email")
+  end
+
+  test "all configured providers have local artwork after the email form", %{conn: conn} do
+    original = Application.get_env(:stack_bridge, :oauth_providers, %{})
+
+    config =
+      Map.new(~w(google github microsoft), fn provider ->
+        # Synthetic configuration enables button rendering without contacting providers.
+        {provider, [client_id: "test-client", client_secret: "test-secret"]}
+      end)
+
+    Application.put_env(:stack_bridge, :oauth_providers, config)
+    # Restore process-global configuration so later tests retain their own provider boundary.
+    on_exit(fn -> Application.put_env(:stack_bridge, :oauth_providers, original) end)
+    {:ok, view, _} = live(conn, ~p"/users/log-in")
+
+    for provider <- ~w(google github microsoft) do
+      assert has_element?(
+               view,
+               "#oauth-login-#{provider} img.provider-logo[src='/images/auth/#{provider}.svg']"
+             )
     end
   end
 end
