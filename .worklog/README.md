@@ -191,7 +191,7 @@
 
 ### D25. Use an email-first login card
 
-- **Choice/agent:** User specified email then password/link alternatives, Remember me, Change email and provider logos. Codex implemented explicit card state without account-existence lookup on advancement; link delivery uses the server-selected email, sudo identity stays pinned, and the controller retains password/cookie handling. Provider marks use neutral backing for both themes. Link confirmation retains its own device-session choice. Tests cover navigation, invalid input, forged link targets, password retry, remember-me and reauthentication; live deployment checks follow.
+- **Choice/agent:** User specified email then password/link alternatives, Remember me, Change email and provider logos. Codex implemented explicit card state without account-existence lookup on advancement; link delivery uses the server-selected email, sudo identity stays pinned, and the controller retains password/cookie handling. Provider marks use neutral backing for both themes. Link confirmation retains its own device-session choice. 154 tests pass, with format/warnings-as-errors and dual-adapter/container CI. Azure release fcef822 verified both steps in light/dark, provider artwork, Change email, live invalid-password retry and empty-password link delivery to the approved mailbox; health 204. Appearance restored to System.
 
 ## Anything else
 
