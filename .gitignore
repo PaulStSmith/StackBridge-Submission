@@ -1,0 +1,16 @@
+/_build/
+/deps/
+/.elixir_ls/
+/.tools/
+/.hex/
+/.mix/
+*.ez
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+!.env.example
+/erl_crash.dump
+/priv/static/assets/
+/assets/node_modules/
