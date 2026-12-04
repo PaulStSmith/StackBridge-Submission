@@ -93,7 +93,7 @@
 - **Choice:** Public Elixir API docs plus clause/private-helper comments, JavaScript callback documentation and inline explanations at planning, concurrency, provider and theme boundaries. Preserve upstream vendor sources.
 - **Why:** Readers can follow intent and constraints where the code executes, including framework-generated application code. Trade-off: comments must evolve with behavior.
 - **Agent's role:** Codex applies the user's documentation preference and records it in project instructions for future changes.
-- **Commits:** Pending verification; implementing commits use `Decision: D7`.
+- **Commits:** `e7a1c93`.
 - **Looking back:** Audited all 94 named Elixir function clauses for documentation, including private helpers and callbacks. Executable-syntax comparison confirms unchanged behavior across 22 edited Elixir files. All 20 tests, formatting, compilation and asset checks pass.
 
 ## Anything else
