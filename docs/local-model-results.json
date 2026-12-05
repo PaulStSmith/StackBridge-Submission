@@ -1,0 +1,596 @@
+[
+  {
+    "round": 1,
+    "case": "titles",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "Implement a function `new_ticket/1` that rejects blank titles and titles longer than 120 characters, and ensures tickets are open.",
+            "exercise": "Adapt Elixir to mimic C# behavior for ticket validation and state.",
+            "practice_steps": [
+              "Implement `new_ticket/1` to trim titles and check length.",
+              "Create a test case in ExUnit to validate `new_ticket/1` behavior.",
+              "Ensure the ticket state is `open` after creation."
+            ],
+            "step_id": "elixir"
+          }
+        ],
+        "explanation": "This practice helps bridge C# and Elixir syntax, focusing on string manipulation and testing.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen2.5:7b-instruct",
+    "elapsed_ms": 10077,
+    "requested_shape_met": true
+  },
+  {
+    "round": 1,
+    "case": "tests",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "Implement a test for creating a ticket with a title and ensure it passes.",
+            "exercise": "Write a test for creating a ticket with a title using ExUnit.",
+            "practice_steps": [
+              "Add a test for creating a ticket with a title in `test/support_ticket_tracker/support_ticket_test.exs`.",
+              "Ensure the test passes by implementing the necessary function in `lib/support_ticket_tracker/support_ticket.ex`.",
+              "Run `mix test` to verify the test passes."
+            ],
+            "step_id": "exunit"
+          }
+        ],
+        "explanation": "This adaptation helps you transition from xUnit to ExUnit by writing a simple test, which is a key skill in Elixir development.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen2.5:7b-instruct",
+    "elapsed_ms": 3916,
+    "requested_shape_met": true
+  },
+  {
+    "round": 1,
+    "case": "persistence",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "Define and use Ecto schemas for tickets and changesets to validate and track changes.",
+            "exercise": "Create a `Ticket` schema with a `changeset` function to validate the title length and ensure it's not blank.",
+            "practice_steps": [
+              "Define the `Ticket` schema with fields: `id`, `title`, `status`, `created_at`, `updated_at`.",
+              "Implement the `changeset` function to validate the `title` length (1-120 characters) and ensure it's not blank.",
+              "Use the `changeset` function to create a new ticket with a valid title."
+            ],
+            "step_id": "ecto"
+          }
+        ],
+        "explanation": "This practice will help you understand Ecto schemas and changesets, which are crucial for validating and tracking ticket changes in Elixir.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen2.5:7b-instruct",
+    "elapsed_ms": 4555,
+    "requested_shape_met": true
+  },
+  {
+    "round": 2,
+    "case": "titles",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "Implement a function `new_ticket/1` that rejects blank titles and titles longer than 120 characters, and ensures tickets are open.",
+            "exercise": "Adapt Elixir to mimic C# behavior for ticket validation and state.",
+            "practice_steps": [
+              "Implement `new_ticket/1` to trim titles and check length.",
+              "Create a test case in ExUnit to validate `new_ticket/1` behavior.",
+              "Ensure the ticket state is `open` after creation."
+            ],
+            "step_id": "elixir"
+          }
+        ],
+        "explanation": "This practice will help you translate C# validation logic into Elixir, reinforcing your understanding of both languages.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen2.5:7b-instruct",
+    "elapsed_ms": 3635,
+    "requested_shape_met": true
+  },
+  {
+    "round": 2,
+    "case": "tests",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "Implement a test for creating a ticket with a title and ensure it passes.",
+            "exercise": "Write a test for creating a ticket with a title using ExUnit.",
+            "practice_steps": [
+              "Add a test for creating a ticket with a title in `test/support_ticket_tracker/support_ticket_test.exs`.",
+              "Ensure the test passes by implementing the ticket creation logic in `lib/support_ticket_tracker/support_ticket.ex`.",
+              "Run `mix test` to verify the test passes."
+            ],
+            "step_id": "exunit"
+          }
+        ],
+        "explanation": "Starting with ExUnit helps familiarize with Elixir testing, crucial for developing the Elixir web app.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen2.5:7b-instruct",
+    "elapsed_ms": 3671,
+    "requested_shape_met": true
+  },
+  {
+    "round": 2,
+    "case": "persistence",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "Define and use Ecto schemas for tickets and changesets to validate and track changes.",
+            "exercise": "Create a `Ticket` schema with a `changeset` function to validate the title length and ensure it's not blank.",
+            "practice_steps": [
+              "Define the `Ticket` schema with `title` and `status` fields.",
+              "Implement the `changeset` function to validate the title length and ensure it's not blank.",
+              "Use the `changeset` function to create a new ticket with a valid title."
+            ],
+            "step_id": "ecto"
+          }
+        ],
+        "explanation": "This practice will help you understand Ecto schemas and changesets, which are crucial for validating and tracking changes in your Elixir application.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen2.5:7b-instruct",
+    "elapsed_ms": 4137,
+    "requested_shape_met": true
+  },
+  {
+    "round": 1,
+    "case": "titles",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "New ticket with title 'Test' is open and listed.",
+            "exercise": "Implement new_ticket/1 with trimmed 1–120 character titles, reject blank and 121-character titles, and ensure new tickets are open.",
+            "practice_steps": [
+              "Trim title in new_ticket/1 using String.trim/1.",
+              "Validate title length in new_ticket/1 using String.length/1.",
+              "Set status to 'open' in new_ticket/1."
+            ],
+            "step_id": "elixir"
+          }
+        ],
+        "explanation": "These steps help you translate C# validation and state management to Elixir using familiar patterns.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:8b",
+    "elapsed_ms": 10288,
+    "requested_shape_met": true
+  },
+  {
+    "round": 1,
+    "case": "tests",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "Test passes when a ticket is closed and repeated close returns :already_closed.",
+            "exercise": "ExUnit test for repeated close",
+            "practice_steps": [
+              "Write a test in ExUnit to close a ticket and then attempt to close it again.",
+              "Assert that the second close returns :already_closed.",
+              "Verify the ticket remains closed after the second attempt."
+            ],
+            "step_id": "exunit"
+          }
+        ],
+        "explanation": "This step bridges xUnit to ExUnit by focusing on test logic for ticket closure, which is a core part of the ticket tracker's behavior.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:8b",
+    "elapsed_ms": 3961,
+    "requested_shape_met": true
+  },
+  {
+    "round": 1,
+    "case": "persistence",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "Closed ticket remains closed after restart",
+            "exercise": "Create a ticket with a title, list open tickets, close one, and recover its state after restarting the app.",
+            "practice_steps": [
+              "Define a `Ticket` schema with `title`, `status`, and `id` fields. Use `:id` as the primary key.",
+              "Create a `Ticket` changeset that validates `title` is not blank and trimmed to 1–120 characters. Set default `status` to `open`.",
+              "In the `Repo`, implement a `close_ticket/1` function that updates the `status` to `closed` and returns the updated ticket. Add a guard to reject closing a `:not"
+            ],
+            "step_id": "ecto"
+          }
+        ],
+        "explanation": "These steps help you build a ticket tracker with Ecto, using concrete actions like schema definition, changeset validation, and Repo operations to mirror EF Core concepts.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:8b",
+    "elapsed_ms": 5307,
+    "requested_shape_met": true
+  },
+  {
+    "round": 2,
+    "case": "titles",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "New ticket with title 'Test' is open and listed.",
+            "exercise": "Implement new_ticket/1 with trimmed 1–120 character titles, reject blank and 121-character titles, and ensure new tickets are open.",
+            "practice_steps": [
+              "Trim title in new_ticket/1 using String.trim/1.",
+              "Reject blank title with error: 'Title cannot be blank'.",
+              "Reject title longer than 120 characters with error: 'Title too long (max 120 characters)'."
+            ],
+            "step_id": "elixir"
+          }
+        ],
+        "explanation": "These steps help you translate C# validation logic to Elixir, using familiar concepts like string trimming and error handling.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:8b",
+    "elapsed_ms": 3938,
+    "requested_shape_met": true
+  },
+  {
+    "round": 2,
+    "case": "tests",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "Test passes when a ticket is closed and repeated close returns :already_closed.",
+            "exercise": "ExUnit test for repeated close",
+            "practice_steps": [
+              "Write a test in ExUnit to close a ticket and then attempt to close it again.",
+              "Assert that the second close returns :already_closed.",
+              "Verify the ticket remains closed after the second attempt."
+            ],
+            "step_id": "exunit"
+          }
+        ],
+        "explanation": "This step bridges xUnit to ExUnit by focusing on test logic for ticket closure, which is a core part of the ticket tracker's behavior.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:8b",
+    "elapsed_ms": 3829,
+    "requested_shape_met": true
+  },
+  {
+    "round": 2,
+    "case": "persistence",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "Closed ticket remains closed after restart",
+            "exercise": "Create a ticket with a title, list open tickets, close one, and recover its state after restarting the app.",
+            "practice_steps": [
+              "Define a `Ticket` schema with `title`, `status`, and `id` fields. Use `:id` as the primary key.",
+              "Create a `Ticket` changeset that validates `title` is not blank and trimmed to 1–120 characters. Set default `status` to `open`.",
+              "Implement a `close_ticket/1` function that updates the `status` to `closed` and returns an error if the ticket is already closed."
+            ],
+            "step_id": "ecto"
+          }
+        ],
+        "explanation": "These steps help you build a ticket tracker with Ecto, ensuring data integrity and persistence across restarts, using concrete actions similar to EF Core.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:8b",
+    "elapsed_ms": 4778,
+    "requested_shape_met": true
+  },
+  {
+    "round": 1,
+    "case": "titles",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "Create a new_ticket/1 function that trims the title and validates its length.",
+            "exercise": "Implement new_ticket/1 with trimmed 1–120 character titles, reject blank and 121-character titles, and ensure new tickets are open.",
+            "practice_steps": [
+              "Write a function that trims the title and checks its length is between 1 and 120 characters.",
+              "Ensure the function returns an error for blank or 121-character titles.",
+              "Verify that new tickets are created with the 'open' status."
+            ],
+            "step_id": "elixir"
+          }
+        ],
+        "explanation": "Builds Elixir skills by focusing on function implementation and validation logic.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:14b",
+    "elapsed_ms": 41534,
+    "requested_shape_met": true
+  },
+  {
+    "round": 1,
+    "case": "tests",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "Write a test that creates a ticket and verifies it is open.",
+            "exercise": "exunit",
+            "practice_steps": [
+              "Create a test case for creating a ticket.",
+              "Assert the ticket's status is :open.",
+              "Run the test and confirm it passes."
+            ],
+            "step_id": "exunit"
+          }
+        ],
+        "explanation": "Builds familiarity with ExUnit by testing basic ticket creation and status.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:14b",
+    "elapsed_ms": 14506,
+    "requested_shape_met": true
+  },
+  {
+    "round": 1,
+    "case": "persistence",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "Create a schema for the Ticket struct with title and status fields.",
+            "exercise": "Define a Ticket schema with title (string, 1–120 chars) and status (open or closed).",
+            "practice_steps": [
+              "Define a Ticket schema with title and status fields.",
+              "Add validation to ensure title is not blank and is trimmed to 1–120 characters.",
+              "Use Ecto Repo to insert a new ticket and verify it is stored with the correct status."
+            ],
+            "step_id": "ecto"
+          }
+        ],
+        "explanation": "This builds a foundation for data modeling and validation in Ecto, similar to EF Core, while focusing on concrete actions.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:14b",
+    "elapsed_ms": 25176,
+    "requested_shape_met": true
+  },
+  {
+    "round": 2,
+    "case": "titles",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "Create a new_ticket/1 function that trims the title and validates its length.",
+            "exercise": "Implement new_ticket/1 with trimmed 1–120 character titles, reject blank and 121-character titles, and ensure new tickets are open.",
+            "practice_steps": [
+              "Write a function new_ticket/1 that trims the title and checks its length is between 1 and 120 characters.",
+              "Ensure the function returns an error if the title is blank or exceeds 120 characters.",
+              "Verify that a new ticket is created with the 'open' status."
+            ],
+            "step_id": "elixir"
+          }
+        ],
+        "explanation": "Builds Elixir skills by focusing on function implementation and validation logic.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:14b",
+    "elapsed_ms": 31462,
+    "requested_shape_met": true
+  },
+  {
+    "round": 2,
+    "case": "tests",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "Write a test for a ticket's immutability after closing.",
+            "exercise": "exunit",
+            "practice_steps": [
+              "Create a test case for closing a ticket and verify its state does not change.",
+              "Use ExUnit's assert_equal to confirm the ticket's state remains unchanged.",
+              "Ensure the test runs without errors."
+            ],
+            "step_id": "exunit"
+          }
+        ],
+        "explanation": "This bridges xUnit to ExUnit by focusing on test structure and immutability checks.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:14b",
+    "elapsed_ms": 21339,
+    "requested_shape_met": true
+  },
+  {
+    "round": 2,
+    "case": "persistence",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "adaptations": [
+          {
+            "evidence": "Create a schema for the Ticket struct with title and status fields.",
+            "exercise": "Define a Ticket schema with title (string, 1–120 chars) and status (open or closed).",
+            "practice_steps": [
+              "Define a Ticket schema with title and status fields.",
+              "Add a validation to reject blank titles and trim input.",
+              "Ensure the status field is an atom with allowed values :open and :closed."
+            ],
+            "step_id": "ecto"
+          }
+        ],
+        "explanation": "This step builds a foundation for data modeling in Ecto, similar to EF Core's entity classes, but with Elixir's immutability and pattern matching.",
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:14b",
+    "elapsed_ms": 26184,
+    "requested_shape_met": true
+  }
+]

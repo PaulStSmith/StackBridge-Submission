@@ -75,6 +75,8 @@ The real-model smoke check uses synthetic data without modifying saved profiles:
 
 These checks verify a concrete positional request and an adapted exercise with smaller practice steps, preserving completed work. They use synthetic profiles; normal tests do not require Ollama. See [coach evaluation](docs/coach-evaluation.md) for measured local results and the unresolved Azure account-review block.
 
+For a teaching-focused comparison, run `.\scripts\mix.ps1 stackbridge.coach.compare qwen2.5:7b-instruct qwen3:8b qwen3:14b` after downloading those local models. It compares actual title-validation, ExUnit and persistence exercises twice per model without saving learner data. See [local model comparison](docs/local-model-comparison.md) for the full responses, hardware costs and human assessment; reordering is not used as a teaching benchmark.
+
 Set these environment variables before starting the server:
 
 - `STACKBRIDGE_LLM_URL`: full chat-completions endpoint.

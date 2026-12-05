@@ -1,0 +1,199 @@
+[
+  {
+    "round": 1,
+    "case": "titles",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "explanation": "Trim titles, reject invalid lengths, ensure tickets are open on creation.",
+        "adaptations": [
+          {
+            "evidence": "Check title length (1–120 chars) and trim. Reject blank or 121+ chars. Ensure new tickets are open.",
+            "exercise": "Implement new_ticket/1",
+            "practice_steps": [
+              "Use String.trim/1 to clean title. Check length with String.length/1. Return {:error, :blank} for empty. Return {:error, :too_long} for >120. Set status to :open",
+              "Add a test in ExUnit to verify title trimming and length checks. Use assert {:ok, %Ticket{title: \"trimmed\"}} = Ticket.new_ticket(\"  trimmed  \")",
+              "Add a test to ensure new tickets are open. Use assert ticket.status == :open after creating with new_ticket/1"
+            ],
+            "step_id": "elixir"
+          }
+        ],
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:8b",
+    "elapsed_ms": 12112,
+    "requested_shape_met": true
+  },
+  {
+    "round": 1,
+    "case": "tests",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "explanation": "ExUnit tests ensure ticket state immutability, error handling, and visibility across app restarts, mirroring xUnit's behavior in C#.",
+        "adaptations": [
+          {
+            "evidence": "Check that closing a ticket returns :ok, and a second close returns {:error, :already_closed}. Use assert and refute to verify state immutability.",
+            "exercise": "Test immutable close",
+            "practice_steps": [
+              "Define a test case for a ticket with a valid title.",
+              "Assert that closing the ticket returns :ok.",
+              "Refute that the ticket is closed after the first close, then assert that a second close returns {:error, :already_closed}."
+            ],
+            "step_id": "exunit"
+          }
+        ],
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:8b",
+    "elapsed_ms": 3585,
+    "requested_shape_met": true
+  },
+  {
+    "round": 1,
+    "case": "persistence",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "explanation": "Ecto schemas define data structure, changesets validate and sanitize input, and Repo persists data. This step bridges C# EF Core concepts to Ecto by using schema validation and Repo operations.",
+        "adaptations": [
+          {
+            "evidence": "Success: Ticket with trimmed title is saved; failure: Blank title returns error. Success: Open ticket is closed; failure: Closed ticket returns {:error, :already_closed}. Success: Closed ticket remains closed after restart; failure: Closed票",
+            "exercise": "Define a Ticket schema with title and status fields, use changesets to reject blank titles and enforce status transitions, and use Repo to persist tickets.",
+            "practice_steps": [
+              "Define a Ticket schema with title and status fields, using Ecto's schema syntax.",
+              "Create a changeset function that validates title length and rejects blank titles, and ensures status transitions are allowed.",
+              "Use Repo.insert/1 and Repo.update/1 to persist tickets, handling the :already_closed error when closing a closed ticket."
+            ],
+            "step_id": "ecto"
+          }
+        ],
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:8b",
+    "elapsed_ms": 5230,
+    "requested_shape_met": true
+  },
+  {
+    "round": 2,
+    "case": "titles",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "explanation": "Trim titles, reject invalid lengths, ensure tickets are open on creation.",
+        "adaptations": [
+          {
+            "evidence": "Check title length (1–120 chars) and trim. Reject blank or 121+ chars. Ensure new tickets are open.",
+            "exercise": "Implement new_ticket/1",
+            "practice_steps": [
+              "Use String.trim/1 to clean title. Check length with String.length/1. Return {:error, :blank} for empty. Return {:error, :too_long} for >120. Set status to :open",
+              "Add a test in ExUnit: assert new_ticket(\"test\") == {:ok, %Ticket{title: \"test\", status: :open}}. assert new_ticket(\"\") == {:error, :blank}. assert new_ticket(\"a"
+            ],
+            "step_id": "elixir"
+          }
+        ],
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:8b",
+    "elapsed_ms": 4329,
+    "requested_shape_met": false
+  },
+  {
+    "round": 2,
+    "case": "tests",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "explanation": "ExUnit tests ensure ticket state immutability, error handling, and visibility across restarts, mirroring xUnit's behavior in C#.",
+        "adaptations": [
+          {
+            "evidence": "Check that closing a ticket returns :ok, and a second close returns {:error, :already_closed}. Use assert and refute to verify state immutability.",
+            "exercise": "Test immutable close",
+            "practice_steps": [
+              "Define a test case for a ticket with a valid title.",
+              "Assert that closing the ticket returns :ok.",
+              "Refute that the ticket is closed after the first close, then assert that a second close returns {:error, :already_closed}."
+            ],
+            "step_id": "exunit"
+          }
+        ],
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:8b",
+    "elapsed_ms": 3446,
+    "requested_shape_met": true
+  },
+  {
+    "round": 2,
+    "case": "persistence",
+    "result": {
+      "valid": true,
+      "proposal": {
+        "version": 1,
+        "explanation": "Ecto schemas define data structure, changesets validate and sanitize input, and Repo persists data. This step bridges C# EF Core concepts to Ecto by using schema validation and Repo operations.",
+        "adaptations": [
+          {
+            "evidence": "Success: Ticket with trimmed title and open status is stored. Failure: Blank title returns error. Closed ticket remains closed after restart.",
+            "exercise": "Define a Ticket schema with title and status fields. Use changeset to reject blank titles and enforce status as open or closed. Use Repo.insert! to persist tickets.",
+            "practice_steps": [
+              "Define a Ticket schema with title and status fields.",
+              "Create a changeset that validates title length and status values.",
+              "Use Repo.insert! to persist tickets and Repo.all to list them."
+            ],
+            "step_id": "ecto"
+          }
+        ],
+        "step_ids": [
+          "functional",
+          "elixir",
+          "exunit",
+          "phoenix",
+          "ecto"
+        ]
+      }
+    },
+    "model": "qwen3:8b",
+    "elapsed_ms": 3926,
+    "requested_shape_met": true
+  }
+]
