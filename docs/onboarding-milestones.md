@@ -1,0 +1,60 @@
+# Saved starting skills and project milestones
+
+Decision D32, December 4, 2026. Codex implemented the owner's direction to
+collect current skills once and organize learning around observable project work.
+
+New authenticated learners reach `/onboarding` from My path, regardless of whether
+they used email or a social provider. They select known taxonomy skills and
+self-rated familiarity, working proficiency or advanced proficiency, or explicitly
+declare that they are starting fresh. Experience, goal, daily minutes and skills
+are committed together. Skill-selector drafts are not persisted until submission;
+reloading an unfinished questionnaire discards those drafts. Existing saved
+profiles migrate as onboarded. Saved skills are account-owned, reusable across
+goals/devices and editable through the starting-point review link.
+
+The supplied taxonomy remains a list of skills, not a prerequisite graph. Curated
+milestone definitions supply project deliverables for the three existing goals:
+
+| Goal | Deliverables |
+|---|---|
+| Elixir web app | Tested domain, interactive interface, durable data |
+| Backend API | Working endpoint, durable data, container and CI delivery |
+| React frontend | Accessible responsive form, typed stateful application, browser journey test |
+
+New default ordering follows those milestones, introducing ExUnit with domain
+work. Accepted learner/coach ordering remains authoritative. Added requirements
+appear in a project-extension milestone. Skipped requirements are excluded from
+readiness; their omission is reflected in the milestone's active skill list.
+Source-language proficiency does not automatically satisfy a target-language
+requirement. These are curated project scaffolds, not arbitrary generated curricula
+or a promise that a learner is production-ready after completing every card.
+
+Milestone evidence is a bounded, escaped 2,000-character learner record keyed by
+goal and milestone. Drafts can be saved before readiness. Confirmation requires
+nonblank evidence and all active relevant skills covered by declared proficiency
+or explicitly completed. It never marks skills complete automatically. Reopening
+a skill reopens readiness while preserving the stored assertion/evidence; changing
+goals retains both skills and goal-specific evidence. One optimistic update checks
+account ownership and prevents stale writes. No model grades evidence.
+
+Up to twenty declared skills are included in coach context for personalization.
+Notebooks and project milestone evidence remain excluded. Existing malformed
+output/provider failure/spending tests still pass; paid Azure access stays off.
+
+## Verification
+
+188 tests passed locally, covering first-path redirects, explicit beginner entry,
+skill reuse, invalid forms, evidence readiness, reload persistence, reopening,
+goal changes, stale/cross-account writes, custom requirements and private-context
+exclusion. Existing coach and lifetime budget regressions remain green.
+Browser checks used a synthetic local account: saved a C# skill, submitted
+onboarding, saved draft domain evidence, reloaded, and verified retained skill and
+evidence. Onboarding and milestone forms were visually checked in both themes;
+appearance was restored afterward. Formatting and warnings-as-errors compilation
+are required before the implementing commit. Hosted deployment and the approved
+account reset are recorded separately after runtime verification.
+
+The owner's historical resume was read locally as background. It is not bundled,
+sent to a model, committed as test data, or treated as proof of current proficiency.
+Account-reset scripts and credentials remain outside version control. Resetting
+accounts must not reset the singleton lifetime AI spending ledger.

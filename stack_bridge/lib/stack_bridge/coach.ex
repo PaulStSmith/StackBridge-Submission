@@ -37,6 +37,15 @@ defmodule StackBridge.Coach do
               Jason.encode!(%{
                 request: request,
                 experience: profile.experience,
+                # Source skills personalize explanations, never grant target mastery.
+                # Bound the list and omit all notebooks/milestone evidence.
+                known_skills:
+                  profile.skills
+                  |> Enum.sort()
+                  |> Enum.take(20)
+                  |> Enum.map(fn {id, level} ->
+                    %{name: StackBridge.Learning.Catalog.skill(id)["name"], level: level}
+                  end),
                 daily_minutes: profile.daily_minutes,
                 goal: StackBridge.Learning.Catalog.goal_name(profile.goal),
                 prerequisites:

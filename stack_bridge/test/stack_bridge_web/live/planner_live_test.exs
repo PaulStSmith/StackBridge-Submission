@@ -79,8 +79,9 @@ defmodule StackBridgeWeb.PlannerLiveTest do
     conn: conn,
     scope: scope
   } do
+    {:ok, _} = Learning.save_profile(scope, Learning.get_profile(scope), %{})
     {:ok, view, _} = live(conn, ~p"/")
-    assert has_element?(view, "#complete-233[disabled]")
+    assert has_element?(view, "#project-milestones")
 
     view
     |> form("#profile-form",
@@ -131,10 +132,11 @@ defmodule StackBridgeWeb.PlannerLiveTest do
   end
 
   test "invalid profile remains editable", %{conn: conn, scope: scope} do
+    {:ok, _} = Learning.save_profile(scope, Learning.get_profile(scope), %{})
     {:ok, view, _} = live(conn, ~p"/")
     view |> form("#profile-form", profile: %{daily_minutes: "0"}) |> render_submit()
     assert has_element?(view, "#profile-form")
     assert has_element?(view, "#flash-error")
-    assert Learning.get_profile(scope).__meta__.state == :built
+    assert Learning.get_profile(scope).daily_minutes == 30
   end
 end

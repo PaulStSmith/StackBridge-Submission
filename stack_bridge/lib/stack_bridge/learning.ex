@@ -59,6 +59,9 @@ defmodule StackBridge.Learning do
       )
       when not is_nil(owner_id) do
     changeset = Profile.changeset(profile, attrs)
+    # An explicit submitted starting-point form finishes onboarding. Skill drafts
+    # are kept client-session-local until this single validated write succeeds.
+    changeset = put_change(changeset, :onboarding_completed, true)
 
     # Custom requirements belong to the selected goal; completed work is global.
     changeset =
@@ -76,6 +79,24 @@ defmodule StackBridge.Learning do
 
   # Deny anonymous and cross-account calls before examining or changing learner data.
   def save_profile(_, _, _), do: {:error, :unauthorized}
+
+  @doc "Saves current-goal project evidence with ownership and optimistic concurrency checks."
+  def save_milestone(
+        %Scope{user: %User{id: owner}} = scope,
+        %Profile{user_id: owner} = profile,
+        key,
+        attrs
+      )
+      when not is_nil(owner) do
+    with {:ok, record} <- StackBridge.Learning.Milestones.validate(profile, key, attrs) do
+      profile
+      |> change(milestone_records: Map.put(profile.milestone_records, key, record))
+      |> persist(scope)
+    end
+  end
+
+  # Do not allow a forged owner or anonymous caller to attach evidence to another account.
+  def save_milestone(_, _, _, _), do: {:error, :unauthorized}
 
   @doc "Includes a known taxonomy skill in this goal, restoring it if previously skipped."
   def include_requirement(

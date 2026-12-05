@@ -22,7 +22,32 @@ defmodule StackBridgeWeb.PlannerLive do
        coaching: false,
        coach_error: nil
      )
-     |> refresh(profile)}
+     |> refresh(profile)
+     |> require_starting_point(profile)}
+  end
+
+  # New email/social accounts share onboarding; saved legacy profiles are migrated
+  # as complete so returning learners are never forced to enter their skills again.
+  defp require_starting_point(socket, %{onboarding_completed: true}), do: socket
+
+  # Redirect before exposing a speculative path for an unconfirmed starting point.
+  defp require_starting_point(socket, _), do: redirect(socket, to: ~p"/onboarding")
+
+  # Evidence is a learner assertion, never model-graded. The domain checks required
+  # skills, ownership and revision again before committing this goal-keyed record.
+  def handle_event("save_milestone", %{"key" => key, "milestone" => attrs}, socket) do
+    case Learning.save_milestone(socket.assigns.current_scope, socket.assigns.profile, key, attrs) do
+      {:ok, profile} ->
+        {:noreply, refresh(socket, profile) |> put_flash(:info, "Project evidence saved.")}
+
+      {:error, _} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           "Save up to 2,000 characters. To confirm a milestone, finish its skills and add evidence. If your path changed elsewhere, reload before retrying."
+         )}
+    end
   end
 
   @impl true

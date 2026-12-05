@@ -70,7 +70,7 @@ defmodule StackBridgeWeb.InformationLive do
           <h2 class="text-xl font-bold">Your learning data</h2>
 
           <p>
-            We store the experience, skills, goals, path, progress and notebook content you save, associated with your account. Other learners cannot access your private learning records through the app. Data is retained while your account remains active unless you request deletion; deletion requests are handled manually through the contact above.
+            We store the experience, skills, goals, path, progress, project milestone evidence and notebook content you save, associated with your account. Other learners cannot access your private learning records through the app. Data is retained while your account remains active unless you request deletion; deletion requests are handled manually through the contact above.
           </p>
 
           <h2 class="text-xl font-bold">Why we process data</h2>
@@ -86,7 +86,7 @@ defmodule StackBridgeWeb.InformationLive do
           </p>
 
           <p>
-            If you explicitly ask the coach for a proposal, your experience, request, goal and path details are sent to the configured model service. Proposals may personalize an unfinished exercise into smaller practice steps. Notebook notes and evidence are excluded. A proposal changes your path only after you accept it. External course links take you to providers with their own privacy policies.
+            If you explicitly ask the coach for a proposal, your experience, up to twenty declared skills, request, goal and path details are sent to the configured model service. Proposals may personalize an unfinished exercise into smaller practice steps. Notebook notes and evidence, and project milestone evidence, are excluded. A proposal changes your path only after you accept it. External course links take you to providers with their own privacy policies.
           </p>
 
           <h2 class="text-xl font-bold">Storage, transfers and retention</h2>

@@ -10,6 +10,10 @@ defmodule StackBridge.Learning.Profile do
     field :goal, :string, default: "elixir_web"
     field :daily_minutes, :integer, default: 30
     field :skills, :map, default: %{}
+    # Account-scoped skills survive goal changes. Only explicit onboarding/profile
+    # submission sets completion; the browser cannot cast progress or evidence maps.
+    field :onboarding_completed, :boolean, default: false
+    field :milestone_records, :map, default: %{}
     field :completed, {:array, :string}, default: []
     field :step_order, {:array, :string}, default: []
     field :added_requirements, {:array, :string}, default: []

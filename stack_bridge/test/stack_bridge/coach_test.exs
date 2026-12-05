@@ -5,6 +5,8 @@ defmodule StackBridge.CoachTest do
   test "valid model output becomes a proposal without modifying progress" do
     profile = %Profile{
       completed: ["233"],
+      skills: %{"91" => 3},
+      milestone_records: %{"elixir_web:domain" => %{"evidence" => "PRIVATE_PROJECT_SENTINEL"}},
       study_records: %{"elixir" => %{"notes" => "PRIVATE_STUDY_SENTINEL"}}
     }
 
@@ -15,6 +17,8 @@ defmodule StackBridge.CoachTest do
       assert payload.response_format.type == "json_schema"
       assert :ok = StackBridge.Coach.Tokenizer.check(%{payload | model: "stackbridge-basic"})
       assert not String.contains?(Jason.encode!(payload.messages), "PRIVATE_STUDY_SENTINEL")
+      assert not String.contains?(Jason.encode!(payload.messages), "PRIVATE_PROJECT_SENTINEL")
+      assert Jason.decode!(List.last(payload.messages).content)["known_skills"] != []
 
       assert payload.response_format.json_schema.schema.required == [
                "explanation",

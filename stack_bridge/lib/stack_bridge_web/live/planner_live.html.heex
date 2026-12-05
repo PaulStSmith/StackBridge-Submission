@@ -47,6 +47,7 @@
       </.form>
 
       <div class="skills-section">
+        <.link navigate={~p"/onboarding"} class="helper">Review my saved starting point</.link>
         <h3>Bring your skills with you</h3><p class="helper">
           1 · Familiar &nbsp; 2 · Working &nbsp; 3 · Advanced
         </p>
@@ -97,8 +98,60 @@
       <div class="path-header">
         <div>
           <span class="eyebrow">YOUR LEARNING PATH</span><h2>{@goal_name}</h2>
-        </div><span class="status-pill">{if @saved?, do: "Saved locally", else: "Preview"}</span>
+        </div><span class="status-pill">{if @saved?, do: "Saved to your account", else: "Preview"}</span>
       </div>
+
+      <section class="panel project-milestones" id="project-milestones">
+        <span class="eyebrow">BUILD SOMETHING YOU CAN SHOW</span>
+        <h2>Your project milestones</h2>
+        <p class="helper">
+          Build one small project through these deliverables. Courses support the work; evidence shows what you built. Completion is your assessment, not a certification.
+        </p>
+        <article
+          :for={milestone <- @plan.milestones}
+          id={"milestone-#{milestone.id}"}
+          class="project-milestone"
+        >
+          <h3>{milestone.title}</h3>
+          <p>{milestone.evidence}</p>
+          <p class="helper">
+            Skills: {if milestone.skills == [],
+              do: "No active requirements",
+              else: Enum.join(milestone.skills, ", ")}
+          </p>
+          <p class="helper">
+            {cond do
+              milestone.done? -> "Milestone complete · evidence saved"
+              milestone.ready? -> "Skills ready · add project evidence and confirm"
+              true -> "Work through the required skills, then confirm with evidence"
+            end}
+          </p>
+          <.form
+            for={to_form(milestone.record, as: :milestone)}
+            id={"milestone-form-#{milestone.id}"}
+            phx-submit="save_milestone"
+            class="space-y-3"
+          >
+            <input type="hidden" name="key" value={milestone.key} />
+            <.input
+              name="milestone[evidence]"
+              value={milestone.record["evidence"]}
+              type="textarea"
+              label="Evidence: what did you build and how did you check it?"
+              maxlength="2000"
+              class="sb-input"
+            />
+            <input type="hidden" name="milestone[confirmed]" value="false" />
+            <label><input
+              type="checkbox"
+              name="milestone[confirmed]"
+              value="true"
+              checked={milestone.record["confirmed"]}
+            /> I have demonstrated this milestone.</label>
+            <button class="secondary-button">Save project evidence</button>
+          </.form>
+        </article>
+      </section>
 
       <details
         id="requirement-customization"
@@ -160,7 +213,7 @@
 
       <div :if={@plan.next == nil} id="path-complete" class="covered-note">
         <.icon name="hero-check-circle" class="size-5" /><p>
-          You're ready for this goal. Choose another goal to keep growing.
+          Your current skill requirements are covered. Review the project milestones and record evidence of what you built before choosing your next goal.
         </p>
       </div>
 

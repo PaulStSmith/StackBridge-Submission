@@ -5,7 +5,8 @@ defmodule StackBridgeWeb.PageControllerTest do
     user = StackBridge.AccountsFixtures.user_fixture()
     conn = log_in_user(conn, user)
     conn = get(conn, ~p"/")
-    assert html_response(conn, 200) =~ "Your next chapter"
+    assert redirected_to(conn) == ~p"/onboarding"
+    assert conn |> get(~p"/onboarding") |> html_response(200) =~ "Your experience comes with you"
   end
 
   test "anonymous path requests require sign-in", %{conn: conn} do

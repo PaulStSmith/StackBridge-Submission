@@ -4,7 +4,7 @@ A guided learning workspace that respects what you already know. Built for Proxi
 
 ## Product
 
-Enter skills, levels, experience, a goal and daily time budget. StackBridge identifies gaps, builds an actionable path, tracks progress and lets an LLM coach propose changes without discarding completed work.
+First sign-in collects and saves skills, self-assessed levels, experience, a project goal and daily time budget. These stay with the account when goals change. StackBridge identifies gaps, builds an actionable path, tracks progress and lets an LLM coach propose changes without discarding completed work.
 
 Each learner signs in to a private server-stored workspace. Paths, progress and notebooks follow the account across devices when deployed. Planning and progress remain available if the LLM provider fails.
 
@@ -47,6 +47,10 @@ For an isolated synthetic workspace, run `.\scripts\demo.ps1` and open http://lo
 ### Guided learning
 
 Choose **Start learning** on a path step, or browse **Library** in the header. Learn from the linked provider, try the local challenge, and save your notes and evidence. Reading/practice markers are self-reported and saved with the notebook. **Save & complete step** explicitly saves the notebook and path completion together. Opening a course never automatically marks completion. Notes survive goal changes and are not sent to the coach. StackBridge does not grade code, synchronize provider progress or issue course certificates.
+
+### Project milestones and evidence
+
+New accounts complete `/onboarding` before building a path, with an explicit starting-fresh option. Returning learners can review their saved starting point without re-entering skills. Each curated project goal groups requirements into deliverables with observable evidence. New default paths introduce tests with the domain milestone; accepted orders remain intact. Save draft project evidence anytime, then explicitly confirm once its relevant skills are covered or completed. Evidence and skills survive goal changes; reopening a required skill reopens readiness without deleting evidence. This is learner self-assessment, not code grading or certification. See [onboarding and milestones](docs/onboarding-milestones.md).
 
 ### LLM coach
 

@@ -43,6 +43,7 @@ defmodule StackBridgeWeb.Router do
     live_session :require_authenticated_user,
       on_mount: [{StackBridgeWeb.UserAuth, :require_authenticated}] do
       live "/", PlannerLive
+      live "/onboarding", OnboardingLive
       live "/users/settings", UserLive.Settings, :edit
       live "/users/settings/confirm-email/:token", UserLive.Settings, :confirm_email
     end

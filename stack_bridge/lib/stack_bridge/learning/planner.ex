@@ -20,8 +20,14 @@ defmodule StackBridge.Learning.Planner do
       end)
 
     # Build one actionable step per gap and scale its estimate by the remaining proficiency fraction.
+    milestone_order = StackBridge.Learning.Milestones.skill_order(profile.goal)
+
     steps =
-      Enum.map(missing, fn {id, target, minutes, exercise, evidence} ->
+      missing
+      |> Enum.sort_by(fn {id, _, _, _, _} ->
+        Enum.find_index(milestone_order, &(&1 == id)) || length(milestone_order)
+      end)
+      |> Enum.map(fn {id, target, minutes, exercise, evidence} ->
         current = Map.get(profile.skills, id, 0)
         task = Map.get(profile.coach_tasks, id, %{})
 
@@ -53,6 +59,7 @@ defmodule StackBridge.Learning.Planner do
 
     %{
       steps: ordered,
+      milestones: StackBridge.Learning.Milestones.build(profile),
       # Translate covered IDs to display labels without reintroducing them into the gap list.
       covered: Enum.map(covered, fn {id, _, _, _, _} -> Catalog.skill(id)["name"] end),
       remaining_minutes: minutes,
