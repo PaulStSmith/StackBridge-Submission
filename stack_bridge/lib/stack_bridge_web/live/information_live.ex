@@ -82,7 +82,7 @@ defmodule StackBridgeWeb.InformationLive do
           <h2 class="text-xl font-bold">Services and sharing</h2>
 
           <p>
-            Azure hosts the application, Neon stores its database, Zoho delivers account emails, and Cloudflare provides domain services. Social providers process sign-in under their own policies. Essential cookies maintain your encrypted/signed application session, optional Remember me sign-in and appearance preference; the browser also stores your appearance choice locally. We do not add advertising or behavioral-analytics trackers. Operational logs can include IP addresses, timestamps, requested routes, errors and security metadata. Application parameter filtering redacts passwords, authentication tokens and avatar payloads; do not put confidential information into URLs. We do not sell your personal data or use Google sign-in data for advertising.
+            The project now runs locally with SQLite and local Ollama inference. Development account messages stay in the local mailbox preview; no external email service is required. The former Azure/Neon deployment has been retired. A self-hosting operator may separately configure hosting, SMTP or social providers; those services then process the configured requests under their own policies. Essential cookies maintain your encrypted/signed application session, optional Remember me sign-in and appearance preference; the browser also stores your appearance choice locally. We do not add advertising or behavioral-analytics trackers. Operational logs can include IP addresses, timestamps, requested routes, errors and security metadata. Application parameter filtering redacts passwords, authentication tokens and avatar payloads; do not put confidential information into URLs. We do not sell your personal data or use Google sign-in data for advertising.
           </p>
 
           <p>
@@ -92,7 +92,7 @@ defmodule StackBridgeWeb.InformationLive do
           <h2 class="text-xl font-bold">Storage, transfers and retention</h2>
 
           <p>
-            Application hosting is in Azure Canada Central and the database is in Neon's US East region. When enabled, Azure AI coaching uses an East US 2 resource; Global Standard inference can be processed internationally, while US Data Zone inference stays within Microsoft's US data zone. Email, DNS, social authentication and optional image services may process data in other countries under their own service arrangements. Cross-border processing may therefore occur. Access is restricted to operating the service; transport uses HTTPS and database connections use TLS. No system can guarantee absolute security.
+            In the default local setup, account and learning data are stored on the operator's machine, and model requests go to local Ollama. Browser requests use loopback HTTP; do not expose the development server publicly. An optional remote deployment or model endpoint changes where processing occurs and requires suitable transport security and an updated operator disclosure. External courses, optional Gravatar/social images and configured social authentication can contact their providers in other countries. During retirement, the former hosted learning records were preserved locally and in a Windows-user-encrypted backup; passwords, cloud sessions and social credentials were not imported. Providers may retain deleted-service backups or operational records under their own retention policies. No system can guarantee absolute security.
           </p>
 
           <p>

@@ -1,5 +1,7 @@
 # Azure deployment progress
 
+**Historical setup:** StackBridge cloud hosting was retired at the owner's request. See [current local operation and retirement](cloud-retirement.md). The resource/deployment descriptions below are historical evidence.
+
 Verified December 4, 2026. Azure CLI account access works for the user-selected subscription. Commands target it explicitly; the default CLI subscription is unchanged.
 
 Provisioned and read back:

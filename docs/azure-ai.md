@@ -1,5 +1,7 @@
 # Azure AI setup and pricing
 
+**Historical setup:** StackBridge cloud hosting was retired at the owner's request. See [current local operation and retirement](cloud-retirement.md). The resource/deployment descriptions below are historical evidence.
+
 Checked December 4, 2026 using the explicitly targeted StackBridge subscription.
 
 ## Resource

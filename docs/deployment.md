@@ -1,5 +1,7 @@
 # Deployment and account setup
 
+**Current delivery:** local SQLite, development mailbox and Ollama. The former cloud deployment is retired; see [cloud retirement](cloud-retirement.md). Production instructions below describe an optional future self-hosted installation.
+
 StackBridge runs SQLite in development and PostgreSQL in production. Paths, completion and notebooks belong to authenticated accounts on the server, so another device recovers the same work after sign-in. Library and lesson previews remain public. The private planner and account settings require authentication in both the router and LiveView mount hooks; every learning context operation also checks its owner.
 
 ## Local verification
