@@ -36,7 +36,7 @@ OS/user-profile/network environment variables, not application/OAuth/API secrets
 
 This **sends context to OpenAI** and uses the signed-in account's allowance and
 provider retention settings. It is not self-hosted inference and its allowance
-is separate from the Azure dollar ledger. No API key, paid API usage or new
+is separate from the HTTP spending ledger. No API key, paid API usage or new
 subscription was configured. Model names/access can differ from the desktop:
 `gpt-6.1-sol` was rejected by the standalone CLI; the account's CLI catalog listed
 `gpt-5.6-sol`, which completed the checks.

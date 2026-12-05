@@ -16,7 +16,7 @@ Users can add learning requirements, skip or restore them, mark steps complete, 
 
 The coach uses a real local Qwen2.5 7B Instruct model through Ollama. It proposes explicit moves, not an unverified whole-plan rewrite. Pure Elixir code executes those moves, preserves every step, checks prerequisites and presents a preview. The user must accept before changes are saved. Timeouts, malformed responses, invalid moves and stale proposals leave the saved path intact.
 
-Built in Elixir with Phoenix LiveView, Ecto, SQLite locally and PostgreSQL in production, from a C#/.NET home stack in the assigned Far tier. The UI supports System/Light/Dark appearance with blue accents. Local setup, automated checks, a real-model smoke test, decision log, agent configuration and sanitized session evidence are included. The application supports private learner accounts with email-link authentication, optional passwords and configured Google, GitHub and Microsoft sign-in. Three curated goals remain the starting point. A production container and deployment instructions are included; hosting and live provider setup remain pending.
+Built in Elixir with Phoenix LiveView, Ecto, SQLite, from a C#/.NET home stack in the assigned Far tier. The UI supports System/Light/Dark appearance with blue accents. Local setup, automated checks, a real-model smoke test, decision log, agent configuration and sanitized session evidence are included. The application supports private learner accounts with email-link authentication, optional passwords and configured Google, GitHub and Microsoft sign-in. Three curated goals remain the starting point. The app runs locally; social sign-in uses the documented localhost callbacks.
 
 ## Stack built in
 

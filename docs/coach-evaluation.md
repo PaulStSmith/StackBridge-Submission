@@ -40,21 +40,6 @@ and completion evidence. The proposal was visually checked in light and dark
 themes; the appearance preference was restored afterward. Only a synthetic local
 account was changed.
 
-## Azure comparison is still blocked
-
-East US 2 reports quota for GPT-4.1 mini Global Standard and GPT-5.4 mini US Data
-Zone Standard. Both deployment attempts failed with error 715-123420, identifying
-unusual account activity. Resource creation succeeded, but no model deployed.
-The owner approved a Basic support request for account review; it was submitted.
-Both AI resources retain disabled public access. No keys were retrieved or paid
-model requests made. No Azure model quality comparison is claimed.
-
-After Microsoft clears the restriction, pin the actual model versions, confirm
-rates and privacy disclosure, explicitly enable the guarded endpoint and repeat
-both smoke checks against the same synthetic profile. Compare adherence,
-specificity and latency. The US$5 total owner ceiling and US$4 reservation limit
-remain unchanged; every paid attempt consumes its reservation even on failure.
-
 ## Automated coverage
 
 184 ExUnit tests passed locally, including malformed/oversized/unknown/completed
@@ -62,17 +47,3 @@ adaptations, action-mode separation, cross-account and stale acceptance,
 preserved notebooks/progress, goal/time changes, provider failure and budget
 concurrency. LiveView tests cover preview, acceptance and studio rendering.
 This verifies application invariants, not the correctness of every model answer.
-
-## Release verification
-
-Implementation `174edcf` passed public verify run
-[47460517642](https://github.com/PaulStSmith/StackBridge-Submission/actions/runs/47460517642):
-SQLite/PostgreSQL suites, browser assets, avatar/exporter checks and running
-production-container database readiness. Image publish run
-[47460537198](https://github.com/PaulStSmith/StackBridge-Submission/actions/runs/47460537198)
-succeeded. Azure's selected image was read back as
-`ghcr.io/paulstsmith/stackbridge:174edcf74d0e4f80f54874bca85ad4e4dbc6d537`.
-The live `/health` returned 204; `/privacy` returned 200 with this release's new
-East US 2 disclosure, confirming the new container was serving requests.
-The AI resource remained network-disabled. Hosted model success is still
-unverified; no production learner data was changed to manufacture a coach test.

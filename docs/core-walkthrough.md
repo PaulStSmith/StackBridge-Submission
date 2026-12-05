@@ -57,7 +57,7 @@ Concept references checked against primary documentation:
 ## Observed run
 
 An isolated local account declared C# advanced, Git/SQL/REST API working, an Elixir
-web goal and 30 minutes/day. Neither deployed account was changed.
+web goal and 30 minutes/day. No personal or demo account was changed.
 
 - Git was covered; C#/SQL/REST did not incorrectly grant Elixir or Ecto mastery.
 - Five gaps remained: functional programming, Elixir, ExUnit, LiveView and Ecto.
@@ -79,8 +79,7 @@ web goal and 30 minutes/day. Neither deployed account was changed.
 
 189 local ExUnit tests passed, including this experienced-developer scenario,
 retained project checks after a weaker accepted proposal, studio rendering and
-existing malformed-output/provider-failure/persistence tests. Hosted inference
-remains disabled pending Microsoft's review; no paid calls were used.
+existing malformed-output/provider-failure/persistence tests. No paid HTTP calls were used.
 
 ## Mapping to the five required capabilities
 
@@ -90,7 +89,7 @@ remains disabled pending Microsoft's review; no paid calls were used.
 | Gap analysis; add/remove skills | Git covered, target gaps remain; requirement customization has regression coverage | Goal requirements/prerequisites are curated, not inferred from taxonomy parents |
 | Show a learning path | Same ticket project progresses through domain, tests, UI and persistence | Three curated goals; this focused project guide covers the Elixir goal |
 | Done/next/path changes | Explicit completion advances next action; time changes retain work | Completion/evidence are learner assertions, not code grading |
-| LLM changes experience, including failure | Real project-specific preview and acceptance; weaker evidence cannot remove project checks; automated failure/malformed-output checks retain work | Quality varies; Microsoft-hosted success remains blocked |
+| LLM changes experience, including failure | Real project-specific preview and acceptance; weaker evidence cannot remove project checks; automated failure/malformed-output checks retain work | Quality varies; proposals require review |
 
 The core is more defensible now: it helps an experienced developer identify a
 specific target-stack difference and act on it. It is not a proven teaching system.
@@ -98,15 +97,3 @@ The final screen recording still needs to show all five capabilities, including
 add/remove requirements and recoverable provider failure, within three minutes.
 This walkthrough is neither a recording nor a submission. No further account,
 branding, payment or course-library features were added.
-
-## Release verification
-
-Implementation `d286dc2` passed public verify run
-[47466208357](https://github.com/PaulStSmith/StackBridge-Submission/actions/runs/47466208357)
-on SQLite and PostgreSQL, including running-container readiness checks. Image run
-[47466209355](https://github.com/PaulStSmith/StackBridge-Submission/actions/runs/47466209355)
-succeeded. Azure's selected image was read back as
-`ghcr.io/paulstsmith/stackbridge:d286dc2df3e65b0b5b57fae59a6479fc70cf7570`.
-The live functional-programming studio returned 200 with the new project-guide
-marker and `close_ticket/1` action, confirming the new container served the change.
-Health returned 204. No production learner profile was modified for this check.

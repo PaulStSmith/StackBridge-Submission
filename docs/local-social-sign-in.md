@@ -14,7 +14,7 @@ The retained registrations now use these exact web callbacks:
 
 GitHub's homepage is also `http://localhost:4000`; wildcard matching and device flow remain disabled. Google retains its existing published basic sign-in configuration. Microsoft uses the `common` tenant for personal and organizational accounts. The replacement Microsoft credential expires June 3, 2027. Existing older credentials were not deleted.
 
-The former app domain is offline. Google's verified, published branding now links to the [public StackBridge information pages](https://byteforge.biz/stackbridge/) on ByteForge's existing website, including its [privacy notice](https://byteforge.biz/stackbridge/privacy/) and [terms](https://byteforge.biz/stackbridge/terms/). These are static documents, separate from the local app. Local callbacks do not restore public app availability or cross-device access. See [public information publishing](public-information.md).
+The former app domain is offline. Google's verified, published branding now links to the [public StackBridge information pages](https://byteforge.biz/stackbridge/) on ByteForge's existing website, including its [privacy notice](https://byteforge.biz/stackbridge/privacy/) and [terms](https://byteforge.biz/stackbridge/terms/). These are static documents, separate from the local app. Local callbacks do not restore public app availability or cross-device access.
 
 ## Credential handling
 
