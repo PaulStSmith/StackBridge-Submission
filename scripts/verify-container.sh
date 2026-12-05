@@ -22,3 +22,7 @@ curl --fail --retry 20 --retry-connrefused --retry-delay 2 --retry-max-time 45 h
 curl --fail --silent http://localhost:4000/library > /dev/null
 # Private paths must still redirect rather than returning a shared learner workspace.
 test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:4000/)" = '302'
+
+# Exercise the bundled tokenizer and persistent ledger in the running release,
+# proving these safeguards survive packaging without contacting a model.
+docker exec stackbridge-ci /app/bin/stack_bridge rpc '7 = StackBridge.Coach.Tokenizer.count("2 + 2 = 4"); {:ok, 0} = StackBridge.Coach.Budget.reserved_cents()'
