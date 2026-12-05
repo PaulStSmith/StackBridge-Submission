@@ -13,8 +13,14 @@ defmodule StackBridge.CoachTest do
     # Inspect the outgoing response contract and return a deterministic model-shaped body without network access.
     transport = fn payload, _ ->
       assert payload.response_format.type == "json_schema"
+      assert :ok = StackBridge.Coach.Tokenizer.check(%{payload | model: "stackbridge-basic"})
       assert not String.contains?(Jason.encode!(payload.messages), "PRIVATE_STUDY_SENTINEL")
-      assert payload.response_format.json_schema.schema.required == ["explanation", "moves"]
+
+      assert payload.response_format.json_schema.schema.required == [
+               "explanation",
+               "moves",
+               "adaptations"
+             ]
 
       {:ok,
        %{

@@ -42,9 +42,14 @@ defmodule StackBridgeWeb.PlannerLiveTest do
     render_async(view)
     assert has_element?(view, "#coach-proposal")
     assert Learning.get_profile(scope).step_order == []
+    assert Learning.get_profile(scope).coach_tasks == %{}
+    assert has_element?(view, "#proposed-task-exunit", "Port a tiny C# validation test")
     view |> element("#accept-proposal") |> render_click()
     refute has_element?(view, "#coach-proposal")
     assert Learning.get_profile(scope).step_order != []
+    assert has_element?(view, "#steps-exunit", "Port a tiny C# validation test")
+    {:ok, studio, _} = live(conn, ~p"/learn/exunit")
+    assert has_element?(studio, "#coached-practice-steps", "Write one passing assertion")
 
     view |> form("#coach-form", coach: %{request: "Another order"}) |> render_submit()
     render_async(view)
@@ -109,7 +114,7 @@ defmodule StackBridgeWeb.PlannerLiveTest do
     on_exit(fn -> Application.put_env(:stack_bridge, :coach, previous) end)
 
     Application.put_env(:stack_bridge, :coach,
-      url: "https://ai-stackbridge-byteforge.openai.azure.com/openai/v1/chat/completions",
+      url: "https://ai-stackbridge-byteforge-us.openai.azure.com/openai/v1/chat/completions",
       model: "stackbridge-nano",
       remote_enabled: false,
       allow_local: false

@@ -9,7 +9,7 @@ defmodule Mix.Tasks.Stackbridge.Coach.Check do
 
   @impl Mix.Task
   # Exercise the real configured provider with synthetic data, verify the requested exact positions and completion preservation, and fail Mix on any mismatch.
-  def run(_) do
+  def run(args) do
     Mix.Task.run("app.start")
     alias StackBridge.{Coach, Learning.Planner, Learning.Profile}
 
@@ -22,25 +22,38 @@ defmodule Mix.Tasks.Stackbridge.Coach.Check do
     before = Planner.build(profile)
     started = System.monotonic_time(:millisecond)
 
-    request =
-      "Move ExUnit immediately after Elixir so I test as I learn. Put Phoenix LiveView last. Keep all steps, including completed ones."
+    practice? = "--practice" in args
 
-    case Coach.propose(profile, request) do
+    request =
+      if practice?,
+        do:
+          "Keep my order. Adapt only ExUnit into two or three small practice steps using my C# validation-testing experience. Give a concrete exercise and observable completion evidence.",
+        else:
+          "Move ExUnit immediately after Elixir so I test as I learn. Put Phoenix LiveView last. Keep all steps, including completed ones."
+
+    case Coach.propose(profile, request, mode: if(practice?, do: :practice, else: :order)) do
       {:ok, proposal} ->
         after_plan = Planner.build(%{profile | step_order: proposal.step_ids})
 
-        if proposal.step_ids == Enum.map(before.steps, & &1.id),
+        if not practice? and proposal.step_ids == Enum.map(before.steps, & &1.id),
           do: Mix.raise("Coach returned an unchanged order")
 
         unless after_plan.done_count == before.done_count, do: Mix.raise("Completion changed")
 
-        unless List.last(proposal.step_ids) == "phoenix" and
-                 Enum.find_index(proposal.step_ids, &(&1 == "exunit")) ==
-                   Enum.find_index(proposal.step_ids, &(&1 == "elixir")) + 1,
+        unless practice? or
+                 (List.last(proposal.step_ids) == "phoenix" and
+                    Enum.find_index(proposal.step_ids, &(&1 == "exunit")) ==
+                      Enum.find_index(proposal.step_ids, &(&1 == "elixir")) + 1),
                do:
                  Mix.raise(
                    "Coach did not follow the requested order: #{Enum.join(proposal.step_ids, ", ")}"
                  )
+
+        if practice? do
+          unless proposal.step_ids == Enum.map(before.steps, & &1.id) and
+                   Enum.any?(proposal.adaptations, &(&1["step_id"] == "exunit")),
+                 do: Mix.raise("Coach did not keep the order and adapt ExUnit")
+        end
 
         Mix.shell().info(
           Jason.encode!(
@@ -50,6 +63,7 @@ defmodule Mix.Tasks.Stackbridge.Coach.Check do
               before: Enum.map(before.steps, & &1.id),
               after: proposal.step_ids,
               explanation: proposal.explanation,
+              adaptations: proposal.adaptations,
               completed_steps_preserved: after_plan.done_count
             },
             pretty: true

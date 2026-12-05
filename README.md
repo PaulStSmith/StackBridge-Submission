@@ -38,7 +38,7 @@ The header's **Appearance** selector offers **System**, **Light** and **Dark**, 
 2. Add skills and proficiency. Skills meeting the target disappear from the gap list.
 3. Complete a step and reload: your account retains its progress.
 4. Change goals or time budgets. Completed skill IDs remain recorded, even when temporarily outside the current path.
-5. Ask the coach for a different emphasis. Inspect its proposed order and accept or dismiss it.
+5. Ask the coach for practice guidance or a different learning order. Review its proposed changes and accept or dismiss them.
 
 Use **Customize this goal** to add a learning requirement or restore a skipped one. Each step can be skipped for the current goal without deleting completed work. Added requirements include explicit prerequisites; taxonomy-only additions have a transparent 60-minute baseline exercise. Custom requirements reset when changing goals, while completion history remains. Changing daily minutes preserves an accepted coach order.
 
@@ -62,9 +62,10 @@ The real-model smoke check uses synthetic data without modifying saved profiles:
 
 ```powershell
 .\scripts\mix.ps1 stackbridge.coach.check
+.\scripts\mix.ps1 stackbridge.coach.check --practice
 ```
 
-It checks that the model returns a valid changed order, follows a concrete positional request, and preserves completed work. This is an opt-in integration check; normal tests do not require Ollama.
+These checks verify a concrete positional request and an adapted exercise with smaller practice steps, preserving completed work. They use synthetic profiles; normal tests do not require Ollama. See [coach evaluation](docs/coach-evaluation.md) for measured local results and the unresolved Azure account-review block.
 
 Set these environment variables before starting the server:
 
@@ -74,7 +75,7 @@ Set these environment variables before starting the server:
 - `STACKBRIDGE_LLM_TIMEOUT_MS`: bounded response timeout, default `60000`.
 - `STACKBRIDGE_LLM_REASONING_EFFORT`: defaults to `none` for loopback endpoints; unset by default for remote providers. Set to an empty string to omit the field.
 
-The coach receives the experience text, request, time budget and current step names/completion. A remote endpoint sends this content to that provider. Keys remain server-side. The provider must support JSON-schema structured outputs. The model returns a short explanation and up to eight explicit moves (after a known step, to the start, or to the end). A pure Elixir executor computes the final order, preserves every step and validates prerequisites. Output is limited to 600 tokens. Requests time out; invalid responses and provider failures leave the existing plan intact. Proposals require acceptance, and stale proposals are rejected. Inspect the proposed order: structural validation cannot guarantee that an LLM understood every natural-language preference.
+The coach receives experience, goal, request, time budget and current step names/levels/completion; notebooks are excluded. Keys remain server-side. **Practice guidance** proposes one unfinished exercise, two or three concrete practice steps and observable completion evidence without reordering. **Learning order** proposes up to eight known-ID moves while keeping accepted exercises intact. Pure domain validation bounds text, preserves membership/completion and checks prerequisites. Nothing is saved until explicit acceptance; a single revision-checked write persists accepted changes. Output is limited to 600 tokens. Invalid responses, stale proposals and provider failures leave the plan intact. Review the content: structural validation cannot guarantee instructional quality or correct interpretation of a request. Remote inference remains disabled pending Azure account review; its lifetime spending guard is documented in [Azure AI setup](docs/azure-ai.md).
 
 ### Current scope and next work
 

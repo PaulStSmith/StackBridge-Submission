@@ -14,12 +14,13 @@ defmodule StackBridge.Coach.Budget do
   @review_expires ~D[2026-12-11]
   @limit_cents 400
   @maximum_bytes 32_000
-  @endpoint "https://ai-stackbridge-byteforge.openai.azure.com/openai/v1/chat/completions"
-  # Reviewed Global Standard rates on 2026-12-04. These are deployment names,
+  @endpoint "https://ai-stackbridge-byteforge-us.openai.azure.com/openai/v1/chat/completions"
+  # Reviewed Global Standard / US Data Zone rates on 2026-12-04. These are deployment names,
   # not arbitrary user-selected model IDs. Operations must pin their Azure model
   # versions and recheck rates before enabling. No Pro, tools or priority tier.
   @reservations %{
     "stackbridge-nano" => 2,
+    "stackbridge-basic" => 4,
     "stackbridge-mini" => 8,
     "stackbridge-premium" => 25
   }
@@ -89,6 +90,13 @@ defmodule StackBridge.Coach.Budget do
         |> Map.delete(:max_tokens)
         |> Map.put(:max_completion_tokens, 600)
         |> Map.put(:reasoning_effort, "none")
+
+      # GPT-4.1 has no reasoning-effort parameter. The model/version is pinned in
+      # Azure; do not send a field that its API rejects and waste a reservation.
+      bounded =
+        if payload.model == "stackbridge-basic",
+          do: Map.delete(bounded, :reasoning_effort),
+          else: bounded
 
       {:ok, bounded, cents}
     else

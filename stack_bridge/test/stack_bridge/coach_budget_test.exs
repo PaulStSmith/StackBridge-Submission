@@ -25,6 +25,17 @@ defmodule StackBridge.Coach.BudgetTest do
     assert {:ok, 2} = Task.async(fn -> Budget.reserved_cents() end) |> Task.await()
   end
 
+  test "reviewed GPT-4.1 basic requests omit unsupported reasoning and reserve four cents" do
+    # Inspect the bounded transport payload without contacting Azure.
+    assert {:ok, :sent} =
+             Budget.run(%{payload() | model: "stackbridge-basic"}, config(), fn body, _ ->
+               refute Map.has_key?(body, :reasoning_effort)
+               assert body.max_completion_tokens == 600
+               assert {:ok, 4} = Budget.reserved_cents()
+               {:ok, :sent}
+             end)
+  end
+
   test "concurrent calls share the last available reservation" do
     Repo.update_all("coach_budgets", set: [reserved_cents: 398])
     # Contend on one final slot. The SQL condition must admit exactly one worker.
@@ -124,7 +135,7 @@ defmodule StackBridge.Coach.BudgetTest do
   # Test-only approved configuration; no real network credentials are involved.
   defp config do
     [
-      url: "https://ai-stackbridge-byteforge.openai.azure.com/openai/v1/chat/completions",
+      url: "https://ai-stackbridge-byteforge-us.openai.azure.com/openai/v1/chat/completions",
       remote_enabled: true,
       price_review: "2026-12-04",
       today: ~D[2026-12-04]

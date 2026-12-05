@@ -22,7 +22,7 @@ Source: Microsoft Azure Retail Prices API, api-version 2023-01-01-preview, produ
 | GPT-5.4 mini | 0.75 | 4.50 | 4.20 |
 | GPT-5.4 | 2.50 | 15.00 | 14.00 |
 
-Example assumes 2,000 input and 600 total billable output tokens per request, no cache discount, taxes or currency conversion. Reasoning tokens consume output budget. Rates are retail, not a negotiated subscription quote. GPT-4.1 nano/mini price queries did not return matching meters; their earlier estimates are not verified here.
+Example assumes 2,000 input and 600 total billable output tokens per request, no cache discount, taxes or currency conversion. Reasoning tokens consume output budget. Rates are retail, not a negotiated subscription quote. The later East US 2 review below resolves the GPT-4.1 mini meters, which use abbreviated names and 1K units.
 
 API: https://prices.azure.com/api/retail/prices
 Microsoft guidance: https://learn.microsoft.com/en-us/azure/foundry-classic/openai/faq#where-do-i-access-pricing-information-for-legacy-models-which-are-no-longer-available-for-new-deployments
@@ -59,13 +59,14 @@ Allowed deployment names and fixed owner-budget reservations:
 
 | Deployment | Required Azure model | Reservation / attempt |
 |---|---|---:|
+| stackbridge-basic | GPT-4.1 mini Global Standard | US$0.04 |
 | stackbridge-nano | GPT-5.4 nano | US$0.02 |
 | stackbridge-mini | GPT-5.4 mini | US$0.08 |
 | stackbridge-premium | GPT-5.4 | US$0.25 |
 
 These are conservative reservations, not learner prices or measured Azure charges. Input is limited to a 32,000-byte text/schema JSON payload, with an 8K-token framing allowance used in pricing review. At most 600 total completion tokens including reasoning are permitted, reasoning is explicitly none, and tools/images/audio/priority fields are rejected. Reservations exceed twice the reviewed Global Standard rates under these bounds. They remain consumed even when a request fails, returns invalid output, or the worker dies. There are no automatic retries or redirects. A provider can charge for failed processing; learner-credit refunds must never refund this owner ledger.
 
-Remote access defaults off. Enabling requires STACKBRIDGE_LLM_REMOTE_ENABLED=true and STACKBRIDGE_LLM_PRICE_REVIEW=2026-12-04, the exact approved resource endpoint /openai/v1/chat/completions, and one of the three approved deployment names in STACKBRIDGE_LLM_MODEL. Rate approval expires after December 11, 2026 UTC; refresh code/rate evidence before later use. Operations must verify each actual Azure deployment model/version and pin versions before enabling; deployment aliases alone do not prove the underlying model. Do not deploy more expensive models under these names.
+Remote access defaults off. Enabling requires STACKBRIDGE_LLM_REMOTE_ENABLED=true and STACKBRIDGE_LLM_PRICE_REVIEW=2026-12-04, the exact approved endpoint https://ai-stackbridge-byteforge-us.openai.azure.com/openai/v1/chat/completions, and an approved deployment name in STACKBRIDGE_LLM_MODEL. Rate approval expires after December 11, 2026 UTC; refresh code/rate evidence before later use. Operations must verify each actual Azure deployment model/version and pin versions before enabling; deployment aliases alone do not prove the underlying model. Do not deploy more expensive models under these names.
 
 Azure public access remains disabled and no model is deployed. This implementation does not itself enable inference. The four-dollar reservation ceiling leaves one dollar unallocated, but is not a provider-issued hard cap on taxes, price changes, other Azure consumers or other billing accounts. No paid requests were used to test it.
 
@@ -103,3 +104,37 @@ AI public access was read back as Disabled. Live planner loaded successfully,
 but the existing browser account had no saved path; no account/profile changes
 or paid coach requests were made to manufacture a live test. Hosted successful
 inference remains unverified and blocked by quota and activation configuration.
+
+## East US 2 deployment attempt and account review (D31)
+
+After the owner requested a stronger coach, Codex created
+ai-stackbridge-byteforge-us in East US 2 (OpenAI/S0) with public access Disabled.
+The subscription reports quota 200 for GPT-4.1 mini Global Standard and GPT-5.4
+mini Data Zone Standard. Quota does not establish account authorization.
+
+The Azure Retail Prices API was checked for East US 2 Consumption meters:
+
+| Candidate | Input USD / 1M | Output USD / 1M | Meter evidence |
+|---|---:|---:|---|
+| GPT-4.1 mini Global Standard | 0.40 | 1.60 | gpt 4.1 mini Inp glbl / Outp glbl, USD per 1K |
+| GPT-5.4 mini US Data Zone | 0.825 | 4.95 | 5.4 mini Inp Dz / Opt Dz, USD per 1M |
+
+The basic deployment has a 2K whole-prompt allowance and 4-cent reservation;
+mini's existing 8-cent reservation covers the reviewed US Data Zone rates.
+GPT-4.1 receives no reasoning-effort field because it does not support one.
+No budget ceiling was increased. Conditional US inference disclosure was added
+to the privacy notice; Global processing may occur internationally.
+
+Creation of stackbridge-basic (GPT-4.1 mini 2025-04-14, GlobalStandard, capacity 1)
+and stackbridge-mini (GPT-5.4 mini 2026-03-17, DataZoneStandard, capacity 1) both
+failed with HTTP 400, error 715-123420: unusual account activity. Both resources
+have zero deployments and disabled public access. No inference requests or keys
+were used; application remote activation settings were unchanged.
+
+The owner approved and Codex submitted a Basic/free support request for account
+verification/backend restriction review. Email replies were selected and advanced
+diagnostics declined. No paid support upgrade was selected. Contact information
+and ticket identifiers stay outside the public repository. Microsoft must resolve
+the restriction before a real Azure comparison can run. Do not retry across
+regions to bypass this account security block. See [coach evaluation](coach-evaluation.md)
+for the verified local baseline and acceptance flow.

@@ -63,7 +63,10 @@ defmodule StackBridge.Learning do
     # Custom requirements belong to the selected goal; completed work is global.
     changeset =
       if get_field(changeset, :goal) != profile.goal do
-        changeset |> put_change(:added_requirements, []) |> put_change(:excluded_requirements, [])
+        changeset
+        |> put_change(:added_requirements, [])
+        |> put_change(:excluded_requirements, [])
+        |> put_change(:coach_tasks, %{})
       else
         changeset
       end
@@ -170,6 +173,32 @@ defmodule StackBridge.Learning do
 
   # Deny anonymous and cross-account calls before examining or changing learner data.
   def apply_order(_, _, _), do: {:error, :unauthorized}
+
+  @doc "Atomically accepts current-revision ordering and bounded exercise proposals."
+  def apply_coaching(
+        %Scope{user: %User{id: owner_id}} = scope,
+        %Profile{user_id: owner_id} = profile,
+        %{version: version, step_ids: ids} = proposal
+      )
+      when not is_nil(owner_id) do
+    with true <- version == profile.lock_version,
+         true <- Planner.valid_order?(profile, ids),
+         {:ok, adaptations} <-
+           StackBridge.Learning.Coaching.validate(profile, Map.get(proposal, :adaptations, [])) do
+      # Merge accepted tasks by known skill ID; preserve all notebooks, completion
+      # history and estimates. One optimistic write closes concurrent edit races.
+      tasks = Map.new(adaptations, fn task -> {task["step_id"], Map.delete(task, "step_id")} end)
+
+      profile
+      |> change(step_order: proposal.step_ids, coach_tasks: Map.merge(profile.coach_tasks, tasks))
+      |> persist(scope)
+    else
+      _ -> {:error, :invalid_proposal}
+    end
+  end
+
+  # Deny anonymous or forged ownership before inspecting proposed task changes.
+  def apply_coaching(_, _, _), do: {:error, :unauthorized}
 
   # Insert a new workspace or update it with optimistic locking. Surface stale writes as changeset errors rather than overwriting newer work.
   defp persist(changeset, scope) do

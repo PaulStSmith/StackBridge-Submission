@@ -23,6 +23,7 @@ defmodule StackBridge.Learning.Planner do
     steps =
       Enum.map(missing, fn {id, target, minutes, exercise, evidence} ->
         current = Map.get(profile.skills, id, 0)
+        task = Map.get(profile.coach_tasks, id, %{})
 
         %{
           id: id,
@@ -30,8 +31,10 @@ defmodule StackBridge.Learning.Planner do
           target: target,
           current: current,
           minutes: ceil(minutes * (target - current) / target),
-          exercise: exercise,
-          evidence: evidence,
+          exercise: Map.get(task, "exercise", exercise),
+          evidence: Map.get(task, "evidence", evidence),
+          practice_steps: Map.get(task, "practice_steps", []),
+          coached?: task != %{},
           done: id in profile.completed
         }
       end)

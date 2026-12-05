@@ -86,13 +86,13 @@ defmodule StackBridgeWeb.InformationLive do
           </p>
 
           <p>
-            If you explicitly ask the coach for a proposal, your experience, request and path details are sent to the configured model service. Notebook notes and evidence are excluded. A proposal changes your path only after you accept it. External course links take you to providers with their own privacy policies.
+            If you explicitly ask the coach for a proposal, your experience, request, goal and path details are sent to the configured model service. Proposals may personalize an unfinished exercise into smaller practice steps. Notebook notes and evidence are excluded. A proposal changes your path only after you accept it. External course links take you to providers with their own privacy policies.
           </p>
 
           <h2 class="text-xl font-bold">Storage, transfers and retention</h2>
 
           <p>
-            Application hosting is in Azure Canada Central and the database is in Neon's US East region. Email, DNS, social authentication and optional image services may process data in other countries under their own service arrangements. Cross-border processing may therefore occur. Access is restricted to operating the service; transport uses HTTPS and database connections use TLS. No system can guarantee absolute security.
+            Application hosting is in Azure Canada Central and the database is in Neon's US East region. When enabled, Azure AI coaching uses an East US 2 resource; Global Standard inference can be processed internationally, while US Data Zone inference stays within Microsoft's US data zone. Email, DNS, social authentication and optional image services may process data in other countries under their own service arrangements. Cross-border processing may therefore occur. Access is restricted to operating the service; transport uses HTTPS and database connections use TLS. No system can guarantee absolute security.
           </p>
 
           <p>

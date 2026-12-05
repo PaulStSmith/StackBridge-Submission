@@ -37,7 +37,12 @@ defmodule StackBridge.Coach.Tokenizer do
   """
   def check(payload) do
     limit =
-      %{"stackbridge-nano" => 2_000, "stackbridge-mini" => 8_000, "stackbridge-premium" => 12_000}[
+      %{
+        "stackbridge-basic" => 2_000,
+        "stackbridge-nano" => 2_000,
+        "stackbridge-mini" => 8_000,
+        "stackbridge-premium" => 12_000
+      }[
         payload.model
       ]
 

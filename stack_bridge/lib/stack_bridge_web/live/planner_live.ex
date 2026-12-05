@@ -16,7 +16,7 @@ defmodule StackBridgeWeb.PlannerLive do
        skills: Enum.sort_by(Catalog.skills(), & &1["name"]),
        skill_form: to_form(%{"skill_id" => "91", "level" => "2"}, as: :skill),
        requirement_form: to_form(%{"skill_id" => "13"}, as: :requirement),
-       coach_form: to_form(%{"request" => ""}, as: :coach),
+       coach_form: to_form(%{"request" => "", "mode" => "practice"}, as: :coach),
        proposal: nil,
        customizing?: false,
        coaching: false,
@@ -85,21 +85,28 @@ defmodule StackBridgeWeb.PlannerLive do
   end
 
   # Start one asynchronous coach request for a saved profile. Capture only the profile and request, not the entire LiveView socket.
-  def handle_event("ask_coach", %{"coach" => %{"request" => request}}, socket) do
+  def handle_event("ask_coach", %{"coach" => %{"request" => request} = attrs}, socket) do
     profile = socket.assigns.profile
     coach = Application.get_env(:stack_bridge, :coach_client, StackBridge.Coach)
 
-    if profile.__meta__.state == :loaded and not socket.assigns.coaching do
+    mode =
+      case Map.get(attrs, "mode", "practice") do
+        "practice" -> :practice
+        "order" -> :order
+        _ -> :invalid
+      end
+
+    if mode != :invalid and profile.__meta__.state == :loaded and not socket.assigns.coaching do
       {:noreply,
        socket
        |> assign(
          coaching: true,
          proposal: nil,
          coach_error: nil,
-         coach_form: to_form(%{"request" => request}, as: :coach)
+         coach_form: to_form(%{"request" => request, "mode" => Atom.to_string(mode)}, as: :coach)
        )
        # The worker performs inference only; the result handler decides whether the captured revision is still current.
-       |> start_async(:coach, fn -> coach.propose(profile, request) end)}
+       |> start_async(:coach, fn -> coach.propose(profile, request, mode: mode) end)}
     else
       {:noreply, put_flash(socket, :info, "Save your profile before asking the coach.")}
     end
@@ -113,12 +120,12 @@ defmodule StackBridgeWeb.PlannerLive do
     # This catches edits made in another tab, not just changes known by this socket.
     # The subsequent optimistic database lock also closes the read-to-write race.
     if proposal && proposal.version == profile.lock_version do
-      case Learning.apply_order(socket.assigns.current_scope, profile, proposal.step_ids) do
+      case Learning.apply_coaching(socket.assigns.current_scope, profile, proposal) do
         {:ok, profile} ->
           {:noreply,
            socket
            |> refresh(profile)
-           |> put_flash(:info, "Path updated. Your completed work is preserved.")}
+           |> put_flash(:info, "Coaching changes saved. Your completed work is preserved.")}
 
         _ ->
           {:noreply, recover(socket)}
