@@ -58,3 +58,28 @@ The owner's historical resume was read locally as background. It is not bundled,
 sent to a model, committed as test data, or treated as proof of current proficiency.
 Account-reset scripts and credentials remain outside version control. Resetting
 accounts must not reset the singleton lifetime AI spending ledger.
+
+## Deployment and approved reset
+
+Implementation `39631a9` passed public verify run
+[47464345421](https://github.com/PaulStSmith/StackBridge-Submission/actions/runs/47464345421)
+on SQLite/PostgreSQL, including production-container migration/readiness checks.
+Image publish run
+[47464391940](https://github.com/PaulStSmith/StackBridge-Submission/actions/runs/47464391940)
+succeeded. Azure's image was read back as
+`ghcr.io/paulstsmith/stackbridge:39631a9d90f96a3938389b41d9903384a4e3cd1a`.
+Health returned 204; the updated public privacy disclosure returned 200 and
+contained this release's project-evidence text, confirming the new container.
+The local real-model practice smoke check passed in 10,186 ms with unchanged
+order/completion; the exercise was valid but generic, not a quality benchmark.
+
+After explicit owner confirmation, one database transaction preserved the demo
+learning row under the approved existing account and deleted only the other two
+named accounts. Unexpected inventory/target data would abort the operation. A
+digest of every learning column except ownership/revision matched before/after;
+the lifetime AI ledger was verified unchanged. Credentials/social identities were
+not copied. The app was restarted to disconnect deleted accounts' active sockets.
+The owner's personal account was then re-registered through the live form, its
+email arrived, and confirmation/sign-in landed on `/onboarding`. Its skill
+assessment remains unsubmitted for the owner's review. Account addresses, raw
+resume contents and maintenance scripts are intentionally absent from git.
