@@ -38,3 +38,13 @@ Microsoft guidance: https://learn.microsoft.com/en-us/azure/foundry-classic/open
 - Confirm a deployment and actual structured-output smoke test before claiming the hosted coach works.
 
 Paid credit packs and a free daily allowance remain proposals, not implemented billing or entitlements.
+
+## Owner spending limit
+
+The owner explicitly set a US$5 maximum on December 4, 2026. Interpret this conservatively as a total AI budget, with no automatic reset or top-up; it is not a monthly allowance and does not cover existing App Service hosting.
+
+Public network access on ai-stackbridge-byteforge was changed to Disabled and read back successfully. There are no model deployments or private endpoints created by this setup. No inference requests were sent. Resource tags record ai_budget_usd=5 and ai_budget_period=total; tags are documentation, not billing enforcement.
+
+Do not enable remote inference until an application-enforced, durable global reservation ledger is deployed and verified across concurrent requests/restarts. Reserve conservatively before every attempt, bound input and total output/reasoning tokens, disable redirects/retries and retain reservations after timeouts/unknown outcomes. Provider failures can still be billable even when learner credits are restored. Fail closed on unknown pricing, unsupported models or unavailable accounting. Leave a safety reserve below US$5 rather than consuming the full ceiling in estimates. No premium-model or payment setup overrides this owner's limit.
+
+Azure budget alerts are not a hard financial cap, and no such cap is claimed to exist. Re-enabling the endpoint before these safeguards would violate this operational gate. Taxes, currency conversion and the owner's other Azure services are separate from model token charges.

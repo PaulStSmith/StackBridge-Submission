@@ -19,16 +19,13 @@
 - **Context:** A useful coach must change the plan without losing work or blocking the UI when its provider fails.
 - **Options considered:** Chat-only advice; automatic plan rewriting; validated reorder proposals with explicit acceptance.
 - **Choice:** Async LLM request returns an explanation and a permutation of existing steps. Validate IDs and explicit prerequisites, preview it, require acceptance and reject outdated proposals. Use a configurable OpenAI-compatible endpoint, defaulting to local Ollama. **Why:** Clear before/after demo, no fabricated skills or lost completion, no paid provider required. Trade-off: first coach version only reorders existing steps. **Agent's role:** Codex chose the bounded contract, timeout and failure UX, and implemented the LiveView flow under the user's delegated scope. **Commits:** `a4759db`. **Looking back:** All 18 automated tests pass, including malformed output, invalid ordering, acceptance and stale proposals. Browser verification confirmed persistence and unavailable-provider recovery. Live provider success still needs an available model.
-
 ### D4. Verify the coach against local inference
 - **When:** day 1; **Area:** agent integration, verification
 - **Context:** Test doubles verified safety, but a real model response and browser acceptance were still untested.
 - **Options considered:** Paid remote API; local Qwen3 4B; local Qwen2.5 7B Instruct after positional-reliability failures with the smaller model.
 - **Choice:** Run official Ollama/Qwen2.5 7B Instruct locally with a strict response schema, compact context and 600-token output limit. Disable local thinking by default, allow a configurable 60-second timeout, and add an opt-in synthetic smoke check. **Why:** No API subscription or credential requirement and no profile transmission off the machine. Trade-off: model download and local inference resources.
 - **Agent's role:** The user requested a real-model full-flow verification; Codex selected the existing configured model and owns setup, diagnosis and verification. **Commits:** `a8efb45`. **Looking back:** Local inference works on the RTX 4060. Generic JSON mode echoed input and full permutations remained unreliable; D5 replaced them with deterministic moves. Real Qwen2.5 smoke checks and browser acceptance/reload pass. Preview remains necessary for semantic review.
-
 ### D5. Execute model intent as deterministic moves
-
 - **When:** day 1; **Area:** planning, agent reliability
 - **Context:** Real-model browser proposals sometimes described the requested order but supplied a different permutation, even with a stronger model.
 - **Options considered:** More prompt tuning; let the model return explicit moves and compute the permutation in Elixir.
@@ -190,6 +187,9 @@
 
 ### D28. Prepare metered Azure model access
 - **Choice/agent:** User requested Azure AI setup and actual prices. Codex registered Microsoft.CognitiveServices and created ai-stackbridge-byteforge (OpenAI/S0, Canada Central) in the existing StackBridge group; read-back succeeded and deployment list was empty. Choose metered managed inference over dedicated compute; no model, reserved capacity, keys or production settings changed. Retail API confirms GPT-5.4 nano 0.20/1.25, mini 0.75/4.50 and full 2.50/15.00 USD per million input/output tokens. Trade-off: Global Standard can process outside Canada, and current Canada Central GPT-5.4 quotas are zero; resource creation does not establish inference readiness. See docs/azure-ai.md for evidence and next steps.
+
+### D29. Gate AI access on a five-dollar ceiling
+- **Choice/agent:** Owner will spend at most US$5. Codex treats that as a total inference ceiling with no automatic renewal, disabled public access on the Azure AI resource and verified the change; no models or inference calls were enabled. Tags record the limit but do not enforce billing. Reject alerts-only enforcement; require a durable atomic reservation guard, bounded inputs/output including reasoning, conservative rates and a reserve before enabling calls. Failures may still be billed; do not release owner-budget reservations on uncertain outcomes. Existing app hosting is separate. Details and operational gate: docs/azure-ai.md.
 
 ## Anything else
 
