@@ -98,3 +98,15 @@ The final screen recording still needs to show all five capabilities, including
 add/remove requirements and recoverable provider failure, within three minutes.
 This walkthrough is neither a recording nor a submission. No further account,
 branding, payment or course-library features were added.
+
+## Release verification
+
+Implementation `d286dc2` passed public verify run
+[47466208357](https://github.com/PaulStSmith/StackBridge-Submission/actions/runs/47466208357)
+on SQLite and PostgreSQL, including running-container readiness checks. Image run
+[47466209355](https://github.com/PaulStSmith/StackBridge-Submission/actions/runs/47466209355)
+succeeded. Azure's selected image was read back as
+`ghcr.io/paulstsmith/stackbridge:d286dc2df3e65b0b5b57fae59a6479fc70cf7570`.
+The live functional-programming studio returned 200 with the new project-guide
+marker and `close_ticket/1` action, confirming the new container served the change.
+Health returned 204. No production learner profile was modified for this check.
