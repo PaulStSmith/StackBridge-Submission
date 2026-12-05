@@ -62,6 +62,32 @@ These browser observations come from the feature verification runs, not a fresh
 browser run during this documentation cleanup. Local OAuth configuration and
 provider verification are documented in [local social sign-in](local-social-sign-in.md).
 
+## Codex browser rehearsal — December 5
+
+Started the app on port 4000 with the Codex backend and GPT-5.6 Sol under the
+normal Windows user; the launch check reported Administrator token False.
+A new synthetic account declared C# level 3, Git level 2, C#/xUnit/EF Core
+experience and 30 minutes/day. Existing personal/demo accounts were untouched.
+
+Through the browser, confirmed the ticket-project brief, generated the outline,
+reviewed and developed each of four milestones, and explicitly accepted the
+complete curriculum. Observed model waiting totaled about 45 seconds, excluding
+human review. Stages covered immutable domain rules, ExUnit, Ecto/SQLite and
+LiveView. Nothing was accepted automatically.
+
+Saved explicitly labeled rehearsal notes/evidence and exercised one lesson's
+completion control. After reload, the UI retained both text fields, showed 1/4
+lessons, 90 remaining minutes and ExUnit next. This tests UI persistence; no
+learner code ran and the rehearsal evidence does not claim mastery. The original
+Elixir skill notebook and functional completion remained intact (1/5 foundation
+steps). Accepted layout was inspected in light/dark; System was restored.
+
+The live browser was left on the accepted curriculum. No recording was started.
+Lessons remain compact checklists with resource links; the model's 120-minute
+estimate is optimistic rather than an independently validated learning duration.
+This rehearsal did not inject a new provider failure; automated CLI failure and
+saved-work preservation results remain those of the 203-test baseline above.
+
 ## Remaining submission work
 
 Record and host the screen-only demo under three minutes, showing the five core
