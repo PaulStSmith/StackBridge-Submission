@@ -1,5 +1,4 @@
 # Work log
-
 ## About your build
 | | |
 |---|---|
@@ -8,16 +7,13 @@
 | Coding agent(s) and model(s) | Codex; model identifier not exposed to this session |
 | LLM used in the agent feature | Local Ollama, Qwen2.5 7B Instruct, schema-constrained OpenAI-compatible API |
 | Extensions built, if any | Saved appearance; 105-skill resource library, shared learning studio and local notebooks |
-
 ## Decisions
 ### D1. Build StackBridge with Phoenix LiveView
 - **When:** day 1; **Area:** architecture, interface, agent setup
 - **Context:** Deliver five demonstrated capabilities in the assigned Far tier within five days. **Options considered:** Rust web service; Elixir with Phoenix LiveView. **Choice:** Elixir, LiveView, Ecto and SQLite; a local single-user flow first. **Why:** One language for domain and interactive UI, simple local persistence. Trade-off: learn functional design and BEAM tooling; local scope excludes production multi-user access. **Agent's role:** Codex recommended this stack and a planner that adapts while preserving progress. The user chose Elixir and StackBridge and authorized setup, implementation, decisions and commits. **Commits:** `633d9fa`, `81e899f`, `a4759db`. **Looking back:** The generated app runs locally and profile/progress flows work in the browser. LiveView kept interactions in Elixir.
-
 ### D2. Keep planning deterministic and preserve evidence
 - **When:** day 1; **Area:** data, planning, testing
 - **Context:** Taxonomy parents are categories, while learning order and proficiency need explicit rules. **Options considered:** Ask an LLM to invent the whole path; use curated goal requirements and deterministic planning. **Choice:** Pure planner over the supplied taxonomy plus explicit Elixir extensions; Ecto stores profiles and completed skill IDs in SQLite. **Why:** Repeatable gaps, transparent estimates, progress survives goal changes and provider outages. Trade-off: a small curated goal catalog rather than arbitrary goals at launch. **Agent's role:** Codex separated taxonomy from prerequisites and designed persistence and regression checks; the user delegated implementation choices. **Commits:** `81e899f`, `a4759db`. **Looking back:** Persistence, gap estimates, empty plans and stale-edit regression tests pass; a small catalog kept behavior explainable.
-
 ### D3. Make adaptation explicit and recoverable
 - **When:** day 1; **Area:** interface, agent feature
 - **Context:** A useful coach must change the plan without losing work or blocking the UI when its provider fails.
@@ -191,6 +187,9 @@
 
 ### D27. Unify profile editing and reveal security actions
 - **Choice/agent:** User supplied six concrete UI corrections. Codex added a keyboard-accessible image drop target with shared picker/drop validation, an avatar dropdown for Edit Profile/Logout, immediate avatar selection retaining name/email drafts, a single validated name/email save and visible provider names. Email stays active until confirmation; only the newest request can confirm, pending status survives reload, and failed delivery rolls back name/token edits. Alternative separate save actions were rejected for confusing feedback. Set/Change Password is collapsed and optional; changing an existing password requires its current value in both LiveView and the final controller POST. Successful changes revoke old sessions and derive the new session identity from server data. Comments, synthetic regressions and both-theme browser checks accompany the implementation; no production passwords are changed during verification. Dual-adapter/container CI passed; Azure 0e910f9 returned health 204 and its live dropdown was verified.
+
+### D28. Prepare metered Azure model access
+- **Choice/agent:** User requested Azure AI setup and actual prices. Codex registered Microsoft.CognitiveServices and created ai-stackbridge-byteforge (OpenAI/S0, Canada Central) in the existing StackBridge group; read-back succeeded and deployment list was empty. Choose metered managed inference over dedicated compute; no model, reserved capacity, keys or production settings changed. Retail API confirms GPT-5.4 nano 0.20/1.25, mini 0.75/4.50 and full 2.50/15.00 USD per million input/output tokens. Trade-off: Global Standard can process outside Canada, and current Canada Central GPT-5.4 quotas are zero; resource creation does not establish inference readiness. See docs/azure-ai.md for evidence and next steps.
 
 ## Anything else
 
