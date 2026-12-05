@@ -56,12 +56,17 @@ defmodule StackBridge.Coach do
 
       # Structured output restricts shape, not correctness. Execute and validate
       # the moves locally before attaching the revision used for later acceptance.
-      with {:ok, body} <- transport.(payload, config),
+      with {:ok, body} <- StackBridge.Coach.Budget.run(payload, config, transport),
            {:ok, proposal} <- decode(body),
            {:ok, validated} <- validate(profile, proposal) do
         {:ok, Map.put(validated, :version, profile.lock_version)}
       else
-        _ -> {:error, :unavailable}
+        {:error, reason}
+        when reason in [:budget_exhausted, :budget_unavailable, :input_too_large] ->
+          {:error, reason}
+
+        _ ->
+          {:error, :unavailable}
       end
     else
       {:error, :invalid_request}
@@ -146,6 +151,7 @@ defmodule StackBridge.Coach do
            json: payload,
            headers: headers,
            retry: false,
+           redirect: false,
            receive_timeout: Keyword.get(config, :timeout_ms, 60_000),
            connect_options: [timeout: 3_000],
            max_retries: 0

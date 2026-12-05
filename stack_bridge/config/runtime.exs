@@ -31,6 +31,11 @@ local_coach? = URI.parse(coach_url).host in ["localhost", "127.0.0.1", "::1"]
 
 config :stack_bridge, :coach,
   url: coach_url,
+  # Paid inference fails closed until explicitly enabled after quota/rate review.
+  # Local model access is never an accounting exemption in a production release.
+  allow_local: config_env() in [:dev, :test],
+  remote_enabled: System.get_env("STACKBRIDGE_LLM_REMOTE_ENABLED") == "true",
+  price_review: System.get_env("STACKBRIDGE_LLM_PRICE_REVIEW"),
   model: System.get_env("STACKBRIDGE_LLM_MODEL", "qwen2.5:7b-instruct"),
   timeout_ms: String.to_integer(System.get_env("STACKBRIDGE_LLM_TIMEOUT_MS", "60000")),
   reasoning_effort:

@@ -33,9 +33,7 @@
 - **Why:** The model interprets intent while deterministic code handles list manipulation. Trade-off: intentionally bounded movement vocabulary; users still review meaning before acceptance.
 - **Agent's role:** Codex rejected semantically wrong real proposals and redesigned the boundary based on observed failures, under the user's full-flow verification request. **Commits:** `a8efb45`.
 - **Looking back:** The real model returned the requested moves in 1.8 seconds in a warm smoke check. Browser preview, acceptance and reload preserved the correct order and completed work. Regression tests cover unknown/self anchors, prerequisite violations and the eight-move bound.
-
 ### D6. Follow system appearance with a saved override
-
 - **When:** day 1; **Area:** interface, accessibility
 - **Context:** The user requested light/dark appearance with a selector and then replaced the green accent preference with blue.
 - **Options considered:** A light/dark-only toggle; System/Light/Dark with native CSS color-scheme and a saved override.
@@ -43,7 +41,6 @@
 - **Why:** System changes apply automatically, explicit choices survive reloads, and the first render uses the saved scheme without an inline bootstrap script. Trade-off: persistence requires browser cookies.
 - **Agent's role:** Codex selected the native-CSS/cookie approach and incorporated the user's blue-accent correction before implementation. **Commits:** `7c25db1`.
 - **Looking back:** Browser checks confirmed blue light/dark palettes, saved overrides after reload, selection retained through a LiveView update, and System matching the current dark OS preference. Restored the temporary progress edit used for the update check. All 20 tests and the asset build pass.
-
 ### D7. Document every application function
 
 - **When:** day 1; **Area:** maintainability, agent setup
@@ -190,6 +187,9 @@
 
 ### D29. Gate AI access on a five-dollar ceiling
 - **Choice/agent:** Owner will spend at most US$5. Codex treats that as a total inference ceiling with no automatic renewal, disabled public access on the Azure AI resource and verified the change; no models or inference calls were enabled. Tags record the limit but do not enforce billing. Reject alerts-only enforcement; require a durable atomic reservation guard, bounded inputs/output including reasoning, conservative rates and a reserve before enabling calls. Failures may still be billed; do not release owner-budget reservations on uncertain outcomes. Existing app hosting is separate. Details and operational gate: docs/azure-ai.md.
+
+### D30. Reserve lifetime AI spend before transport
+- **Choice/agent:** User requested enforcement of D29. Codex implemented a shared database counter with atomic conditional reservation before each paid call, a US$4 operational ceiling leaving US$1 reserve, no automatic reset/refund and fail-closed missing/failed accounting. Fixed reviewed deployment rates, text payload/output bounds, disabled reasoning, no retries/redirects and expiring price approval bound exposure. Alternatives: memory counters, post-response accounting or alert-only limits can overspend after concurrency, crashes or timeouts. Local dev inference remains exempt; production remote access stays disabled pending quota, pinned deployments and explicit activation. User also requested token limits: Codex added offline o200k_base counting with verified bundled vocabulary and MIT-attributed pure Elixir BPE, a 2,000-token basic whole-prompt allowance plus distinct larger deployment limits, rejecting overflow before reservation. Synthetic concurrency/boundary, multilingual reference and planner tests verify limits and retained progress. docs/azure-ai.md states billing limits and recovery constraints.
 
 ## Anything else
 

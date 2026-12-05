@@ -99,6 +99,32 @@ defmodule StackBridgeWeb.PlannerLiveTest do
     assert has_element?(reloaded, "#complete-233[aria-pressed=true]")
   end
 
+  test "paused paid coaching explains the limit and keeps progress usable", %{
+    conn: conn,
+    scope: scope
+  } do
+    previous = Application.get_env(:stack_bridge, :coach)
+    # Restore runtime configuration so this integration test cannot change the
+    # provider used by another test or the developer's local model smoke check.
+    on_exit(fn -> Application.put_env(:stack_bridge, :coach, previous) end)
+
+    Application.put_env(:stack_bridge, :coach,
+      url: "https://ai-stackbridge-byteforge.openai.azure.com/openai/v1/chat/completions",
+      model: "stackbridge-nano",
+      remote_enabled: false,
+      allow_local: false
+    )
+
+    {:ok, _} = Learning.save_profile(scope, Learning.get_profile(scope), %{})
+    {:ok, view, _} = live(conn, ~p"/")
+    view |> form("#coach-form", coach: %{request: "Testing earlier"}) |> render_submit()
+    render_async(view)
+    assert has_element?(view, "#coach-error", "spending limit")
+    refute has_element?(view, "#coach-proposal")
+    view |> element("#complete-233") |> render_click()
+    assert Learning.get_profile(scope).completed == ["233"]
+  end
+
   test "invalid profile remains editable", %{conn: conn, scope: scope} do
     {:ok, view, _} = live(conn, ~p"/")
     view |> form("#profile-form", profile: %{daily_minutes: "0"}) |> render_submit()

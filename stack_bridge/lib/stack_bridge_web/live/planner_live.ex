@@ -149,6 +149,31 @@ defmodule StackBridgeWeb.PlannerLive do
     end
   end
 
+  # Reject oversized prompts before reserving spend; never silently truncate
+  # the user's experience or learning context to fit the free allowance.
+  def handle_async(:coach, {:ok, {:error, :input_too_large}}, socket) do
+    {:noreply,
+     assign(socket,
+       coaching: false,
+       proposal: nil,
+       coach_error:
+         "This coaching request exceeds the input token limit. Shorten your experience or request and try again. Your progress is safe."
+     )}
+  end
+
+  # Explain shared budget gating without inviting retries or exposing accounting
+  # totals; saved learning work remains available when paid coaching is paused.
+  def handle_async(:coach, {:ok, {:error, reason}}, socket)
+      when reason in [:budget_exhausted, :budget_unavailable] do
+    {:noreply,
+     assign(socket,
+       coaching: false,
+       proposal: nil,
+       coach_error:
+         "AI coaching is paused by the service spending limit. Your path and progress are safe."
+     )}
+  end
+
   # Collapse provider errors and task exits into a recoverable message; the saved plan and progress remain usable.
   def handle_async(:coach, _, socket) do
     {:noreply,

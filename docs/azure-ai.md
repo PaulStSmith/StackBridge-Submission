@@ -48,3 +48,49 @@ Public network access on ai-stackbridge-byteforge was changed to Disabled and re
 Do not enable remote inference until an application-enforced, durable global reservation ledger is deployed and verified across concurrent requests/restarts. Reserve conservatively before every attempt, bound input and total output/reasoning tokens, disable redirects/retries and retain reservations after timeouts/unknown outcomes. Provider failures can still be billable even when learner credits are restored. Fail closed on unknown pricing, unsupported models or unavailable accounting. Leave a safety reserve below US$5 rather than consuming the full ceiling in estimates. No premium-model or payment setup overrides this owner's limit.
 
 Azure budget alerts are not a hard financial cap, and no such cap is claimed to exist. Re-enabling the endpoint before these safeguards would violate this operational gate. Taxes, currency conversion and the owner's other Azure services are separate from model token charges.
+
+## Implemented spending gate (D30)
+
+StackBridge.Coach.Budget wraps the coach transport, including synthetic transports. The only exemption is explicitly configured loopback HTTP inference in dev/test; production never exempts local addresses. No new routes or authentication pipelines are added. Existing authenticated planner requests enter the same shared domain guard.
+
+The migration seeds one global coach_budgets row exactly once. Before each remote attempt, a conditional UPDATE increments integer reserved_cents and attempts only if the total stays at or below 400 cents. The update completes before network I/O; no HTTP call runs inside the ledger transaction. All app instances must share the same production database. Missing records, failed queries or exhausted allowance prevent transport. No automatic monthly reset, startup seeding, top-up or release/refund API exists. Database restoration/rollback or another app calling Azure directly is outside this guarantee; preserve this accounting with backups and do not roll it back after paid use.
+
+Allowed deployment names and fixed owner-budget reservations:
+
+| Deployment | Required Azure model | Reservation / attempt |
+|---|---|---:|
+| stackbridge-nano | GPT-5.4 nano | US$0.02 |
+| stackbridge-mini | GPT-5.4 mini | US$0.08 |
+| stackbridge-premium | GPT-5.4 | US$0.25 |
+
+These are conservative reservations, not learner prices or measured Azure charges. Input is limited to a 32,000-byte text/schema JSON payload, with an 8K-token framing allowance used in pricing review. At most 600 total completion tokens including reasoning are permitted, reasoning is explicitly none, and tools/images/audio/priority fields are rejected. Reservations exceed twice the reviewed Global Standard rates under these bounds. They remain consumed even when a request fails, returns invalid output, or the worker dies. There are no automatic retries or redirects. A provider can charge for failed processing; learner-credit refunds must never refund this owner ledger.
+
+Remote access defaults off. Enabling requires STACKBRIDGE_LLM_REMOTE_ENABLED=true and STACKBRIDGE_LLM_PRICE_REVIEW=2026-12-04, the exact approved resource endpoint /openai/v1/chat/completions, and one of the three approved deployment names in STACKBRIDGE_LLM_MODEL. Rate approval expires after December 11, 2026 UTC; refresh code/rate evidence before later use. Operations must verify each actual Azure deployment model/version and pin versions before enabling; deployment aliases alone do not prove the underlying model. Do not deploy more expensive models under these names.
+
+Azure public access remains disabled and no model is deployed. This implementation does not itself enable inference. The four-dollar reservation ceiling leaves one dollar unallocated, but is not a provider-issued hard cap on taxes, price changes, other Azure consumers or other billing accounts. No paid requests were used to test it.
+
+
+## Token-based input limits
+
+D30 also incorporates the owner's request for a tokenizer-based free allowance.
+An offline pure-Elixir o200k_base tokenizer uses bundled, checksum-verified OpenAI
+rank data. Reference fixtures use published English, arithmetic and Japanese
+counts. Provenance and MIT licenses are under stack_bridge/priv/tokenizer/.
+
+The basic deployment admits at most 2,000 tokens including the full JSON request
+and a 512-token chat-framing margin. Mini and premium server-selected deployments
+have 8,000 and 12,000 token allowances. These limits are deployment policies;
+payment entitlements and a model selector have not been implemented. They do not
+let a free user select an unpurchased premium model. Local Ollama is exempt from
+this OpenAI-specific tokenizer, which is not Qwen's encoding.
+
+Checks run before reserving any budget. Oversized prompts are rejected with a
+specific shorten-your-input message, never silently truncated. The byte limit,
+600 completion-token cap and global lifetime reservations still apply. No exact
+provider billing-token claim or unlimited reasoning allowance is introduced.
+
+Local verification: 179 ExUnit tests passed, including concurrent final-slot
+reservations, retained failed-call reservations, missing accounting, expired
+price approval, prompt overflow, published tokenizer reference counts and the
+paused-coach LiveView flow. Explicit formatting and warnings-as-errors compilation
+passed. No paid model requests were sent.
