@@ -1,5 +1,9 @@
 # Coach evaluation — December 4, 2026
 
+December 5 additions: [teaching-focused local comparison](local-model-comparison.md)
+and [staged whole-project curriculum generation](staged-curriculum.md), including
+real synthetic output, persistence verification and remaining instructional flaws.
+
 Codex implemented two explicit actions after the owner requested a more useful
 coach: learning-order changes and practical guidance. The latter adapts one
 unfinished exercise into two or three steps with completion evidence. Proposals

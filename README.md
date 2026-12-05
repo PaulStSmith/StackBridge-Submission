@@ -56,6 +56,10 @@ The Elixir goal now uses one [support-ticket project](docs/core-walkthrough.md),
 
 New accounts complete `/onboarding` before building a path, with an explicit starting-fresh option. Returning learners can review their saved starting point without re-entering skills. Each curated project goal groups requirements into deliverables with observable evidence. New default paths introduce tests with the domain milestone; accepted orders remain intact. Save draft project evidence anytime, then explicitly confirm once its relevant skills are covered or completed. Evidence and skills survive goal changes; reopening a required skill reopens readiness without deleting evidence. This is learner self-assessment, not code grading or certification. See [onboarding and milestones](docs/onboarding-milestones.md).
 
+### Generate a complete project curriculum
+
+Choose **Design my curriculum** on My path. Confirm a destination and observable requirements, review generated milestones, develop their lessons and explicitly accept the full plan. Lessons include actions, checks, a bridge from your existing knowledge and reviewed resource links, with independent notes/evidence and progress. Existing skill completion and notebooks stay intact; replaced curricula remain archived. See [staged curriculum generation](docs/staged-curriculum.md) for setup, the real C# → Elixir run and the model's remaining teaching limitations.
+
 ### LLM coach
 
 The default endpoint is local Ollama at `http://localhost:11434/v1/chat/completions`, using **Qwen2.5 7B Instruct**. Install/run Ollama and download the model, or point the service at an existing provider supporting JSON-schema outputs. No paid account is required for local inference.

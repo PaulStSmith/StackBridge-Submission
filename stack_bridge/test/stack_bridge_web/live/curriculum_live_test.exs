@@ -1,0 +1,113 @@
+defmodule StackBridgeWeb.CurriculumLiveTest do
+  use StackBridgeWeb.ConnCase
+  import Phoenix.LiveViewTest
+  alias StackBridge.Learning
+  alias StackBridge.Test.CurriculumFixture, as: Fixture
+  setup :register_and_log_in_user
+
+  setup do
+    Application.put_env(:stack_bridge, :curriculum_client, Fixture)
+    # Restore inference selection after each test, including assertion failures.
+    on_exit(fn -> Application.delete_env(:stack_bridge, :curriculum_client) end)
+    :ok
+  end
+
+  test "brief, milestones, lessons, acceptance and notebook survive reload without changing original work",
+       %{conn: conn, scope: scope} do
+    {:ok, profile} =
+      Learning.save_profile(scope, Learning.get_profile(scope), %{
+        experience: "C# with xUnit and EF Core"
+      })
+
+    {:ok, profile} = Learning.toggle_step(scope, profile, "functional")
+    {:ok, _} = Learning.save_study(scope, profile, "elixir", %{"notes" => "Keep this notebook"})
+    {:ok, view, _} = live(conn, ~p"/curriculum")
+    view |> form("#curriculum-brief", brief: Fixture.attrs()) |> render_submit()
+    render_async(view)
+    assert has_element?(view, "#curriculum-draft", "Deliver behavior 1")
+    refute has_element?(view, "#accept-curriculum")
+    assert Learning.get_profile(scope).curricula == %{}
+
+    for _ <- 1..3 do
+      view |> element("#expand-curriculum") |> render_click()
+      render_async(view)
+    end
+
+    assert has_element?(view, "#accept-curriculum")
+    assert Learning.get_profile(scope).curricula == %{}
+    view |> element("#accept-curriculum") |> render_click()
+    assert has_element?(view, "#accepted-curriculum", "Build an Elixir ticket tracker")
+    profile = Learning.get_profile(scope)
+    [lesson | _] = StackBridge.Learning.Curriculum.lessons(profile.curricula[profile.goal])
+
+    view
+    |> form("#lesson-form-#{lesson["key"]}",
+      lesson: %{
+        notes: "I wrote tagged-result tests",
+        evidence: "Success and failure cases pass",
+        complete: "true"
+      }
+    )
+    |> render_submit()
+
+    {:ok, reloaded, _} = live(conn, ~p"/curriculum")
+    assert has_element?(reloaded, "textarea", "I wrote tagged-result tests")
+    assert Learning.get_profile(scope).completed == ["functional"]
+    assert Learning.get_profile(scope).study_records["elixir"]["notes"] == "Keep this notebook"
+    assert Learning.get_profile(scope).curriculum_records[lesson["key"]]["complete"]
+  end
+
+  test "failure and concurrent notebook edits cannot replace saved plans", %{
+    conn: conn,
+    scope: scope
+  } do
+    {:ok, profile} = Learning.save_profile(scope, Learning.get_profile(scope), %{})
+    {:ok, profile} = Learning.accept_curriculum(scope, profile, Fixture.complete(profile))
+    {:ok, view, _} = live(conn, ~p"/curriculum")
+    Application.put_env(:stack_bridge, :curriculum_client, StackBridge.Test.FailureCurriculum)
+    view |> form("#curriculum-brief", brief: Fixture.attrs()) |> render_submit()
+    render_async(view)
+    assert has_element?(view, "#curriculum-error")
+    assert Learning.get_profile(scope).curricula == profile.curricula
+
+    Application.put_env(:stack_bridge, :curriculum_client, Fixture)
+    view |> form("#curriculum-brief", brief: Fixture.attrs()) |> render_submit()
+    render_async(view)
+
+    for _ <- 1..3 do
+      view |> element("#expand-curriculum") |> render_click()
+      render_async(view)
+    end
+
+    {:ok, _} =
+      Learning.save_study(scope, Learning.get_profile(scope), "elixir", %{
+        "notes" => "Saved in another tab"
+      })
+
+    view |> element("#accept-curriculum") |> render_click()
+    assert has_element?(view, "#curriculum-error", "workspace changed")
+    assert Learning.get_profile(scope).curricula == profile.curricula
+    assert Learning.get_profile(scope).study_records["elixir"]["notes"] == "Saved in another tab"
+  end
+
+  test "failed expansion retains a reviewed outline and can be retried explicitly", %{
+    conn: conn,
+    scope: scope
+  } do
+    {:ok, _} = Learning.save_profile(scope, Learning.get_profile(scope), %{})
+    {:ok, view, _} = live(conn, ~p"/curriculum")
+    view |> form("#curriculum-brief", brief: Fixture.attrs()) |> render_submit()
+    render_async(view)
+    Application.put_env(:stack_bridge, :curriculum_client, StackBridge.Test.FailureCurriculum)
+    view |> element("#expand-curriculum") |> render_click()
+    render_async(view)
+    assert has_element?(view, "#curriculum-draft", "0 / 3 milestones developed")
+    assert has_element?(view, "#curriculum-error")
+    assert Learning.get_profile(scope).curricula == %{}
+    Application.put_env(:stack_bridge, :curriculum_client, Fixture)
+    view |> element("#expand-curriculum") |> render_click()
+    render_async(view)
+    assert has_element?(view, "#curriculum-draft", "1 / 3 milestones developed")
+    refute has_element?(view, "#curriculum-error")
+  end
+end

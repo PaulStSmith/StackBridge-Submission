@@ -1,0 +1,218 @@
+{
+  "curriculum": {
+    "brief": {
+      "constraints": "Local-only synthetic project; free English resources; no authentication, email, billing or distributed services.",
+      "destination": "Rebuild a small C# support-ticket tracker in Elixir with SQLite and LiveView.",
+      "requirements": [
+        {
+          "id": "r1",
+          "text": "Trim titles; accept 1–120 characters; reject blanks and 121 characters; new tickets start open."
+        },
+        {
+          "id": "r2",
+          "text": "Closing returns a closed copy and leaves the original unchanged; repeated close returns {:error, :already_closed}."
+        },
+        {
+          "id": "r3",
+          "text": "List only open tickets; persist closed status after restarting; reject forged status input."
+        }
+      ]
+    },
+    "goal": "elixir_web",
+    "lessons": {
+      "m1": [
+        {
+          "actions": [
+            "Use Elixir string functions to check length",
+            "Return :ok or :error based on title validity",
+            "Ensure new tickets default to open status"
+          ],
+          "bridge": "C# mutation vs Elixir immutability: return new values, not modify state",
+          "checks": [
+            "Title length 1–120: :ok; else :error",
+            "Blank title: :error",
+            "Non-string input: :error"
+          ],
+          "minutes": 15,
+          "objective": "Ensure titles are 1–120 chars, reject blanks, new tickets start open",
+          "requirement_ids": [
+            "r1"
+          ],
+          "skill_id": "functional",
+          "title": "Validate ticket title rules"
+        }
+      ],
+      "m2": [
+        {
+          "actions": [
+            "Define close/1 that returns new ticket or {:error, :already_closed} if closed",
+            "Use pattern matching to check ticket status before closing",
+            "Ensure function does not mutate input ticket"
+          ],
+          "bridge": "C# mutation vs Elixir immutability: close returns new ticket or error, not mutated state",
+          "checks": [
+            "Closed ticket has status closed and returns new value",
+            "Repeated close returns {:error, :already_closed}",
+            "Function does not alter input ticket (failure: modifies state)"
+          ],
+          "minutes": 15,
+          "objective": "Return closed ticket or error tuple based on state",
+          "requirement_ids": [
+            "r2"
+          ],
+          "skill_id": "functional",
+          "title": "Close ticket and handle errors"
+        }
+      ],
+      "m3": [
+        {
+          "actions": [
+            "Filter tickets with status != closed using Ecto queries.",
+            "Use changesets to validate and cast status inputs, rejecting forged values.",
+            "Persist closed status with Repo.insert/updates to ensure it survives restarts."
+          ],
+          "bridge": "Use Ecto changesets to validate and cast status, then persist with Repo.insert/updates.",
+          "checks": [
+            "Verify tickets are listed only if status is open; failure: includes closed tickets.",
+            "Confirm closed status remains after app restart; failure: status reverts to open.",
+            "Ensure forged status inputs (e.g., 'pending') are rejected; failure: accepts invalid status."
+          ],
+          "minutes": 25,
+          "objective": "Return list of open tickets with closed status preserved across restarts.",
+          "requirement_ids": [
+            "r3"
+          ],
+          "skill_id": "ecto",
+          "title": "List open tickets with persisted status"
+        }
+      ],
+      "m4": [
+        {
+          "actions": [
+            "Create a schema with title and status fields, using Ecto's changesets to validate title length.",
+            "Implement a function to close a ticket, returning a closed copy or error if already closed.",
+            "Ensure closed status persists across restarts by storing it in SQLite."
+          ],
+          "bridge": "Ecto schemas define data shape; use changesets to validate title length and status, mirroring EF Core's validation but with immutable returns.",
+          "checks": [
+            "Verify title is 1–120 characters and non-empty; reject invalid lengths.",
+            "Confirm closing returns a closed ticket or {:error, :already_closed} if already closed.",
+            "Check closed status remains after restarting the app; reject forged status inputs."
+          ],
+          "minutes": 30,
+          "objective": "Define a ticket schema with title and status fields, enforcing title length and status immutability.",
+          "requirement_ids": [
+            "r1",
+            "r3"
+          ],
+          "skill_id": "ecto",
+          "title": "Build ticket model with Ecto"
+        }
+      ],
+      "m5": [
+        {
+          "actions": [
+            "Create a LiveView component to render open tickets and a close button.",
+            "Implement a close function that returns a new ticket with status closed.",
+            "Use Ecto to persist closed status and reject invalid status inputs."
+          ],
+          "bridge": "Use Ecto changesets to validate and cast title length, mirroring EF Core's input validation but with immutable returns.",
+          "checks": [
+            "Verify titles are trimmed and within 1–120 characters; reject blanks and 121+.",
+            "Confirm closing returns a closed copy and leaves original unchanged; repeated close returns error.",
+            "Ensure only open tickets are listed and closed status persists after restart; reject forged status inputs."
+          ],
+          "minutes": 30,
+          "objective": "Display open tickets and handle close actions with immutable state updates.",
+          "requirement_ids": [
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "skill_id": "phoenix",
+          "title": "Implement LiveView ticket tracker"
+        }
+      ]
+    },
+    "outline": {
+      "milestones": [
+        {
+          "depends_on": [],
+          "id": "m1",
+          "outcome": "Function returns :ok or :error based on title length and content",
+          "requirement_ids": [
+            "r1"
+          ],
+          "skill_ids": [
+            "functional"
+          ],
+          "title": "Validate ticket title rules"
+        },
+        {
+          "depends_on": [
+            "m1"
+          ],
+          "id": "m2",
+          "outcome": "Function returns closed ticket or error tuple based on state",
+          "requirement_ids": [
+            "r2"
+          ],
+          "skill_ids": [
+            "functional"
+          ],
+          "title": "Close ticket and handle errors"
+        },
+        {
+          "depends_on": [
+            "m2"
+          ],
+          "id": "m3",
+          "outcome": "Function returns list of open tickets with closed status preserved",
+          "requirement_ids": [
+            "r3"
+          ],
+          "skill_ids": [
+            "ecto",
+            "exunit"
+          ],
+          "title": "List open tickets with persisted status"
+        },
+        {
+          "depends_on": [
+            "m3"
+          ],
+          "id": "m4",
+          "outcome": "Schema defines ticket structure with status and title fields",
+          "requirement_ids": [
+            "r1",
+            "r3"
+          ],
+          "skill_ids": [
+            "ecto"
+          ],
+          "title": "Build ticket model with Ecto"
+        },
+        {
+          "depends_on": [
+            "m4"
+          ],
+          "id": "m5",
+          "outcome": "LiveView displays open tickets and handles close actions",
+          "requirement_ids": [
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "skill_ids": [
+            "phoenix"
+          ],
+          "title": "Implement LiveView ticket tracker"
+        }
+      ]
+    },
+    "version": 3
+  },
+  "model": "qwen3:8b",
+  "elapsed_ms": 32259,
+  "persistence_verified_and_rolled_back": true
+}

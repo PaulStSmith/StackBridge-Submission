@@ -22,6 +22,10 @@ defmodule StackBridge.Learning.Profile do
     field :study_records, :map, default: %{}
     # Only the accepted-coaching boundary writes this map; profile forms cannot.
     field :coach_tasks, :map, default: %{}
+    # Only explicit curriculum acceptance and lesson evidence writes populate
+    # these maps. Existing skill completion and notebooks have independent IDs.
+    field :curricula, :map, default: %{}
+    field :curriculum_records, :map, default: %{}
     timestamps(type: :utc_datetime)
   end
 

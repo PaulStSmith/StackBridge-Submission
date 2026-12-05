@@ -2,6 +2,46 @@ defmodule StackBridge.Coach do
   @moduledoc "Bounded coaching proposals: ordering and practical exercises, always accepted explicitly."
   alias StackBridge.Learning.Planner
 
+  @doc "Sends one bounded structured generation request through the existing spend/provider gate."
+  def generate(messages, schema, options \\ []) do
+    config = Application.get_env(:stack_bridge, :coach, [])
+
+    payload = %{
+      model: Keyword.get(config, :model, "qwen2.5:7b-instruct"),
+      temperature: 0,
+      max_tokens: 600,
+      response_format: %{
+        type: "json_schema",
+        json_schema: %{name: "curriculum_stage", strict: true, schema: schema}
+      },
+      messages: messages
+    }
+
+    payload =
+      if config[:reasoning_effort] in [nil, ""],
+        do: payload,
+        else: Map.put(payload, :reasoning_effort, config[:reasoning_effort])
+
+    with {:ok, body} <-
+           StackBridge.Coach.Budget.run(
+             payload,
+             config,
+             Keyword.get(options, :transport, &request/2)
+           ),
+         {:ok, value} <- decode(body) do
+      {:ok, value}
+    else
+      {:error, reason}
+      when reason in [:input_too_large, :budget_exhausted, :budget_unavailable] ->
+        {:error, reason}
+
+      _ ->
+        {:error, :unavailable}
+    end
+  rescue
+    _ -> {:error, :unavailable}
+  end
+
   @doc """
   Requests a versioned, validated coaching proposal from the configured model.
 

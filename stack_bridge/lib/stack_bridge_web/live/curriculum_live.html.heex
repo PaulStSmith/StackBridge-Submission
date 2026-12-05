@@ -1,0 +1,219 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <nav aria-label="Breadcrumb" class="mb-6">
+    <.link navigate={~p"/"}>My path</.link> / Curriculum
+  </nav>
+  <section class="panel space-y-5 p-6 mb-6">
+    <span class="eyebrow">FROM WHAT YOU KNOW TO WHAT YOU CAN BUILD</span>
+    <h1>Build your curriculum</h1>
+    <p>
+      Confirm your destination, review milestones, develop lessons, then accept the complete plan.
+    </p>
+    <p class="helper">
+      Drafts stay in this browser session until accepted. Reloading discards the draft, while your accepted curriculum and saved notebooks remain.
+    </p>
+    <p class="helper">
+      Starting point: {@profile.experience}. Daily time: {@profile.daily_minutes} minutes. Your saved skills are reused; they are self-reported, not verified mastery.
+    </p>
+    <details id="curriculum-designer" open={!@accepted || @draft != nil}>
+      <summary class="font-semibold mb-4">
+        {if @accepted, do: "Design a replacement curriculum", else: "Confirm your starting brief"}
+      </summary>
+      <.form for={@brief_form} id="curriculum-brief" phx-submit="outline" class="space-y-4">
+        <.input
+          field={@brief_form[:destination]}
+          label="What do you want to be able to build?"
+          type="textarea"
+          required
+          maxlength="300"
+          class="sb-input"
+        />
+        <.input
+          field={@brief_form[:requirements]}
+          label="What must it do? One observable requirement per line"
+          type="textarea"
+          required
+          maxlength="1500"
+          class="sb-input"
+        />
+        <.input
+          field={@brief_form[:constraints]}
+          label="Constraints and boundaries"
+          type="textarea"
+          maxlength="600"
+          class="sb-input"
+        />
+        <p class="helper">
+          Choose the matching technology goal on My path first. The model receives this brief, your declared experience/skills and reviewed resource labels. Your notebooks and saved evidence are excluded.
+        </p>
+        <button id="generate-curriculum" class="primary-button" disabled={@busy}>Confirm brief &amp; propose milestones</button>
+      </.form>
+    </details>
+    <p :if={@busy} id="curriculum-loading" role="status">
+      Developing this stage… Your accepted plan remains available below.
+    </p>
+    <p :if={@error} id="curriculum-error" role="alert">{@error}</p>
+  </section>
+
+  <section
+    :if={@draft && @draft["outline"]}
+    id="curriculum-draft"
+    class="panel space-y-5 p-6 mb-6"
+  >
+    <span class="eyebrow">PROPOSAL · NOT APPLIED</span>
+    <h2 class="text-2xl font-semibold">Review your milestones and lessons</h2>
+    <p>
+      Reference coverage and dependency order are checked automatically. You must review technical accuracy, missing behaviors and whether the work is achievable. The model does not grade your work.
+    </p>
+    <article :for={m <- @draft["outline"]["milestones"]} class="space-y-3 border-t pt-4">
+      <h3 class="text-lg font-semibold">{m["title"]}</h3><p>{m["outcome"]}</p>
+      <p class="helper">
+        Builds on: {if m["depends_on"] == [],
+          do: "Your starting point",
+          else: dependencies(@draft, m)}
+      </p>
+      <p class="helper">Proposes to cover: {requirements(@draft, m["requirement_ids"])}</p>
+      <article :for={lesson <- Map.get(@draft["lessons"], m["id"], [])} class="space-y-2 pl-4">
+        <h4>{lesson["title"]} · {lesson["minutes"]} min</h4><p>{lesson["objective"]}</p>
+        <p><strong>From what you know:</strong> {lesson["bridge"]}</p>
+        <ol class="list-decimal pl-5">
+          <li :for={action <- lesson["actions"]}>{action}</li>
+        </ol>
+        <p><strong>Demonstrate:</strong></p><ul class="list-disc pl-5">
+          <li :for={check <- lesson["checks"]}>{check}</li>
+        </ul>
+        <a
+          href={Resources.for_skill(lesson["skill_id"]).url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >{Resources.for_skill(lesson["skill_id"]).title}</a>
+      </article>
+    </article>
+    <p>
+      {Curriculum.summary(@draft).expanded} / {Curriculum.summary(@draft).total} milestones developed.
+    </p>
+    <button
+      :if={!Curriculum.summary(@draft).complete?}
+      id="expand-curriculum"
+      phx-click="expand"
+      disabled={@busy}
+      class="primary-button"
+    >Review &amp; develop next milestone</button>
+    <button
+      :if={Curriculum.summary(@draft).complete?}
+      id="accept-curriculum"
+      phx-click="accept"
+      disabled={@busy}
+      class="primary-button"
+    >Accept this curriculum</button>
+    <button phx-click="discard" disabled={@busy} class="secondary-button">Keep my current plan</button>
+  </section>
+
+  <section :if={@accepted} id="accepted-curriculum" class="panel space-y-5 p-6 mb-6">
+    <span class="eyebrow">YOUR ACCEPTED CURRICULUM</span>
+    <h2 class="text-2xl font-semibold">{@accepted["brief"]["destination"]}</h2>
+    <p class="helper">
+      Keep the original project requirements below as your completion contract. Review generated lesson suggestions for omissions and technical mistakes.
+    </p>
+    <p id="curriculum-progress">
+      {progress(@profile, @accepted_lessons).done} / {length(@accepted_lessons)} lessons demonstrated · {progress(
+        @profile,
+        @accepted_lessons
+      ).minutes} minutes remaining · about {progress(@profile, @accepted_lessons).sessions} daily sessions.
+    </p>
+    <p :if={progress(@profile, @accepted_lessons).next} id="curriculum-next">
+      Next suggested lesson: {progress(@profile, @accepted_lessons).next["title"]}
+    </p>
+    <p>
+      Estimated effort: {Enum.sum(Enum.map(@accepted_lessons, & &1["minutes"]))} minutes. Estimates are model suggestions. Completion is your assessment backed by evidence.
+    </p>
+    <ul class="list-disc pl-5">
+      <li :for={r <- @accepted["brief"]["requirements"]}>{r["text"]}</li>
+    </ul>
+    <article
+      :for={lesson <- @accepted_lessons}
+      id={"curriculum-lesson-#{lesson["key"]}"}
+      class="space-y-3 border-t pt-4"
+    >
+      <span class="eyebrow">{lesson["milestone"]}</span><h3 class="text-lg font-semibold">
+        {lesson["title"]}
+      </h3>
+      <p :if={record(@profile, lesson["key"])["complete"]} class="helper">
+        Demonstrated · evidence saved
+      </p>
+      <p>{lesson["objective"]}</p><p><strong>Your bridge:</strong> {lesson["bridge"]}</p>
+      <p class="helper">
+        Related skill: {Catalog.skill(lesson["skill_id"])["name"]}{if lesson["skill_id"] in @profile.completed,
+          do: " · previously completed on your skill path; this lesson has its own evidence",
+          else: ""}
+      </p>
+      <ol class="list-decimal pl-5">
+        <li :for={action <- lesson["actions"]}>{action}</li>
+      </ol>
+      <ul class="list-disc pl-5">
+        <li :for={check <- lesson["checks"]}>{check}</li>
+      </ul>
+      <a
+        href={Resources.for_skill(lesson["skill_id"]).url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="secondary-button mr-3 mb-2"
+      >Learn: {Resources.for_skill(lesson["skill_id"]).title}</a>
+      <.link navigate={~p"/learn/#{lesson["skill_id"]}"} class="secondary-button mb-2">Open existing skill notebook</.link>
+      <.form
+        for={to_form(record(@profile, lesson["key"]), as: :lesson)}
+        id={"lesson-form-#{lesson["key"]}"}
+        phx-submit="save_lesson"
+        class="space-y-3"
+      >
+        <input type="hidden" name="key" value={lesson["key"]} />
+        <.input
+          name="lesson[notes]"
+          value={record(@profile, lesson["key"])["notes"]}
+          label="Lesson notebook"
+          type="textarea"
+          maxlength="10000"
+          class="sb-input"
+        />
+        <.input
+          name="lesson[evidence]"
+          value={record(@profile, lesson["key"])["evidence"]}
+          label="Evidence: what did you build and check?"
+          type="textarea"
+          maxlength="2000"
+          class="sb-input"
+        />
+        <input type="hidden" name="lesson[complete]" value="false" />
+        <label><input
+          type="checkbox"
+          name="lesson[complete]"
+          value="true"
+          checked={record(@profile, lesson["key"])["complete"]}
+        /> I demonstrated these checks.</label>
+        <button class="secondary-button">Save lesson notebook</button>
+      </.form>
+    </article>
+  </section>
+  <details :if={@history != []} id="curriculum-history" class="panel p-6">
+    <summary>Previous curricula and retained notebooks</summary>
+    <section :for={{_key, curriculum} <- @history} class="space-y-3 mt-4">
+      <h2>{curriculum["brief"]["destination"]}</h2>
+      <article :for={lesson <- Curriculum.lessons(curriculum)}>
+        <h3>{lesson["title"]}</h3><p>{lesson["objective"]}</p>
+        <p>{lesson["bridge"]}</p>
+        <ol class="list-decimal pl-5">
+          <li :for={action <- lesson["actions"]}>{action}</li>
+        </ol>
+        <ul class="list-disc pl-5">
+          <li :for={check <- lesson["checks"]}>{check}</li>
+        </ul>
+        <p class="whitespace-pre-wrap">{record(@profile, lesson["key"])["notes"]}</p>
+        <p class="whitespace-pre-wrap">{record(@profile, lesson["key"])["evidence"]}</p>
+        <p>
+          {if record(@profile, lesson["key"])["complete"],
+            do: "Previously demonstrated",
+            else: "Not confirmed"}
+        </p>
+      </article>
+    </section>
+  </details>
+</Layouts.app>

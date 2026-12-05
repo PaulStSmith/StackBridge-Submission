@@ -100,7 +100,22 @@
           <span class="eyebrow">YOUR LEARNING PATH</span><h2>{@goal_name}</h2>
         </div><span class="status-pill">{if @saved?, do: "Saved to your account", else: "Preview"}</span>
       </div>
+      <section class="panel p-6 space-y-3" id="curriculum-entry">
+        <span class="eyebrow">PLAN FROM YOUR STARTING POINT TO YOUR DESTINATION</span>
+        <h2>Build a complete project curriculum</h2>
+        <p>
+          Define what you want to build. Review generated milestones, lessons, exercises and checks before accepting. Your existing progress and notebooks stay available.
+        </p>
+        <.link navigate={~p"/curriculum"} class="primary-button">{if @profile.curricula[
+                                                                       @profile.goal
+                                                                     ],
+                                                                     do: "Open my curriculum",
+                                                                     else: "Design my curriculum"}</.link>
+      </section>
 
+      <p :if={@profile.curricula[@profile.goal]} class="helper">
+        Your generated curriculum has its own lesson progress. The skill foundation and original notebooks below remain available and unchanged.
+      </p>
       <section :if={@plan.project} id="project-brief" class="panel project-milestones">
         <span class="eyebrow">ONE PROJECT, FROM FIRST FUNCTION TO SAVED DATA</span>
         <h2>{@plan.project.name}</h2><p>{@plan.project.outcome}</p>

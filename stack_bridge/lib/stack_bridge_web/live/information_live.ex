@@ -86,7 +86,7 @@ defmodule StackBridgeWeb.InformationLive do
           </p>
 
           <p>
-            If you explicitly ask the coach for a proposal, your experience, up to twenty declared skills, request, goal and path details are sent to the configured model service. Proposals may personalize an unfinished exercise into smaller practice steps. Notebook notes and evidence, and project milestone evidence, are excluded. A proposal changes your path only after you accept it. External course links take you to providers with their own privacy policies.
+            If you explicitly ask the coach for a proposal, your experience, up to twenty declared skills, request, goal and path details are sent to the configured model service. Proposals may personalize an unfinished exercise into smaller practice steps. When you generate a curriculum, its confirmed destination, requirements, constraints, resource labels and proposed milestones are also sent in separate stages. Notebook notes and evidence, curriculum lesson notes/evidence, and project milestone evidence are excluded. A proposal changes your path only after you accept it. Previous curricula and their notebooks remain retained when you accept a replacement. External course links take you to providers with their own privacy policies.
           </p>
 
           <h2 class="text-xl font-bold">Storage, transfers and retention</h2>

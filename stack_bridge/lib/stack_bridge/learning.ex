@@ -221,7 +221,69 @@ defmodule StackBridge.Learning do
   # Deny anonymous or forged ownership before inspecting proposed task changes.
   def apply_coaching(_, _, _), do: {:error, :unauthorized}
 
-  # Insert a new workspace or update it with optimistic locking. Surface stale writes as changeset errors rather than overwriting newer work.
+  @doc "Accepts a fully reviewed generated curriculum without changing existing learning records."
+  def accept_curriculum(
+        %Scope{user: %User{id: owner}} = scope,
+        %Profile{user_id: owner} = profile,
+        draft
+      )
+      when not is_nil(owner) do
+    with {:ok, reviewed} <- StackBridge.Learning.Curriculum.review(profile, draft) do
+      curricula = profile.curricula
+      previous = curricula[profile.goal]
+
+      # Archive the old lesson text as well as its notes, so evidence never loses
+      # its context when a different curriculum is accepted for the same goal.
+      curricula =
+        if previous && Map.delete(previous, "version") != Map.delete(reviewed, "version") do
+          hash = StackBridge.Learning.Curriculum.fingerprint(Map.delete(previous, "version"))
+
+          Map.put(curricula, profile.goal <> ":" <> hash, previous)
+        else
+          curricula
+        end
+
+      profile
+      |> change(curricula: Map.put(curricula, profile.goal, reviewed))
+      |> persist(scope)
+    end
+  end
+
+  # Deny cross-account draft acceptance before looking at generated text.
+  def accept_curriculum(_, _, _), do: {:error, :unauthorized}
+
+  @doc "Saves generated-lesson notes/evidence independently of existing skill completion and notebooks."
+  def save_curriculum_lesson(
+        %Scope{user: %User{id: owner}} = scope,
+        %Profile{user_id: owner} = profile,
+        key,
+        attrs
+      )
+      when not is_nil(owner) do
+    curriculum = profile.curricula[profile.goal]
+
+    with true <- curriculum != nil,
+         lessons <- StackBridge.Learning.Curriculum.lessons(curriculum),
+         lesson when not is_nil(lesson) <- Enum.find(lessons, &(&1["key"] == key)),
+         {:ok, record} <- StackBridge.Learning.Study.validate(attrs),
+         true <- Map.get(attrs, "complete", "false") in ["true", "false"],
+         complete? = attrs["complete"] == "true",
+         true <- not complete? or String.trim(record["evidence"]) != "" do
+      record = Map.put(record, "complete", complete?)
+
+      profile
+      |> change(curriculum_records: Map.put(profile.curriculum_records, key, record))
+      |> persist(scope)
+    else
+      _ -> {:error, :invalid_lesson_record}
+    end
+  end
+
+  # No anonymous or forged-owner notebook writes.
+  def save_curriculum_lesson(_, _, _, _), do: {:error, :unauthorized}
+
+  # Insert or update only the authenticated row with optimistic locking; unrelated
+  # progress maps are deliberately absent from curriculum changesets.
   defp persist(changeset, scope) do
     # Ownership is also part of SQL UPDATE's WHERE clause. A forged struct with
     # another row ID cannot bypass isolation merely by changing its user_id field.
