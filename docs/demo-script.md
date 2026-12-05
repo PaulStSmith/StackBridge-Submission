@@ -10,7 +10,7 @@ into the hackathon video.
 The main curriculum flow was exercised in Edge with real Codex generation;
 [verification](verification.md) records what passed. Optional branches below are
 a presenter runbook, not a claim that every branch was rehearsed in that session.
-No recording or narration audio has been made.
+A narrated short cut is now recorded; see [recorded demo](demo-recording.md). The full optional tour remains a presenter runbook.
 
 ## Before presenting
 
@@ -422,7 +422,7 @@ to the working port-4000 app afterward. No account login or secret is revoked.
 > my accepted curriculum and saved work. I can keep studying and retry explicitly
 > once the backend is available.
 
-**Check:** This exact browser fault-injection scene still needs rehearsal. Existing
+**Check:** This browser fault-injection scene was captured in the [recorded cut](demo-recording.md). Existing
 automated failure tests are documented separately. A missing CLI is one example;
 timeout, nonzero exit and malformed proposals also have recoverable handling.
 

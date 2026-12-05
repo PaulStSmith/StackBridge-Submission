@@ -1,6 +1,6 @@
 # StackBridge: three-minute submission cut
 
-This is a **planned cut, not a timed finished video**. Use the
+This cue sheet is a retake plan. A **2:56.72 local export is now complete**; see [recording verification](demo-recording.md). Use the
 [complete presenter walkthrough](demo-script.md) for the full product tour.
 The latest real Codex browser run took about 45 seconds of model waiting, but
 latency and milestone count vary. Target 2:58; verify the exported recording is
@@ -27,7 +27,7 @@ strictly within the three-minute limit. Keep the complete product tour separate.
 
 ## Prepare the controlled failure scene
 
-This scene is planned; it was not part of the successful browser rehearsal.
+This scene was subsequently captured in the recorded cut. The setup below is retained for retakes.
 In a **separate ordinary terminal**, from the repository root:
 
 ```powershell
@@ -96,10 +96,10 @@ project, and the proposed curriculum is not a complete programming course.
 
 ## Narration timing and pronunciation
 
-The clean text contains 307 whitespace-delimited words. At 140 words/minute
-that is about 132 seconds of speech, before synthesized pauses. Speech
+The clean text contains 362 whitespace-delimited words. At 140 words/minute
+that is about 155 seconds of speech, before synthesized pauses. Speech
 and model waiting overlap; the actual voice, clicks, scrolling and waits still
-need a timed rehearsal. No TTS audio duration or final video duration is claimed.
+need a timed rehearsal. The recorded export and measured media durations are documented separately in the recording verification.
 
 Pronounce C sharp, ex unit, E F Core, Ecto, Phoenix LiveView and S Q Lite
 consistently. Audition Elixir and Proxify in the selected voice. Finish below

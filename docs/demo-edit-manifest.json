@@ -1,0 +1,167 @@
+{
+  "sections": [
+    {
+      "name": "intro",
+      "source_intervals": [
+        [
+          0.0,
+          7.5
+        ]
+      ],
+      "target_seconds": 11.0,
+      "file": "scene-intro.mp4",
+      "narration_source": [
+        0.0,
+        10.9
+      ],
+      "output_start": 0
+    },
+    {
+      "name": "profile",
+      "source_intervals": [
+        [
+          7.5,
+          27.1
+        ]
+      ],
+      "target_seconds": 20.0,
+      "file": "scene-profile.mp4",
+      "narration_source": [
+        10.9,
+        29.85
+      ],
+      "output_start": 11.0
+    },
+    {
+      "name": "requirements",
+      "source_intervals": [
+        [
+          27.1,
+          30.0
+        ],
+        [
+          43.0,
+          66.15
+        ]
+      ],
+      "target_seconds": 26.1,
+      "file": "scene-requirements.mp4",
+      "narration_source": [
+        29.85,
+        51.687
+      ],
+      "output_start": 31.0
+    },
+    {
+      "name": "brief",
+      "source_intervals": [
+        [
+          66.15,
+          79.52
+        ]
+      ],
+      "target_seconds": 13.4,
+      "file": "scene-brief.mp4",
+      "narration_source": [
+        51.687,
+        64.962
+      ],
+      "output_start": 57.1
+    },
+    {
+      "name": "generation",
+      "source_intervals": [
+        [
+          79.52,
+          91.58
+        ],
+        [
+          100.856,
+          112.25
+        ],
+        [
+          116.256,
+          126.4
+        ],
+        [
+          131.069,
+          142.7
+        ],
+        [
+          146.519,
+          159.8
+        ]
+      ],
+      "target_seconds": 58.6,
+      "file": "scene-generation.mp4",
+      "narration_source": [
+        64.962,
+        115.1
+      ],
+      "output_start": 70.5
+    },
+    {
+      "name": "acceptance",
+      "source_intervals": [
+        [
+          163.76,
+          169.76
+        ],
+        [
+          176.0,
+          182.5
+        ],
+        [
+          194.8,
+          201.8
+        ]
+      ],
+      "target_seconds": 19.6,
+      "file": "scene-acceptance.mp4",
+      "narration_source": [
+        115.1,
+        134.5
+      ],
+      "output_start": 129.1
+    },
+    {
+      "name": "failure",
+      "source_intervals": [
+        [
+          214.5,
+          230.5
+        ]
+      ],
+      "target_seconds": 16.0,
+      "file": "scene-failure.mp4",
+      "narration_source": [
+        134.5,
+        149.787
+      ],
+      "output_start": 148.7
+    },
+    {
+      "name": "closing",
+      "source_intervals": [
+        [
+          237.5,
+          249.5
+        ]
+      ],
+      "target_seconds": 12.0,
+      "file": "scene-closing.mp4",
+      "narration_source": [
+        149.787,
+        161.64
+      ],
+      "output_start": 164.7
+    }
+  ],
+  "total_seconds": 176.70000000000002,
+  "note": "Real app tab recording; idle gaps removed; no model call accelerated or fabricated.",
+  "narration_voice": "en-US-GuyNeural",
+  "narration_engine": "edge-tts 7.4.2",
+  "narration_words": 362,
+  "final_duration_target": 176.7,
+  "capture": "Awesome Screen Recorder, This Tab, Local, 720p; camera, microphone and tab sound disabled"
+}

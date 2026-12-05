@@ -90,6 +90,8 @@ saved-work preservation results remain those of the 203-test baseline above.
 
 ## Remaining submission work
 
-Record and host the screen-only demo under three minutes, showing the five core
-capabilities plus real model success and recoverable failure. Insert the demo URL
-and submit the prepared form. No completed recording or submission is claimed.
+The [narrated app-only export](demo-recording.md) is complete at 176.72 seconds.
+It shows the five core capabilities, real Codex stages and controlled provider
+failure with retained accepted work. Media decode/black-frame/audio checks passed.
+Review and host the local video, insert its viewer URL and submit the prepared
+form. No uploaded video or completed submission is claimed.

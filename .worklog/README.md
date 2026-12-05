@@ -42,7 +42,6 @@
 - **Agent's role:** Codex selected the native-CSS/cookie approach and incorporated the user's blue-accent correction before implementation. **Commits:** `7c25db1`.
 - **Looking back:** Browser checks confirmed blue light/dark palettes, saved overrides after reload, selection retained through a LiveView update, and System matching the current dark OS preference. Restored the temporary progress edit used for the update check. All 20 tests and the asset build pass.
 ### D7. Document every application function
-
 - **When:** day 1; **Area:** maintainability, agent setup
 - **Context:** The user requested in-code documentation for every function regardless of visibility, with extra explanation for intricate logic.
 - **Options considered:** Public API docs only; function-level documentation throughout application code, callbacks and helpers.
@@ -51,7 +50,6 @@
 - **Agent's role:** Codex applies the user's documentation preference and records it in project instructions for future changes. **Commits:** `e7a1c93`.
 - **Looking back:** Audited all 94 named Elixir function clauses for documentation, including private helpers and callbacks. Executable-syntax comparison confirms unchanged behavior across 22 edited Elixir files. All 20 tests, formatting, compilation and asset checks pass.
 ### D8. Close the editable-gap and replanning gaps
-
 - **When:** day 1; **Area:** requirements audit, planning, persistence
 - **Context:** The brief permits adding/removing learning requirements, but the UI only edited known proficiencies. Saving a time budget also discarded accepted ordering.
 - **Options considered:** Treat known-skill editing as sufficient; expose explicit goal-scoped additions/skips and reconcile accepted order on edits.
@@ -60,7 +58,6 @@
 - **Agent's role:** Codex identified both gaps during the requested official-brief audit and implements documented regression-tested fixes. **Commits:** `f3fa990`.
 - **Looking back:** Automated domain/UI regressions pass; isolated browser checks verified add, skip and restore. Preserved each goal's curated exercises and kept the customization disclosure open across edits. Narrow layout has no horizontal overflow.
 ### D9. Separate development from reviewed submission artifacts
-
 - **When:** day 1; **Area:** submission, privacy, reproducibility
 - **Context:** The checklist requires a public repo and agent evidence; the user also requested a private development repo.
 - **Options considered:** One public working repo; private development plus a reviewed public mirror with identical history.
@@ -69,7 +66,6 @@
 - **Agent's role:** The user requested both repository visibilities; Codex prepares the privacy-reviewed artifacts and repository checks. **Commits:** `f3fa990`.
 - **Looking back:** Sanitized evidence and preserved history published to both remotes at identical `b7a9523`; private/public visibility verified. Fresh Ubuntu CI passed in both repositories. Later documentation commits follow the same mirrored-history policy.
 ### D10. Isolate the submission demonstration
-
 - **When:** day 1; **Area:** demo, verification, local tooling
 - **Context:** The recording must show real functionality without altering an existing learner profile or exposing unrelated desktop content.
 - **Options considered:** Record the current workspace; run a separate loopback instance with a dedicated synthetic database.
@@ -78,7 +74,6 @@
 - **Agent's role:** Codex chooses isolation as part of the requested submission audit and prepares the demonstration artifacts. **Commits:** `f3fa990`.
 - **Looking back:** User requested a preview before recording and TTS narration. Live rehearsal took 1:11; real proposal first observed after 13.544 seconds. Saved a 2:40 cue plan and clean narration script; audio and recording remain pending. Failure was not part of this rehearsal. Native recording selection is not reliably accessible to automation.
 ### D11. Guide learning with attributed resources
-
 - **When:** day 1, before recording.
 - **Context/options:** User requested an active platform and common design. Considered hosting courses versus linking providers with a local study workspace.
 - **Choice:** Free English first, confirmed by user; 105 skill mappings with labeled formats, attribution and research dates. Shared Learn/Practice/Prove interface with persistent self-reported notebooks.
@@ -86,19 +81,16 @@
 - **Agent's role:** Codex researched sources, designed and implements the interface, validation and persistence under the user's expansion request.
 - **Looking back:** 34 tests pass; browser verified search, notes/flags after reload, explicit completion and both themes. Library/studio mobile widths have no overflow. Notebooks are excluded from coach prompts; completion and evidence save atomically. Previous demo narration needs revision.
 ### D12. Keep the library return path visible
-
 - **Context/options:** User could not return from Library through breadcrumbs. Considered adding a one-off link versus one shared accessible breadcrumb component.
 - **Choice:** Shared My path / Library / current skill trail, including a visible return link on Library itself; preserve header navigation.
 - **Agent's role:** Codex implements the user's navigation correction before account work, with the shared component documented in code.
 ### D13. Scope learning to authenticated accounts
-
 - **Context/options:** User requested sign-in, private progress and deployment preparation. Compared custom auth with Phoenix's maintained generator; local-only storage with hosted PostgreSQL.
 - **Choice:** Phoenix email-link auth with optional passwords after confirmation; scope every profile read/write to the authenticated owner. Preserve legacy unowned data without auto-claiming it. Use PostgreSQL in production, SQLite locally, SMTP delivery and a reproducible release.
 - **Trade-offs:** Cross-device use needs a deployed server, database and working email provider. Existing Ollama stays local until a reachable inference endpoint is configured. No paid service or public deployment is provisioned implicitly.
 - **Agent's role:** Codex implements the user's requested boundary, documents generated functions and verifies isolation, auth and deployment configuration. User reiterated all-function documentation.
 - **Looking back:** 151 tests pass, including scoped reads/writes, forged ownership, persistence, existing coach failures and path changes. Browser confirmed email registration, saved private notes/completion, anonymous isolation and recovery after sign-in. CI caught a SQLite-generated binary size unsupported by PostgreSQL; removed the modifier while retaining token validation. PostgreSQL tests pass; container boot then exposed Windows executable-bit loss, fixed explicitly in the Docker build. Format, compilation and assets pass; container verification is delegated to CI. No hosted availability is claimed.
 ### D14. Offer social sign-in without email-based merging
-
 - **Context/options:** User requested social login and explicitly included Microsoft alongside Google/GitHub. Compared custom OAuth parsing with Assent's maintained strategies.
 - **Choice:** Fixed provider allowlist, Req transport, PKCE/state and OIDC nonce validation; stable provider identities without stored access tokens. Link accounts only through a recent authenticated session. Unverified provider emails require email confirmation.
 - **Trade-offs:** Provider registration/credentials and final callback URLs are still required. Matching email alone cannot merge accounts; existing learners sign in first and explicitly connect a provider.
@@ -193,6 +185,8 @@
 - **Verification:** Checked remaining documentation references and local Markdown links; no application code changed, so runtime tests were not repeated for this documentation-only cleanup.
 ### D41. Separate the product tour from the demo
 - **Choice/agent:** Owner requested a complete step-by-step script with explanation of the main journey and every app component. Codex replaced the obsolete planner-only cues with a 23-scene presenter runbook, exact synthetic inputs, expected outcomes and spoken lines; separate three-minute cues and 307-word clean TTS input keep the submission focused. Alternative fitting every extension into three minutes sacrifices the core story. Labels were checked against templates, local documentation links verified, and measured browser facts separated from planned optional branches/failure injection; no audio, recording, runtime changes or new rehearsal is claimed. This documentation-only change does not repeat application tests.
+### D42. Record a local app-only narrated demo
+- **Choice/agent:** Owner requested the required three-minute presentation and confirmed TTS. Codex captured a new synthetic learner through the installed recorder's This Tab/Local mode after direct window capture returned black and automatic review rejected desktop capture for privacy risk. No rejection workaround or cloud upload was used. Chronological idle cuts and short holds retain real normal-speed Codex requests/results, explicit acceptance, notebook/progress reload and a deliberately unavailable backend with accepted work intact. Final H.264/AAC/subtitled 720p export is 176.72 seconds, with 362-word online TTS narration; full decode, black-frame/audio checks and contact-sheet inspection passed. Raw/generated media stay ignored; no personal/demo work changed. The failure server was stopped. Alternatives slides or fabricated model output do not demonstrate running capabilities; local review/hosting approval remains separate from submission. Details/hash/edit provenance: docs/demo-recording.md.
 ## Anything else
 
 - Official brief, taxonomy, stack tiers and original work-log template are retained in `starter-kit/`.

@@ -106,10 +106,11 @@ The coach receives experience, goal, request, time budget and current step names
 
 Implemented: three curated goals, the supplied taxonomy plus five explicit Elixir skills, editable learning requirements, proficiency gaps, estimated sessions, persisted progress, and asynchronous coach proposals.
 
-Email-link authentication supports optional passwords and configured Google, GitHub and Microsoft sign-in. Learning reads and writes enforce account ownership. Run locally with SQLite and the development mailbox; optional social sign-in is documented in [local social sign-in](docs/local-social-sign-in.md). Choose Ollama or the opt-in Codex CLI backend. Qwen2.5 7B Instruct is verified through real-model smoke checks and browser preview, acceptance and reload with completion preserved. Normal automated tests use explicit test doubles; run the opt-in check above for real inference. See `docs/verification.md` for evidence, `docs/submission-audit.md` for checklist status and `evidence/README.md` for the sanitized session export policy. The final screen recording and submission form remain to be completed; no hosted service is required.
+Email-link authentication supports optional passwords and configured Google, GitHub and Microsoft sign-in. Learning reads and writes enforce account ownership. Run locally with SQLite and the development mailbox; optional social sign-in is documented in [local social sign-in](docs/local-social-sign-in.md). Choose Ollama or the opt-in Codex CLI backend. Qwen2.5 7B Instruct is verified through real-model smoke checks and browser preview, acceptance and reload with completion preserved. Normal automated tests use explicit test doubles; run the opt-in check above for real inference. See `docs/verification.md` for evidence, `docs/submission-audit.md` for checklist status and `evidence/README.md` for the sanitized session export policy. The [local narrated demo](docs/demo-recording.md) is recorded; review, video hosting and submission remain pending; no hosted service is required.
 
 ## Challenge evidence
 
+- Recorded demo: [export verification and remaining delivery steps](docs/demo-recording.md).
 - Presenter guides: [complete product walkthrough](docs/demo-script.md), [three-minute demo cut](docs/demo-short-script.md) and [clean TTS narration](docs/demo-narration.txt).
 - Official requirements and skill graph: `starter-kit/`.
 - Decisions recorded as made: `.worklog/README.md`.
