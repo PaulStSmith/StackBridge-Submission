@@ -27,7 +27,7 @@ defmodule StackBridgeWeb.InformationLive do
           </p>
 
           <p>
-            Sign in by email, Google, GitHub or Microsoft to keep your path, progress and notebooks with your account across devices.
+            Sign in by email, Google, GitHub or Microsoft to keep your path, progress and notebooks with your account. The current app runs locally; using it across devices requires a separately configured self-hosted deployment.
           </p>
 
           <p>
@@ -45,7 +45,7 @@ defmodule StackBridgeWeb.InformationLive do
           <h1 class="text-3xl font-bold">Privacy notice</h1>
 
           <p>
-            Updated December 4, 2026. StackBridge is operated by ByteForge. Contact
+            Updated December 5, 2026. StackBridge is operated by ByteForge. Contact
             <a href="mailto:info@byteforge.biz">info@byteforge.biz</a>
             for privacy questions or account/data deletion requests.
           </p>
@@ -92,6 +92,15 @@ defmodule StackBridgeWeb.InformationLive do
           <h2 class="text-xl font-bold">Storage, transfers and retention</h2>
 
           <p>
+            Public information pages at byteforge.biz/stackbridge are static copies hosted on ByteForge's existing GitHub Pages site. Visiting those pages sends ordinary web request metadata to the hosting provider; they do not provide account sign-in, receive learning records or run the coach. The interactive app and its local database are separate from this public documentation site.
+            See <a
+              href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+              target="_blank"
+              rel="noopener noreferrer"
+            >GitHub's privacy statement</a>.
+          </p>
+
+          <p>
             In the default local setup, account and learning data are stored on the operator's machine, and model requests go to local Ollama. Browser requests use loopback HTTP; do not expose the development server publicly. An optional remote deployment or model endpoint changes where processing occurs and requires suitable transport security and an updated operator disclosure. External courses, optional Gravatar/social images and configured social authentication can contact their providers in other countries. During retirement, the former hosted learning records were preserved locally and in a Windows-user-encrypted backup; passwords, cloud sessions and social credentials were not imported. Providers may retain deleted-service backups or operational records under their own retention policies. No system can guarantee absolute security.
           </p>
 
@@ -116,7 +125,7 @@ defmodule StackBridgeWeb.InformationLive do
           <h1 class="text-3xl font-bold">Terms of use</h1>
 
           <p>
-            Updated December 4, 2026. StackBridge is an experimental learning service operated by ByteForge. Contact
+            Updated December 5, 2026. StackBridge is an experimental learning service operated by ByteForge. Contact
             <a href="mailto:info@byteforge.biz">info@byteforge.biz</a>
             with service questions.
           </p>
