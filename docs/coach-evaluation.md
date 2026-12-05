@@ -54,3 +54,17 @@ adaptations, action-mode separation, cross-account and stale acceptance,
 preserved notebooks/progress, goal/time changes, provider failure and budget
 concurrency. LiveView tests cover preview, acceptance and studio rendering.
 This verifies application invariants, not the correctness of every model answer.
+
+## Release verification
+
+Implementation `174edcf` passed public verify run
+[47460517642](https://github.com/PaulStSmith/StackBridge-Submission/actions/runs/47460517642):
+SQLite/PostgreSQL suites, browser assets, avatar/exporter checks and running
+production-container database readiness. Image publish run
+[47460537198](https://github.com/PaulStSmith/StackBridge-Submission/actions/runs/47460537198)
+succeeded. Azure's selected image was read back as
+`ghcr.io/paulstsmith/stackbridge:174edcf74d0e4f80f54874bca85ad4e4dbc6d537`.
+The live `/health` returned 204; `/privacy` returned 200 with this release's new
+East US 2 disclosure, confirming the new container was serving requests.
+The AI resource remained network-disabled. Hosted model success is still
+unverified; no production learner data was changed to manufacture a coach test.
