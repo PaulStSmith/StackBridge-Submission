@@ -1,0 +1,195 @@
+{
+  "model": "gpt-5.6-sol",
+  "codex_model": "gpt-5.6-sol",
+  "backend": "codex",
+  "elapsed_ms": 46115,
+  "curriculum": {
+    "brief": {
+      "constraints": "Local-only synthetic project; free English resources; no authentication, email, billing or distributed services.",
+      "destination": "Rebuild a small C# support-ticket tracker in Elixir with SQLite and LiveView.",
+      "requirements": [
+        {
+          "id": "r1",
+          "text": "Trim titles; accept 1–120 characters; reject blanks and 121 characters; new tickets start open."
+        },
+        {
+          "id": "r2",
+          "text": "Closing returns a closed copy and leaves the original unchanged; repeated close returns {:error, :already_closed}."
+        },
+        {
+          "id": "r3",
+          "text": "List only open tickets; persist closed status after restarting; reject forged status input."
+        }
+      ]
+    },
+    "goal": "elixir_web",
+    "lessons": {
+      "m1": [
+        {
+          "actions": [
+            "Define a ticket value whose constructor trims titles, accepts 1–120 characters, and always sets status to open.",
+            "Implement close as a domain function that returns a closed copy while leaving the input ticket unchanged.",
+            "Return {:error, :already_closed} when close receives an already closed ticket."
+          ],
+          "bridge": "Replace EF tracked mutation with functions that return a new ticket value while preserving the original.",
+          "checks": [
+            "A padded valid title is trimmed, remains within 1–120 characters, and creates an open ticket.",
+            "Blank and 121-character titles are rejected, including values that become blank after trimming.",
+            "Closing preserves the original open ticket; closing the closed copy returns {:error, :already_closed}."
+          ],
+          "minutes": 30,
+          "objective": "Build ticket functions that normalize valid titles, default to open, and close once without mutation.",
+          "requirement_ids": [
+            "r1",
+            "r2"
+          ],
+          "skill_id": "elixir",
+          "title": "Model immutable ticket rules"
+        }
+      ],
+      "m2": [
+        {
+          "actions": [
+            "Test that trimmed titles of 1 and 120 characters pass, while blanks and 121 characters fail.",
+            "Assert every new ticket starts open without accepting caller-supplied status.",
+            "Close a ticket and assert a closed copy, an unchanged original, and {:error, :already_closed} on repetition."
+          ],
+          "bridge": "Map xUnit assertions to ExUnit, and EF tracked mutation to returning an unchanged original plus a closed copy.",
+          "checks": [
+            "Boundary tests fail if trimming, blank rejection, or the 120-character limit is wrong.",
+            "Default-status tests fail if creation permits any user-controlled status, including open or closed.",
+            "Closing tests fail if the original changes or a second close does not return {:error, :already_closed}."
+          ],
+          "minutes": 30,
+          "objective": "Verify title rules, open defaults, immutable closing, and repeated-close errors with focused ExUnit cases.",
+          "requirement_ids": [
+            "r1",
+            "r2"
+          ],
+          "skill_id": "exunit",
+          "title": "Test ticket domain boundaries"
+        }
+      ],
+      "m3": [
+        {
+          "actions": [
+            "Build a changeset that errors on any supplied status, including open or closed, and casts only permitted fields.",
+            "Implement context closing that persists a closed copy with Repo and returns {:error, :already_closed} when repeated.",
+            "Add an open-only context query and ExUnit cases for SQLite restart persistence and forged-status failures."
+          ],
+          "bridge": "Unlike DbContext tracking, return a new ticket value, then explicitly persist it with Repo.",
+          "checks": [
+            "Closing leaves the original open, returns a closed copy, and a repeated close returns {:error, :already_closed}.",
+            "After an app restart, the ticket remains closed and does not appear in the open-ticket list.",
+            "Supplying status as open or closed produces an error and leaves stored status unchanged."
+          ],
+          "minutes": 30,
+          "objective": "Persist context-owned closures in SQLite, reject user-controlled status, and query only open tickets.",
+          "requirement_ids": [
+            "r2",
+            "r3"
+          ],
+          "skill_id": "ecto",
+          "title": "Persist safe ticket transitions"
+        }
+      ],
+      "m4": [
+        {
+          "actions": [
+            "Create tickets through a context changeset: trim titles, enforce 1–120 characters, force status to open, then call Repo.",
+            "Render only open Repo results; show changeset errors for blank or oversized titles without saving invalid records.",
+            "Close via a context transition that returns a closed copy, rejects repeats, persists with Repo, and refreshes the open list."
+          ],
+          "bridge": "Map EF tracked mutation plus SaveChanges to returning a new value, then persisting it with Repo.",
+          "checks": [
+            "Whitespace-only and 121-character titles show errors; valid trimmed titles save as open and appear in the list.",
+            "Closing leaves the original value unchanged; a second close returns {:error, :already_closed} and stays off the list.",
+            "After restart, closed tickets remain absent; submitted status is rejected even when its value is open or closed."
+          ],
+          "minutes": 30,
+          "objective": "Build a LiveView that validates, creates, lists, and closes persisted tickets while rejecting forged status input.",
+          "requirement_ids": [
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "skill_id": "phoenix",
+          "title": "Deliver the LiveView ticket tracker"
+        }
+      ]
+    },
+    "outline": {
+      "milestones": [
+        {
+          "depends_on": [],
+          "id": "m1",
+          "outcome": "Create immutable ticket values that trim and validate titles, default open, and close safely without mutating originals.",
+          "requirement_ids": [
+            "r1",
+            "r2"
+          ],
+          "skill_ids": [
+            "functional",
+            "elixir"
+          ],
+          "title": "Model ticket rules"
+        },
+        {
+          "depends_on": [
+            "m1"
+          ],
+          "id": "m2",
+          "outcome": "Add ExUnit cases for title boundaries, blank input, default status, immutable closing, and repeated-close errors.",
+          "requirement_ids": [
+            "r1",
+            "r2"
+          ],
+          "skill_ids": [
+            "elixir",
+            "exunit",
+            "functional"
+          ],
+          "title": "Test domain behavior"
+        },
+        {
+          "depends_on": [
+            "m1",
+            "m2"
+          ],
+          "id": "m3",
+          "outcome": "Use Ecto schemas, changesets, context functions, and SQLite to reject forged status and retain closures across restarts.",
+          "requirement_ids": [
+            "r2",
+            "r3"
+          ],
+          "skill_ids": [
+            "ecto",
+            "elixir",
+            "exunit"
+          ],
+          "title": "Persist ticket state"
+        },
+        {
+          "depends_on": [
+            "m3"
+          ],
+          "id": "m4",
+          "outcome": "Build a LiveView that creates tickets, lists only open records, closes them, and surfaces validation errors.",
+          "requirement_ids": [
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "skill_ids": [
+            "phoenix",
+            "ecto",
+            "elixir"
+          ],
+          "title": "Deliver LiveView tracker"
+        }
+      ]
+    },
+    "version": 3
+  },
+  "persistence_verified_and_rolled_back": true
+}

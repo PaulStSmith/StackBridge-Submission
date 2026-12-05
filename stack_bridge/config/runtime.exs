@@ -30,6 +30,12 @@ coach_url = System.get_env("STACKBRIDGE_LLM_URL", "http://localhost:11434/v1/cha
 local_coach? = URI.parse(coach_url).host in ["localhost", "127.0.0.1", "::1"]
 
 config :stack_bridge, :coach,
+  # CLI is opt-in and local development only; no web form controls this trust.
+  backend: if(System.get_env("STACKBRIDGE_LLM_BACKEND") == "codex", do: :codex, else: :http),
+  allow_codex: config_env() in [:dev, :test],
+  codex_executable: System.get_env("STACKBRIDGE_CODEX_EXECUTABLE"),
+  codex_model: System.get_env("STACKBRIDGE_CODEX_MODEL", "gpt-5.6-sol"),
+  codex_timeout_ms: String.to_integer(System.get_env("STACKBRIDGE_CODEX_TIMEOUT_MS", "120000")),
   url: coach_url,
   # Paid inference fails closed until explicitly enabled after quota/rate review.
   # Local model access is never an accounting exemption in a production release.

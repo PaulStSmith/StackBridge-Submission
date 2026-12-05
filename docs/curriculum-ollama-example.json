@@ -1,0 +1,218 @@
+{
+  "backend": "http",
+  "model": "qwen3:8b",
+  "codex_model": null,
+  "curriculum": {
+    "brief": {
+      "constraints": "Local-only synthetic project; free English resources; no authentication, email, billing or distributed services.",
+      "destination": "Rebuild a small C# support-ticket tracker in Elixir with SQLite and LiveView.",
+      "requirements": [
+        {
+          "id": "r1",
+          "text": "Trim titles; accept 1–120 characters; reject blanks and 121 characters; new tickets start open."
+        },
+        {
+          "id": "r2",
+          "text": "Closing returns a closed copy and leaves the original unchanged; repeated close returns {:error, :already_closed}."
+        },
+        {
+          "id": "r3",
+          "text": "List only open tickets; persist closed status after restarting; reject forged status input."
+        }
+      ]
+    },
+    "goal": "elixir_web",
+    "lessons": {
+      "m1": [
+        {
+          "actions": [
+            "Trim title to 1–120 chars using String.trim/1 and String.slice/2",
+            "Check length with String.length/1 and return error for invalid",
+            "Return original title if valid, else error tuple"
+          ],
+          "bridge": "C# mutation vs Elixir immutability: return new values, not modify state.",
+          "checks": [
+            "Valid title: returns trimmed string",
+            "Blank title: returns {:error, :blank}",
+            "121-char title: returns {:error, :too_long}"
+          ],
+          "minutes": 15,
+          "objective": "Return trimmed title or error for invalid input, preserving original.",
+          "requirement_ids": [
+            "r1"
+          ],
+          "skill_id": "functional",
+          "title": "Validate ticket title"
+        }
+      ],
+      "m2": [
+        {
+          "actions": [
+            "Define close/1 that returns new ticket with closed status or error",
+            "Use pattern matching to check if ticket is already closed",
+            "Return new ticket with closed status or {:error, :already_closed}"
+          ],
+          "bridge": "C# mutation vs Elixir immutability: close returns new ticket, not mutated state.",
+          "checks": [
+            "Close open ticket returns closed copy; failure: returns error on second close",
+            "Closed ticket stays closed after restart; failure: status reverts to open",
+            "Reject forged status input; failure: accepts user-controlled status values"
+          ],
+          "minutes": 15,
+          "objective": "Return closed ticket copy or error when closing, preserving original state.",
+          "requirement_ids": [
+            "r2"
+          ],
+          "skill_id": "functional",
+          "title": "Close ticket safely"
+        }
+      ],
+      "m3": [
+        {
+          "actions": [
+            "Filter tickets with status != closed using Ecto queries",
+            "Use changesets to validate and cast status input",
+            "Persist closed status with Repo.insert/Repo.update"
+          ],
+          "bridge": "C# mutation vs Elixir immutability: return new values, not modify state.",
+          "checks": [
+            "List shows only open tickets; failure: includes closed tickets",
+            "Closed ticket status persists after restart; failure: status reverts",
+            "Forged status input returns error; failure: accepts invalid status"
+          ],
+          "minutes": 20,
+          "objective": "Return list of open tickets with persisted closed status.",
+          "requirement_ids": [
+            "r3"
+          ],
+          "skill_id": "ecto",
+          "title": "List open tickets"
+        }
+      ],
+      "m4": [
+        {
+          "actions": [
+            "Define a schema with title and status fields; use changesets to validate title length and status values.",
+            "Implement a function to save a ticket, ensuring status is not forged and returns a new ticket with closed status.",
+            "Write a query to list only open tickets, persisting closed status after restart."
+          ],
+          "bridge": "Ecto schemas define data shape; changesets validate input; Repo persists data. Unlike EF Core, Elixir values are immutable; domain functions return new values.",
+          "checks": [
+            "Verify closed tickets are not listed; failure: open tickets appear with closed status.",
+            "Check closing returns a closed copy and leaves original unchanged; failure: original is modified.",
+            "Ensure forged status input is rejected; failure: invalid status is accepted."
+          ],
+          "minutes": 25,
+          "objective": "Save and retrieve tickets with SQLite, ensuring closed status is persisted and forged inputs are rejected.",
+          "requirement_ids": [
+            "r3"
+          ],
+          "skill_id": "ecto",
+          "title": "Persist tickets with SQLite"
+        }
+      ],
+      "m5": [
+        {
+          "actions": [
+            "Trim title to 1–120 chars, reject blanks; new tickets start open.",
+            "Close returns closed copy, leaves original; repeated close returns error.",
+            "List only open tickets; persist closed status; reject forged status."
+          ],
+          "bridge": "C# mutation vs Elixir immutability: return new values, not modify state.",
+          "checks": [
+            "Title length 1–120, no blanks; new tickets default open.",
+            "Close returns closed ticket, original remains; repeated close returns error.",
+            "Only open tickets displayed; closed status persists; forged status rejected."
+          ],
+          "minutes": 25,
+          "objective": "Display open tickets in LiveView and handle close actions with immutability.",
+          "requirement_ids": [
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "skill_id": "phoenix",
+          "title": "LiveView ticket tracker"
+        }
+      ]
+    },
+    "outline": {
+      "milestones": [
+        {
+          "depends_on": [],
+          "id": "m1",
+          "outcome": "Function returns trimmed title or error for invalid length or blank.",
+          "requirement_ids": [
+            "r1"
+          ],
+          "skill_ids": [
+            "functional"
+          ],
+          "title": "Validate ticket title"
+        },
+        {
+          "depends_on": [
+            "m1"
+          ],
+          "id": "m2",
+          "outcome": "Function returns closed copy or error if already closed.",
+          "requirement_ids": [
+            "r2"
+          ],
+          "skill_ids": [
+            "functional"
+          ],
+          "title": "Close ticket safely"
+        },
+        {
+          "depends_on": [
+            "m2"
+          ],
+          "id": "m3",
+          "outcome": "Function returns list of open tickets with persisted closed status.",
+          "requirement_ids": [
+            "r3"
+          ],
+          "skill_ids": [
+            "ecto",
+            "exunit"
+          ],
+          "title": "List open tickets"
+        },
+        {
+          "depends_on": [
+            "m3"
+          ],
+          "id": "m4",
+          "outcome": "Schema and repo module save and retrieve tickets with SQLite.",
+          "requirement_ids": [
+            "r3"
+          ],
+          "skill_ids": [
+            "ecto"
+          ],
+          "title": "Persist tickets with SQLite"
+        },
+        {
+          "depends_on": [
+            "m4"
+          ],
+          "id": "m5",
+          "outcome": "LiveView displays open tickets and handles close actions.",
+          "requirement_ids": [
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "skill_ids": [
+            "phoenix"
+          ],
+          "title": "LiveView ticket tracker"
+        }
+      ]
+    },
+    "version": 3
+  },
+  "elapsed_ms": 39842,
+  "persistence_verified_and_rolled_back": true
+}

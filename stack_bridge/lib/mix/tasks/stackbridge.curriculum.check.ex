@@ -16,8 +16,9 @@ defmodule Mix.Tasks.Stackbridge.Curriculum.Check do
     Mix.Task.run("app.start")
     config = Application.fetch_env!(:stack_bridge, :coach)
 
-    unless URI.parse(config[:url]).host in ["localhost", "127.0.0.1", "::1"],
-      do: Mix.raise("Use a local model for this check")
+    unless config[:backend] == :codex or
+             URI.parse(config[:url]).host in ["localhost", "127.0.0.1", "::1"],
+           do: Mix.raise("Use a local model for this check")
 
     started = System.monotonic_time(:millisecond)
 
@@ -51,7 +52,9 @@ defmodule Mix.Tasks.Stackbridge.Curriculum.Check do
     Mix.shell().info(
       Jason.encode!(
         %{
-          model: config[:model],
+          model: if(config[:backend] == :codex, do: config[:codex_model], else: config[:model]),
+          backend: config[:backend] || :http,
+          codex_model: if(config[:backend] == :codex, do: config[:codex_model]),
           elapsed_ms: System.monotonic_time(:millisecond) - started,
           persistence_verified_and_rolled_back: true,
           curriculum: draft

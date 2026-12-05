@@ -4,6 +4,10 @@ December 5 additions: [teaching-focused local comparison](local-model-comparison
 and [staged whole-project curriculum generation](staged-curriculum.md), including
 real synthetic output, persistence verification and remaining instructional flaws.
 
+The [Codex CLI curriculum comparison](codex-backend.md) adds a matched C#→Elixir
+generation run for each backend and normal-user process/failure verification.
+The CLI proposal was more precise in this sample; its limitations remain explicit.
+
 Codex implemented two explicit actions after the owner requested a more useful
 coach: learning-order changes and practical guidance. The latter adapts one
 unfinished exercise into two or three steps with completion evidence. Proposals

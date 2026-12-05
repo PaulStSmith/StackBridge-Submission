@@ -12,8 +12,8 @@ Official spec checked on December 4, 2026 against `proxify-hackathons/go-beyond-
 | Add/remove learning requirements | Add known taxonomy skills, expand explicit prerequisites, skip/restore goal-scoped requirements, retain completion. | Implemented; regression tests pass |
 | Learning path | Ordered exercises, completion evidence, estimated minutes and daily sessions. Generic taxonomy additions have a documented baseline. | Met |
 | Progress / path changes | Completion persists across reloads and goals; next unfinished step and remaining effort update. Schedule edits retain accepted coach order. | Met |
-| Real LLM feature | Local coach supports practice/order proposals and staged whole-project curriculum generation with explicit review/acceptance. | Real stages, rolled-back persistence and full LiveView flow verified; teaching requires review |
-| LLM failure handling | Bounded request, no automatic retries, malformed output/invalid moves rejected, persistent progress remains usable. | Automated + browser failure verified |
+| Real LLM feature | Ollama and optional normal-user Codex CLI support practice/order proposals and staged curriculum generation with explicit review/acceptance. | Real stages, rolled-back persistence and full LiveView flow verified; teaching requires review |
+| LLM failure handling | Bounded requests, no automatic retries, malformed output rejected; CLI timeout/exit/cancellation and saved-work preservation tested. | Automated + browser failure verified |
 | Run locally | Windows helper and cross-platform Mix instructions, SQLite setup, provider configuration and real-model smoke check. | Met |
 | Public repository | `https://github.com/PaulStSmith/StackBridge-Submission`; private development counterpart is `PaulStSmith/StackBridge`. | Published; identical preserved history |
 | README / stack entry | Root README states stack and complete local commands; submission text prepared separately. | Prepared |

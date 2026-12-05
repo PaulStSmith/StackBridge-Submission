@@ -29,10 +29,12 @@ $env:STACKBRIDGE_LLM_MODEL = 'qwen3:8b'
 .\scripts\mix.ps1 phx.server
 ```
 
-The global default model remains unchanged. No cloud deployment, paid inference
-or retraining is needed. Every stage uses the same 600-token limit, disabled
-automatic retries, provider-failure behavior and paid-inference reservation gate
-as the existing coach. A first attempt permitting two lessons failed at a real
+The global default model remains unchanged. No cloud deployment or retraining
+is needed. HTTP stages use the same 600-token limit, disabled automatic retries,
+provider-failure behavior and paid-inference reservation gate as the existing
+coach. An optional [Codex CLI backend](codex-backend.md) uses the same schema and
+validation with separate byte/time bounds and the operator's Codex allowance;
+it sends context to OpenAI rather than running a local model. A first attempt permitting two lessons failed at a real
 stage; compact one-lesson requests subsequently completed. That observation does
 not establish the provider's exact failure cause.
 

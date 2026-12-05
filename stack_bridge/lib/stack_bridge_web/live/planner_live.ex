@@ -206,6 +206,19 @@ defmodule StackBridgeWeb.PlannerLive do
      )}
   end
 
+  # CLI setup/authentication/account-limit failures remain recoverable without
+  # displaying native diagnostics or discarding the learner's saved records.
+  def handle_async(:coach, {:ok, {:error, reason}}, socket)
+      when reason in [:codex_unavailable, :codex_timeout, :codex_failed, :codex_invalid_output] do
+    {:noreply,
+     assign(socket,
+       coaching: false,
+       proposal: nil,
+       coach_error:
+         "Codex CLI could not return a valid proposal. Check its installation, codex login status and account allowance in your terminal. Your path, progress and notebooks are safe; retry explicitly."
+     )}
+  end
+
   # Collapse provider errors and task exits into a recoverable message; the saved plan and progress remain usable.
   def handle_async(:coach, _, socket) do
     {:noreply,

@@ -23,7 +23,7 @@ defmodule StackBridge.Coach do
         else: Map.put(payload, :reasoning_effort, config[:reasoning_effort])
 
     with {:ok, body} <-
-           StackBridge.Coach.Budget.run(
+           dispatch(
              payload,
              config,
              Keyword.get(options, :transport, &request/2)
@@ -32,7 +32,15 @@ defmodule StackBridge.Coach do
       {:ok, value}
     else
       {:error, reason}
-      when reason in [:input_too_large, :budget_exhausted, :budget_unavailable] ->
+      when reason in [
+             :input_too_large,
+             :budget_exhausted,
+             :budget_unavailable,
+             :codex_unavailable,
+             :codex_timeout,
+             :codex_failed,
+             :codex_invalid_output
+           ] ->
         {:error, reason}
 
       _ ->
@@ -112,13 +120,21 @@ defmodule StackBridge.Coach do
 
       # Structured output restricts shape, not correctness. Execute and validate
       # the moves locally before attaching the revision used for later acceptance.
-      with {:ok, body} <- StackBridge.Coach.Budget.run(payload, config, transport),
+      with {:ok, body} <- dispatch(payload, config, transport),
            {:ok, proposal} <- decode(body),
            {:ok, validated} <- validate(profile, proposal, mode) do
         {:ok, Map.put(validated, :version, profile.lock_version)}
       else
         {:error, reason}
-        when reason in [:budget_exhausted, :budget_unavailable, :input_too_large] ->
+        when reason in [
+               :budget_exhausted,
+               :budget_unavailable,
+               :input_too_large,
+               :codex_unavailable,
+               :codex_timeout,
+               :codex_failed,
+               :codex_invalid_output
+             ] ->
           {:error, reason}
 
         _ ->
@@ -234,7 +250,17 @@ defmodule StackBridge.Coach do
   # Reject missing choices, unsupported bodies and non-text completion content.
   defp decode(_), do: {:error, :invalid_response}
 
-  # Send one bounded HTTP request with optional server-side credentials. Do not retry automatically or expose provider bodies and keys to the UI.
+  # Route only explicit server configuration to the CLI; learner text cannot
+  # select an executable or bypass the existing remote HTTP reservation gate.
+  defp dispatch(payload, config, transport) do
+    case Keyword.get(config, :backend, :http) do
+      :http -> StackBridge.Coach.Budget.run(payload, config, transport)
+      :codex -> StackBridge.Coach.CodexCli.request(payload, config)
+      _ -> {:error, :unavailable}
+    end
+  end
+
+  # HTTP retains the existing endpoint, headers and no-retry behavior.
   defp request(payload, config) do
     headers =
       case Keyword.get(config, :api_key) do

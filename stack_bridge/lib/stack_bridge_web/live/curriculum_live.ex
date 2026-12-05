@@ -168,6 +168,32 @@ defmodule StackBridgeWeb.CurriculumLive do
     end
   end
 
+  # CLI failures identify actionable local setup while retaining the same draft
+  # and all saved work. No CLI diagnostics or private account data reach the UI.
+  def handle_async(:curriculum, {:ok, {:error, reason}}, socket)
+      when reason in [:codex_unavailable, :codex_timeout, :codex_failed, :codex_invalid_output] do
+    message =
+      case reason do
+        :codex_unavailable ->
+          "Codex CLI is unavailable. Check its installation and local backend configuration."
+
+        :codex_timeout ->
+          "Codex CLI timed out. Retry explicitly when it is ready."
+
+        :codex_failed ->
+          "Codex CLI could not finish. Check codex login status and your account allowance in your terminal."
+
+        :codex_invalid_output ->
+          "Codex CLI returned an unreadable proposal. Retry explicitly or revise the brief."
+      end
+
+    {:noreply,
+     assign(socket,
+       busy: false,
+       error: message <> " Your saved work and previous draft stages are safe."
+     )}
+  end
+
   # Preserve the last successful draft on failure; retry the same stage explicitly
   # without exposing provider bodies or charging an automatic retry.
   def handle_async(:curriculum, _, socket) do

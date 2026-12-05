@@ -58,7 +58,8 @@ defmodule Mix.Tasks.Stackbridge.Coach.Check do
         Mix.shell().info(
           Jason.encode!(
             %{
-              model: Application.get_env(:stack_bridge, :coach)[:model],
+              # Report the actual provider model rather than the unused HTTP default.
+              model: model_name(),
               elapsed_ms: System.monotonic_time(:millisecond) - started,
               before: Enum.map(before.steps, & &1.id),
               after: proposal.step_ids,
@@ -73,5 +74,12 @@ defmodule Mix.Tasks.Stackbridge.Coach.Check do
       {:error, reason} ->
         Mix.raise("Real coach check failed: #{reason}")
     end
+  end
+
+  # CLI and HTTP maintain separate model settings so switching providers never
+  # accidentally sends a local Ollama model identifier to the Codex service.
+  defp model_name do
+    config = Application.get_env(:stack_bridge, :coach)
+    if config[:backend] == :codex, do: config[:codex_model], else: config[:model]
   end
 end

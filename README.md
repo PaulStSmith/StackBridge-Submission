@@ -89,7 +89,18 @@ Set these environment variables before starting the server:
 - `STACKBRIDGE_LLM_TIMEOUT_MS`: bounded response timeout, default `60000`.
 - `STACKBRIDGE_LLM_REASONING_EFFORT`: defaults to `none` for loopback endpoints; unset by default for remote providers. Set to an empty string to omit the field.
 
-The coach receives experience, goal, request, time budget and current step names/levels/completion; notebooks are excluded. Keys remain server-side. **Practice guidance** proposes one unfinished exercise, two or three concrete practice steps and observable completion evidence without reordering. **Learning order** proposes up to eight known-ID moves while keeping accepted exercises intact. Pure domain validation bounds text, preserves membership/completion and checks prerequisites. Nothing is saved until explicit acceptance; a single revision-checked write persists accepted changes. Output is limited to 600 tokens. Invalid responses, stale proposals and provider failures leave the plan intact. Review the content: structural validation cannot guarantee instructional quality or correct interpretation of a request. Remote inference remains disabled; cloud hosting was retired at the owner's request; its lifetime spending guard is documented in [Azure AI setup](docs/azure-ai.md).
+Alternatively, use the installed **Codex CLI** under your normal signed-in Windows user (no administrator elevation):
+
+```powershell
+codex login status
+$env:STACKBRIDGE_LLM_BACKEND = 'codex'
+$env:STACKBRIDGE_CODEX_MODEL = 'gpt-5.6-sol'
+.\scripts\mix.ps1 phx.server
+```
+
+This opt-in development backend runs the CLI without its command sandbox, as requested by the project owner, with shell tools/integrations disabled and disposable working directories. It sends the same bounded generation context to OpenAI using your Codex account allowance; it is **not offline inference or covered by the Azure dollar ledger**. Model access depends on your account. It requires the verified CLI 0.147.0 flags; `STACKBRIDGE_CODEX_EXECUTABLE` optionally sets its native executable path and `STACKBRIDGE_CODEX_TIMEOUT_MS` defaults to `120000`. No CLI installer or sign-in UI is built into StackBridge. CLI output is byte-bounded; HTTP's 600-token generation limit does not apply to Codex. See [setup, failure checks and curriculum comparison](docs/codex-backend.md).
+
+The coach receives experience, goal, request, time budget and current step names/levels/completion; notebooks are excluded. Keys remain server-side. **Practice guidance** proposes one unfinished exercise, two or three concrete practice steps and observable completion evidence without reordering. **Learning order** proposes up to eight known-ID moves while keeping accepted exercises intact. Pure domain validation bounds text, preserves membership/completion and checks prerequisites. Nothing is saved until explicit acceptance; a single revision-checked write persists accepted changes. HTTP output is limited to 600 tokens; the optional CLI uses the byte/time bounds documented above. Invalid responses, stale proposals and provider failures leave the plan intact. Review the content: structural validation cannot guarantee instructional quality or correct interpretation of a request. Remote inference remains disabled; cloud hosting was retired at the owner's request; its lifetime spending guard is documented in [Azure AI setup](docs/azure-ai.md).
 
 ### Current scope and next work
 

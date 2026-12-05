@@ -110,4 +110,52 @@ defmodule StackBridgeWeb.CurriculumLiveTest do
     assert has_element?(view, "#curriculum-draft", "1 / 3 milestones developed")
     refute has_element?(view, "#curriculum-error")
   end
+
+  test "CLI failures leave accepted curricula, both notebooks and reviewed drafts intact", %{
+    conn: conn,
+    scope: scope
+  } do
+    original = Application.fetch_env!(:stack_bridge, :coach)
+    on_exit(fn -> Application.put_env(:stack_bridge, :coach, original) end)
+    {:ok, profile} = Learning.save_profile(scope, Learning.get_profile(scope), %{})
+    {:ok, profile} = Learning.toggle_step(scope, profile, "functional")
+    {:ok, profile} = Learning.save_study(scope, profile, "elixir", %{"notes" => "Original notes"})
+    {:ok, profile} = Learning.accept_curriculum(scope, profile, Fixture.complete(profile))
+    [lesson | _] = StackBridge.Learning.Curriculum.lessons(profile.curricula[profile.goal])
+
+    {:ok, before} =
+      Learning.save_curriculum_lesson(scope, profile, lesson["key"], %{
+        "notes" => "Lesson notes",
+        "evidence" => "Saved evidence",
+        "complete" => "true"
+      })
+
+    {:ok, view, _} = live(conn, ~p"/curriculum")
+    view |> form("#curriculum-brief", brief: Fixture.attrs()) |> render_submit()
+    render_async(view)
+    Application.put_env(:stack_bridge, :curriculum_client, StackBridge.CurriculumGenerator)
+
+    for reason <- [:codex_timeout, :codex_failed, :codex_unavailable, :codex_invalid_output] do
+      # Exercise real CLI dispatch and real LiveView failure handling. Native
+      # process I/O alone is replaced; persistence and domain rules remain real.
+      runner = fn _, _, _, _, _ -> {:error, reason} end
+
+      Application.put_env(:stack_bridge, :coach,
+        backend: :codex,
+        allow_codex: true,
+        codex_executable: "fixture",
+        codex_runner: runner
+      )
+
+      view |> element("#expand-curriculum") |> render_click()
+      render_async(view)
+      assert has_element?(view, "#curriculum-error", "Codex CLI")
+      assert has_element?(view, "#curriculum-draft", "0 / 3 milestones developed")
+      after_failure = Learning.get_profile(scope)
+      assert after_failure.curricula == before.curricula
+      assert after_failure.curriculum_records == before.curriculum_records
+      assert after_failure.study_records == before.study_records
+      assert after_failure.completed == before.completed
+    end
+  end
 end
