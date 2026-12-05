@@ -10,6 +10,13 @@ and propagates Mix's exit status for scripts and manual checks.
 #>
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot
+# Only local server startup loads the optional Windows-encrypted vault. Tests and
+# build commands never inherit stored provider credentials from this helper.
+$localAuthPath = Join-Path $projectRoot '.tools/local-oauth.dpapi'
+if ($args.Count -gt 0 -and $args[0] -eq 'phx.server' -and (Test-Path -LiteralPath $localAuthPath)) {
+    . (Join-Path $PSScriptRoot 'local-auth.ps1')
+    Import-StackBridgeLocalAuth -Path $localAuthPath
+}
 $toolPaths = @('C:\Program Files\Elixir\bin', 'C:\Program Files\Erlang OTP\bin')
 foreach ($toolPath in $toolPaths) {
     if (Test-Path -LiteralPath $toolPath) { $env:PATH = $toolPath + ';' + $env:PATH }

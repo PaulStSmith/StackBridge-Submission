@@ -24,6 +24,8 @@ On Windows, from the repository root:
 
 Open http://localhost:4000. The helper finds the official Windows installation and keeps Hex/Mix state in ignored workspace folders.
 
+Optional local Google, GitHub and Microsoft sign-in use localhost callbacks and server-side environment variables. On this Windows workstation, `phx.server` also loads the ignored, user-encrypted credential file; explicit environment settings take precedence. See [local social sign-in](docs/local-social-sign-in.md) for setup, limitations and verification.
+
 On other platforms, run `cd stack_bridge`, `mix local.hex --force`, `mix setup`, then `mix phx.server`.
 
 Run checks with `.\scripts\mix.ps1 precommit` (or `mix precommit` inside `stack_bridge`). It compiles with warnings as errors, formats code and runs ExUnit. For a non-mutating format check, use `mix format --check-formatted`.
