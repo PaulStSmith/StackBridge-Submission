@@ -94,3 +94,12 @@ reservations, retained failed-call reservations, missing accounting, expired
 price approval, prompt overflow, published tokenizer reference counts and the
 paused-coach LiveView flow. Explicit formatting and warnings-as-errors compilation
 passed. No paid model requests were sent.
+
+Deployment verification: public verify run 47454971390 passed SQLite/PostgreSQL,
+179 tests, existing asset/exporter checks and the running-release tokenizer/ledger
+RPC assertions. Image run 47454851029 succeeded for implementation bc702eb.
+Azure selected ghcr.io/paulstsmith/stackbridge:bc702eb8a9aa9669c29fa0651be43dee7f36b54a; /health returned 204.
+AI public access was read back as Disabled. Live planner loaded successfully,
+but the existing browser account had no saved path; no account/profile changes
+or paid coach requests were made to manufacture a live test. Hosted successful
+inference remains unverified and blocked by quota and activation configuration.
