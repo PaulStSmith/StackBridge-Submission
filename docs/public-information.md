@@ -2,7 +2,7 @@
 
 Decision D36 reuses ByteForge's existing GitHub Pages website (`ByteForgeBiz/byteforgebiz.github.io`) for static public information. It does not restore StackBridge hosting, its cloud database, email delivery or paid inference. No DNS changes or new paid resources are needed.
 
-Google's branding URLs are intended to use:
+Google's verified and published branding URLs now use:
 
 - Homepage: `https://byteforge.biz/stackbridge/`
 - Privacy: `https://byteforge.biz/stackbridge/privacy/`
@@ -22,4 +22,8 @@ To publish, use a clean checkout of the existing website and pass its `stackbrid
 
 ## Verification status
 
-Prepared the static export and source disclosures. Deployment and live Google consent read-back are recorded after completion.
+On December 5, 2026, the existing website's `pages build and deployment` run **47472938231** succeeded for commit **0205c1c**. All three public HTTPS pages rendered their expected content, navigation, logo and favicon declaration; the terms page was visually checked in the system dark theme. The static CSS follows the system light/dark preference.
+
+Google saved the three URLs, completed **Verify branding**, then accepted **Publish branding**. Its final status explicitly said the branding was verified and being shown to users. A fresh real Google account chooser displayed the new `byteforge.biz/stackbridge/privacy/` and `/terms/` destinations; the approved account then signed in successfully through the localhost callback and returned to its unsubmitted onboarding. No provider permissions or credentials changed.
+
+The export completed without dynamic expressions, and format check, warnings-as-errors compilation and all **189 tests** passed. No cloud app, database, DNS record or paid service was created. Other ByteForge website files were unchanged.
