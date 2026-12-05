@@ -110,6 +110,7 @@ Email-link authentication supports optional passwords and configured Google, Git
 
 ## Challenge evidence
 
+- Presenter guides: [complete product walkthrough](docs/demo-script.md), [three-minute demo cut](docs/demo-short-script.md) and [clean TTS narration](docs/demo-narration.txt).
 - Official requirements and skill graph: `starter-kit/`.
 - Decisions recorded as made: `.worklog/README.md`.
 - Agent configuration: `AGENTS.md`.

@@ -191,6 +191,8 @@
 ### D40. Keep operating documentation local
 - **Choice/agent:** Owner requested removal of Azure and other cloud deployment documentation. Codex removed the obsolete hosting/model/retirement guides and separate static-site publishing guide, cleaned their navigation and stale rollout sections, and refreshed verification around the recorded local baseline. Local social sign-in and required public policy URLs remain documented. Alternative retaining historical operating instructions risks directing readers to deleted services; historical choices stay in this log and preserved git history. No runtime, credentials, saved work or provider configuration changed.
 - **Verification:** Checked remaining documentation references and local Markdown links; no application code changed, so runtime tests were not repeated for this documentation-only cleanup.
+### D41. Separate the product tour from the demo
+- **Choice/agent:** Owner requested a complete step-by-step script with explanation of the main journey and every app component. Codex replaced the obsolete planner-only cues with a 23-scene presenter runbook, exact synthetic inputs, expected outcomes and spoken lines; separate three-minute cues and 307-word clean TTS input keep the submission focused. Alternative fitting every extension into three minutes sacrifices the core story. Labels were checked against templates, local documentation links verified, and measured browser facts separated from planned optional branches/failure injection; no audio, recording, runtime changes or new rehearsal is claimed. This documentation-only change does not repeat application tests.
 ## Anything else
 
 - Official brief, taxonomy, stack tiers and original work-log template are retained in `starter-kit/`.

@@ -24,4 +24,4 @@ The lesson has a blue chapter header, numbered study sections and a notebook alo
 
 Notes and activity flags belong to skill IDs independently of goal requirements. Validate bounded text, booleans and known IDs; keep optimistic locking. Opening a link never marks completion. Notebook text is not sent to the coach. Completion is learner-reported evidence, not a certificate or automatic assessment; old completion has no new gate.
 
-The earlier demo narration describes the planner before this expansion. Rehearse and rewrite it after reviewing the new experience.
+The [complete presenter walkthrough](demo-script.md) now covers the studio, library and generated curricula. The separate [short demo cut](demo-short-script.md) still needs a timed rehearsal with its updated narration.

@@ -1,13 +1,15 @@
-StackBridge helps developers move toward a new stack without starting their learning plan from zero.
+StackBridge helps an experienced developer build in a new stack through a concrete project. Here, a C sharp developer is rebuilding a small support-ticket tracker in Elixir.
 
-Here, I'm a C sharp API developer learning to build an Elixir web application. I choose my goal, describe my experience, and set a daily budget of thirty minutes. I add Git at working proficiency. StackBridge saves this profile locally, so the plan starts with what I already know.
+My saved starting point includes C sharp, Git, experience and a daily time budget. I can update it without starting over. Git already covers one requirement; the target-stack gaps remain. Knowing C sharp helps explain Elixir, but does not automatically prove proficiency in it.
 
-The path separates covered skills from the gaps ahead. Git is already covered. The requirements use Proxify's skill taxonomy, with learning prerequisites defined explicitly. I can also customize this goal: add SQLite, skip it, and restore it without erasing completed work.
+I can add, skip and restore a learning requirement. For this rehearsal, I simulate completing a foundation exercise. The next action and remaining effort update, while existing work stays recorded.
 
-Each step includes a practical exercise, an estimated duration, and a concrete definition of done. Completing functional programming updates the remaining effort and makes Elixir the next unfinished step. The estimates are planning guides, rather than promises about how quickly someone will learn.
+Now I define the project: validate ticket titles, close tickets without mutating the original, reject forged status input, and retain closed state after restarting. These observable requirements guide the curriculum.
 
-Now I ask the coach to move ExUnit immediately after Elixir and put Phoenix last. This request goes to a real local model through Ollama. While it responds, the existing plan remains usable. The model proposes moves, and Elixir code computes and validates the resulting order. Here is the proposed path. It has not been applied yet. I review the sequence before choosing to accept it.
+This is a real Codex request through the local command-line backend. Inference goes to OpenAI using the signed-in account. StackBridge generates the curriculum in stages: first milestones, then compact lessons. I explicitly develop and review each stage. Each lesson connects to my experience, suggests concrete actions, and includes checks and an attributed resource. Domain validation checks structure and references, but I still review technical accuracy. The proposal has not changed my saved plan yet.
 
-After acceptance, I increase my daily budget to sixty minutes and reload. My experience, skills, completed step, and accepted ordering are still here. Elixir is followed by ExUnit, Phoenix is last, and the remaining work is spread across fewer daily sessions.
+I accept the reviewed curriculum, then save clearly labeled rehearsal notes and evidence. Simulated completion advances the next lesson. Reloading retains that progress, and my original skill notebook remains available. This demonstrates persistence, not automatic grading or proof of mastery.
 
-The interface offers light and dark themes, or follows the system's appearance. Built with Elixir, Phoenix LiveView, Ecto, and SQLite, StackBridge keeps progress visible and puts the learner in control of changes.
+This second local instance deliberately points to an unavailable Codex executable. The request fails with a clear message. My accepted curriculum and saved work remain usable, and I can retry explicitly when the backend is available.
+
+Back in the working app, the next action is ready. StackBridge uses Elixir, Phoenix LiveView, Ecto and SQLite, keeping proposed changes reviewable and learning evidence persistent.
