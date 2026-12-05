@@ -20,6 +20,9 @@ defmodule StackBridge.CoachTest do
       assert not String.contains?(Jason.encode!(payload.messages), "PRIVATE_PROJECT_SENTINEL")
       assert Jason.decode!(List.last(payload.messages).content)["known_skills"] != []
 
+      assert Jason.decode!(List.last(payload.messages).content)["project"]["name"] =~
+               "support-ticket"
+
       assert payload.response_format.json_schema.schema.required == [
                "explanation",
                "moves",

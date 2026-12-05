@@ -14,18 +14,23 @@ defmodule StackBridge.Learning.Catalog do
   # id, target proficiency (1..3), estimated minutes, exercise, completion evidence
   @requirements %{
     "elixir_web" => [
-      {"233", 1, 30, "Create a Git repository and a small Mix project.",
-       "Commit a runnable Mix project."},
-      {"functional", 2, 90, "Transform a list of skill maps with Enum and pattern matching.",
-       "Write three passing tests without mutable state."},
-      {"elixir", 2, 120, "Model a learning step with structs and tagged tuples.",
-       "Handle success and failure through pattern matching."},
-      {"phoenix", 2, 120, "Build a LiveView form that updates a learning plan.",
-       "Submit the form and see a live update without reloading."},
-      {"ecto", 2, 90, "Persist a profile with an Ecto changeset.",
-       "Reload the application and recover the saved profile."},
-      {"exunit", 2, 60, "Test a successful flow and a failure boundary.",
-       "Run mix test with both cases passing."}
+      {"233", 1, 30, "Create and commit a runnable ticket_bridge Mix project.",
+       "A clean checkout runs mix test without secrets or real ticket data."},
+      {"functional", 2, 90,
+       "Close an open ticket by returning a new value, then filter the open-ticket list.",
+       "The original ticket stays open; the returned copy is closed; repeated closure returns an error."},
+      {"elixir", 2, 120,
+       "Model Ticket with a struct and validate a trimmed title of 1-120 characters.",
+       "Pattern-match on valid, blank and too-long title results; new tickets always start open."},
+      {"phoenix", 2, 120,
+       "Build a LiveView page to create tickets, list open tickets and close one.",
+       "Invalid input shows an error; creating and closing a ticket updates the visible list."},
+      {"ecto", 2, 90,
+       "Persist ticket creation and closure through an Ecto changeset and context.",
+       "Restart the app; saved tickets and closed status remain, and forged status input is rejected."},
+      {"exunit", 2, 60,
+       "Test ticket title boundaries, repeated closure and filtering open tickets.",
+       "mix test passes for valid, blank and 121-character titles, repeated close and open-only listing."}
     ],
     "api_service" => [
       {"233", 1, 30, "Version a small service with Git.", "Commit the runnable service."},

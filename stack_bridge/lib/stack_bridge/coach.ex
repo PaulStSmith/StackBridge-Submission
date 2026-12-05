@@ -48,6 +48,8 @@ defmodule StackBridge.Coach do
                   end),
                 daily_minutes: profile.daily_minutes,
                 goal: StackBridge.Learning.Catalog.goal_name(profile.goal),
+                # Public behavior contract supplies project context; learner evidence stays private.
+                project: StackBridge.Learning.ProjectGuide.for_goal(profile.goal),
                 prerequisites:
                   Map.take(
                     StackBridge.Learning.Catalog.prerequisites(),

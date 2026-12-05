@@ -27,6 +27,8 @@ defmodule StackBridgeWeb.StudyLiveTest do
     assert has_element?(view, "#open-course[target=_blank][rel='noopener noreferrer']")
     assert has_element?(view, "#learn-section") and has_element?(view, "#practice-section")
     assert has_element?(view, "#prove-section")
+    assert has_element?(view, "#project-practice-guide", "Ticket struct")
+    assert has_element?(view, "#project-practice-guide", "121-character")
 
     view
     |> form("#study-form",

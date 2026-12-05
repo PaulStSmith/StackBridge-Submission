@@ -80,6 +80,19 @@
 
         <h3>Your challenge</h3><p>{@task.exercise}</p>
 
+        <div :if={Map.get(@task, :guide)} id="project-practice-guide" class="practice-prompt">
+          <h3>Why this step matters</h3><p>{@task.guide.why}</p>
+          <h3>Build on what you know</h3><p>{@task.guide.bridge}</p>
+          <h3>Start here</h3><p>{@task.guide.action}</p>
+          <h3>Check the behavior</h3>
+          <ul class="list-disc pl-5 space-y-2">
+            <li :for={check <- @task.guide.checks}>{check}</li>
+          </ul>
+          <p class="helper">
+            Use these project checks alongside any accepted coach exercise. If a suggestion does not fit the ticket contract, reject it or ask for a revision. Save what you observed in your notebook.
+          </p>
+        </div>
+
         <p :if={Map.get(@task, :coached?, false)} class="helper">
           Personalized exercise · accepted by you
         </p>
@@ -112,7 +125,15 @@
           </div>
         </div>
 
-        <h3>Done when</h3><p>{@task.evidence}</p><p class="helper">
+        <h3>Done when</h3><p>{@task.evidence}</p>
+        <p
+          :if={Map.get(@task, :guide) && Map.get(@task, :coach_evidence)}
+          class="helper"
+          id="supplementary-coach-evidence"
+        >
+          Additional coach suggestion: {@task.coach_evidence}. The project checks above still apply.
+        </p>
+        <p class="helper">
           Progress is your own assessment. StackBridge does not grade code or certify completion of an external course.
         </p>
 

@@ -7,11 +7,11 @@ defmodule StackBridge.Learning.Milestones do
   @projects %{
     "elixir_web" => [
       {"domain", "Build a small, tested domain", ["233", "functional", "elixir", "exunit"],
-       "A runnable Mix project with a domain module and passing success/failure tests."},
+       "A Ticket module with passing tests for title boundaries, close-once behavior and open-only listing."},
       {"interface", "Make the project interactive", ["phoenix"],
-       "Demonstrate an accessible LiveView form updating real project state."},
+       "Create and close a synthetic ticket through an accessible LiveView form; show invalid-title feedback."},
       {"persistence", "Keep the project's data", ["ecto"],
-       "Save a record with validation, restart the app, and show the recovered data."}
+       "Create and close a ticket, restart the app, and show the same saved closed status."}
     ],
     "api_service" => [
       {"endpoint", "Deliver a working API", ["233", "377"],

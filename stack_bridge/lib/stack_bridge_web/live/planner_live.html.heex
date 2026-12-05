@@ -101,6 +101,14 @@
         </div><span class="status-pill">{if @saved?, do: "Saved to your account", else: "Preview"}</span>
       </div>
 
+      <section :if={@plan.project} id="project-brief" class="panel project-milestones">
+        <span class="eyebrow">ONE PROJECT, FROM FIRST FUNCTION TO SAVED DATA</span>
+        <h2>{@plan.project.name}</h2><p>{@plan.project.outcome}</p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li :for={check <- @plan.project.checks}>{check}</li>
+        </ul>
+        <p class="helper mt-3">{@plan.project.boundary}</p>
+      </section>
       <section class="panel project-milestones" id="project-milestones">
         <span class="eyebrow">BUILD SOMETHING YOU CAN SHOW</span>
         <h2>Your project milestones</h2>
@@ -208,7 +216,9 @@
       </div>
 
       <div :if={@plan.next} id="next-step" class="next-step">
-        <span class="eyebrow">UP NEXT</span><strong>{@plan.next.name}</strong><span>Start with a {@profile.daily_minutes}-minute session. Pick up where you left off.</span>
+        <span class="eyebrow">UP NEXT</span><strong>{@plan.next.name}</strong>
+        <span>{@plan.next.exercise}</span>
+        <span>Use your next {@profile.daily_minutes}-minute session to make a small start; the full step may take several sessions.</span>
       </div>
 
       <div :if={@plan.next == nil} id="path-complete" class="covered-note">

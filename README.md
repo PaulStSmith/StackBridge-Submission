@@ -50,6 +50,8 @@ Choose **Start learning** on a path step, or browse **Library** in the header. L
 
 ### Project milestones and evidence
 
+The Elixir goal now uses one [support-ticket project](docs/core-walkthrough.md), with concrete behaviors, connected exercises, C# comparisons and small starting actions. Required project checks stay authoritative when a learner accepts model-suggested practice; model evidence is supplementary. The walkthrough records both the real coach's usefulness and its missed requirement, and maps the flow to the hackathon brief.
+
 New accounts complete `/onboarding` before building a path, with an explicit starting-fresh option. Returning learners can review their saved starting point without re-entering skills. Each curated project goal groups requirements into deliverables with observable evidence. New default paths introduce tests with the domain milestone; accepted orders remain intact. Save draft project evidence anytime, then explicitly confirm once its relevant skills are covered or completed. Evidence and skills survive goal changes; reopening a required skill reopens readiness without deleting evidence. This is learner self-assessment, not code grading or certification. See [onboarding and milestones](docs/onboarding-milestones.md).
 
 ### LLM coach

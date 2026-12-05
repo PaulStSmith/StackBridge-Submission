@@ -30,15 +30,20 @@ defmodule StackBridge.Learning.Planner do
       |> Enum.map(fn {id, target, minutes, exercise, evidence} ->
         current = Map.get(profile.skills, id, 0)
         task = Map.get(profile.coach_tasks, id, %{})
+        guide = StackBridge.Learning.ProjectGuide.for_step(profile.goal, id)
 
         %{
           id: id,
           name: Catalog.skill(id)["name"],
+          guide: guide,
           target: target,
           current: current,
           minutes: ceil(minutes * (target - current) / target),
           exercise: Map.get(task, "exercise", exercise),
-          evidence: Map.get(task, "evidence", evidence),
+          # A model may suggest an easier exercise, but must not silently weaken
+          # the project's acceptance contract (for example, omit repeated closure).
+          evidence: if(guide, do: evidence, else: Map.get(task, "evidence", evidence)),
+          coach_evidence: Map.get(task, "evidence"),
           practice_steps: Map.get(task, "practice_steps", []),
           coached?: task != %{},
           done: id in profile.completed
@@ -60,6 +65,7 @@ defmodule StackBridge.Learning.Planner do
     %{
       steps: ordered,
       milestones: StackBridge.Learning.Milestones.build(profile),
+      project: StackBridge.Learning.ProjectGuide.for_goal(profile.goal),
       # Translate covered IDs to display labels without reintroducing them into the gap list.
       covered: Enum.map(covered, fn {id, _, _, _, _} -> Catalog.skill(id)["name"] end),
       remaining_minutes: minutes,
