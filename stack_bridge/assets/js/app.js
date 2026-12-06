@@ -20,6 +20,7 @@
 // Include phoenix_html to handle method=PUT/DELETE in forms and buttons.
 import "phoenix_html"
 import "./theme"
+import {ResumeDrop} from "./resume_drop"
 import {AvatarCropper} from "./avatar_cropper"
 // Establish Phoenix Socket and LiveView configuration.
 import {Socket} from "phoenix"
@@ -31,7 +32,7 @@ const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks, AvatarCropper},
+  hooks: {...colocatedHooks, AvatarCropper, ResumeDrop},
 })
 
 // Show progress bar on live navigation and form submits

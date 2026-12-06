@@ -5,6 +5,28 @@ defmodule StackBridgeWeb.PlannerLiveTest do
 
   setup :register_and_log_in_user
 
+  test "sidebar previews onboarding objectives before changing the saved path", %{
+    conn: conn,
+    scope: scope
+  } do
+    {:ok, profile} = Learning.save_profile(scope, Learning.get_profile(scope), %{})
+    {:ok, view, _} = live(conn, ~p"/")
+    assert has_element?(view, "#review-starting-point[href='/onboarding']")
+    refute has_element?(view, "#profile-form textarea")
+    assert has_element?(view, "#planner-project-objective", "support-ticket tracker")
+
+    view
+    |> form("#profile-form", profile: %{goal: "frontend", daily_minutes: "45"})
+    |> render_change()
+
+    assert has_element?(view, "#planner-project-objective", "React learning dashboard")
+    assert Learning.get_profile(scope).goal == profile.goal
+    assert Learning.get_profile(scope).daily_minutes == profile.daily_minutes
+    view |> form("#profile-form") |> render_submit()
+    assert Learning.get_profile(scope).goal == "frontend"
+    assert Learning.get_profile(scope).daily_minutes == 45
+  end
+
   test "learning requirements can be added, skipped and restored across reloads", %{
     conn: conn,
     scope: scope
@@ -85,7 +107,7 @@ defmodule StackBridgeWeb.PlannerLiveTest do
 
     view
     |> form("#profile-form",
-      profile: %{experience: "C# APIs", goal: "elixir_web", daily_minutes: "30"}
+      profile: %{goal: "elixir_web", daily_minutes: "30"}
     )
     |> render_submit()
 

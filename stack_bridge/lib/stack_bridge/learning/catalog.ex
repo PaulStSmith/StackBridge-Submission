@@ -73,6 +73,23 @@ defmodule StackBridge.Learning.Catalog do
       {"Build a React frontend", "frontend"}
     ]
 
+  @doc "Explains the intended project outcome for each curated goal during onboarding."
+  def project_objective(goal) do
+    case goal do
+      "elixir_web" ->
+        "Build a small support-ticket tracker with Elixir and Phoenix LiveView. Create tickets, list open tickets and close them, with tested business rules and database storage that survives a restart."
+
+      "api_service" ->
+        "Build and ship a backend service with a REST endpoint and SQL storage. Handle successful requests, invalid input and missing records, then package the service in a container and run tests in CI."
+
+      "frontend" ->
+        "Build a React learning dashboard with a profile form and a progress checklist. Use semantic HTML, responsive CSS and TypeScript, preserve progress after reload and test the flow in a browser."
+
+      _ ->
+        nil
+    end
+  end
+
   # Return the allowlist used to validate persisted goal selections.
   @doc "Return the allowlist used to validate persisted goal selections."
   def goal_ids, do: Enum.map(goals(), &elem(&1, 1))

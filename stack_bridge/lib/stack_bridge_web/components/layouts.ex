@@ -38,6 +38,7 @@ defmodule StackBridgeWeb.Layouts do
 
             <div class="profile-menu-items">
               <.link navigate={~p"/users/settings"}>Edit Profile</.link>
+              <.link navigate={~p"/users/skills"}>Edit Skills</.link>
               <.link href={~p"/users/log-out"} method="delete">Logout</.link>
             </div>
           </details>

@@ -255,3 +255,40 @@ label { font-size:12px; font-weight:600; color:var(--muted); }
 .project-milestone p { margin-bottom: 10px; }
 .project-milestone label, .onboarding-panel label { color: var(--text); }
 .project-milestone input[type=checkbox], .onboarding-panel input[type=checkbox] { accent-color: var(--accent); margin-right: 8px; }
+
+/* Keep resume review beside manual controls, stacking on narrow screens. */
+.onboarding-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; margin-bottom: 1.5rem; }
+.resume-drop-area { border: 2px dashed var(--border, #64748b); border-radius: 1rem; padding: 1.5rem; min-width: 0; }
+.resume-drop-area input { max-width: 100%; margin: 1rem 0; }
+.resume-drop-area progress { display: block; width: 100%; margin: 1rem 0; }
+@media (max-width: 700px) { .onboarding-columns { grid-template-columns: 1fr; } }
+
+/* Highlight the actual file target in both themes without shifting its controls. */
+.resume-drop-area { transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease; }
+.resume-drop-prompt { text-align: center; color: var(--accent); padding: 1rem 0; }
+.resume-drop-prompt .icon { margin: 0 auto .75rem; }
+.resume-upload-help { font-size: 14px; line-height: 1.6; }
+.resume-drop-active { display: none; }
+.resume-drop-area.resume-drag-over { border-color: var(--accent); border-style: solid; background: var(--soft); box-shadow: 0 0 0 4px var(--soft); }
+.resume-drag-over .resume-drop-idle { display: none; }
+.resume-drag-over .resume-drop-active { display: block; }
+@media (prefers-reduced-motion: reduce) { .resume-drop-area { transition: none; } }
+
+/* Keep the native accessible file picker with a clear, theme-aware action. */
+.resume-file-input { color: var(--muted); font: inherit; font-size: 14px; }
+.resume-file-input::file-selector-button { border: 1px solid var(--accent); border-radius: 8px; background: var(--soft); color: var(--accent); padding: 10px 14px; margin-right: 12px; font: inherit; font-weight: 600; cursor: pointer; }
+.resume-file-input::file-selector-button:hover { background: var(--accent); color: var(--page); }
+.resume-file-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+.resume-file-input:disabled::file-selector-button { opacity: .5; cursor: wait; }
+
+.starting-fresh-option { display: flex; align-items: center; gap: .6rem; margin: 1rem 0 1.5rem; }
+
+.project-objective { padding: 1rem 1.25rem; border-left: 3px solid var(--accent); border-radius: 8px; background: var(--soft); }
+.project-objective h3 { font-weight: 600; margin-bottom: .5rem; }
+.project-objective p { font-size: 14px; line-height: 1.65; color: var(--muted); }
+
+.planner-skills-section { border-top: 0; margin-top: 1rem; padding-top: 0; margin-bottom: 1.5rem; }
+.planner-skills-section .add-skill-form { grid-template-columns: minmax(0, 1fr); }
+.planner-skills-section .add-skill-form > button { height: auto; padding: 10px 14px; justify-self: start; }
+.planner-skills-section .secondary-button { margin: .75rem 0; }
+.profile-panel .project-objective h4 { font-weight: 600; margin-bottom: .5rem; }

@@ -17,40 +17,15 @@
         <span class="section-number">01</span><h2>Your starting point</h2>
       </div>
 
-      <.form for={@form} id="profile-form" phx-submit="save_profile" class="space-y-5">
-        <.input
-          field={@form[:goal]}
-          type="select"
-          label="Where do you want to go?"
-          options={@goals}
-          class="sb-input"
-        />
-        <.input
-          field={@form[:experience]}
-          type="textarea"
-          label="Your experience"
-          placeholder="For example, 5 years building C# APIs and SQL databases"
-          maxlength="2000"
-          class="sb-input"
-        />
-        <.input
-          field={@form[:daily_minutes]}
-          type="number"
-          label="Minutes per day"
-          min="10"
-          max="240"
-          class="sb-input"
-        />
-        <button id="save-profile" class="primary-button w-full" phx-disable-with="Saving…">{if @saved?,
-          do: "Update my path",
-          else: "Build my path"}<.icon name="hero-arrow-right" class="size-4" /></button>
-      </.form>
-
-      <div class="skills-section">
-        <.link navigate={~p"/onboarding"} class="helper">Review my saved starting point</.link>
-        <h3>Bring your skills with you</h3><p class="helper">
-          1 · Familiar &nbsp; 2 · Working &nbsp; 3 · Advanced
+      <div class="skills-section planner-skills-section">
+        <h3>What can you already do?</h3>
+        <p class="helper">
+          1 · Familiar (need guidance), 2 · Working (build independently), 3 · Advanced (design and troubleshoot).
         </p>
+        <p class="helper">
+          Known skills reduce relevant gaps in your learning path and help the coach tailor explanations. Knowing one language does not automatically establish proficiency in another.
+        </p>
+        <.link id="review-starting-point" navigate={~p"/onboarding"} class="secondary-button">Import a resume or review skills</.link>
 
         <div id="known-skills" phx-update="stream" class="known-skills">
           <div :for={{dom_id, skill} <- @streams.known} id={dom_id} class="skill-chip">
@@ -71,23 +46,53 @@
           <.input
             field={@skill_form[:skill_id]}
             type="select"
-            label="Skill"
+            label="Current skill"
             options={Enum.map(@skills, &{&1["name"], &1["id"]})}
             class="sb-input"
           />
           <.input
             field={@skill_form[:level]}
             type="select"
-            label="Level"
-            options={[{"1", "1"}, {"2", "2"}, {"3", "3"}]}
+            label="Proficiency"
+            options={[{"Familiar", "1"}, {"Working", "2"}, {"Advanced", "3"}]}
             class="sb-input"
           />
-          <button id="add-skill" class="secondary-button" aria-label="Add skill"><.icon
-            name="hero-plus"
-            class="size-4"
-          /></button>
+          <button id="add-skill" class="secondary-button">Add skill</button>
         </.form>
       </div>
+
+      <.form
+        for={@form}
+        id="profile-form"
+        phx-submit="save_profile"
+        phx-change="profile_change"
+        class="space-y-5"
+      >
+        <h3>What do you want to build?</h3>
+        <.input
+          field={@form[:goal]}
+          type="select"
+          label="Project goal"
+          options={@goals}
+          class="sb-input"
+        />
+        <div id="planner-project-objective" class="project-objective" aria-live="polite">
+          <h4>Project objective</h4>
+          <p>{Catalog.project_objective(@form[:goal].value)}</p>
+        </div>
+        <h3>Your availability</h3>
+        <.input
+          field={@form[:daily_minutes]}
+          type="number"
+          label="Minutes per day"
+          min="10"
+          max="240"
+          class="sb-input"
+        />
+        <button id="save-profile" class="primary-button w-full" phx-disable-with="Saving…">{if @saved?,
+          do: "Update my path",
+          else: "Build my path"}<.icon name="hero-arrow-right" class="size-4" /></button>
+      </.form>
 
       <div class="profile-footnote">
         <.icon name="hero-book-open" class="size-4" /><span>Built on Proxify's skill taxonomy, with curated learning goals.</span>

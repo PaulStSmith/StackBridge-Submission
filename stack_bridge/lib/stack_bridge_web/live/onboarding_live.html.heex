@@ -1,0 +1,210 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <section class="hero-intro">
+    <div>
+      <span class="eyebrow">START WITH WHAT YOU KNOW</span>
+      <h1>{if @editing_skills, do: "Your skills", else: "Your experience comes with you."}</h1>
+
+      <p>Tell us once. Your saved skills follow you across goals and devices.</p>
+    </div>
+  </section>
+
+  <section class="panel onboarding-panel" id="onboarding">
+    <h2>What can you already do?</h2>
+
+    <p class="helper">
+      Self-assessment: 1 · Familiar (need guidance), 2 · Working (build independently), 3 · Advanced (design and troubleshoot). You can revise these later.
+    </p>
+
+    <p id="known-skills-help" class="helper">
+      Known skills reduce relevant gaps in your learning path and help the coach tailor explanations. Knowing one language does not automatically establish proficiency in another. Notebooks and project evidence stay out of model prompts.
+    </p>
+
+    <label class="starting-fresh-option">
+      <input
+        id="starting-fresh"
+        type="checkbox"
+        name="starting_fresh"
+        value="true"
+        form="onboarding-form"
+      /> I am starting fresh; I have no skills to add yet.
+    </label>
+
+    <div class="onboarding-columns">
+      <div>
+        <.form
+          for={@skill_form}
+          id="onboarding-skill-form"
+          phx-submit="add_skill"
+          class="space-y-4"
+        >
+          <.input
+            field={@skill_form[:skill_id]}
+            type="select"
+            label="Current skill"
+            options={Enum.map(@skills, &{&1["name"], &1["id"]})}
+            class="sb-input"
+          />
+          <.input
+            field={@skill_form[:level]}
+            type="select"
+            label="Proficiency"
+            options={[{"Familiar", "1"}, {"Working", "2"}, {"Advanced", "3"}]}
+            class="sb-input"
+          /> <button class="secondary-button">Add / update skill</button>
+        </.form>
+
+        <ul id="onboarding-skills" class="known-skills">
+          <li :for={{id, level} <- Enum.sort(@selected)} class="skill-chip">
+            {Catalog.skill(id)["name"]} · {level}
+            <button
+              type="button"
+              phx-click="remove_skill"
+              phx-value-id={id}
+              aria-label={"Remove #{Catalog.skill(id)["name"]}"}
+            >×</button>
+          </li>
+        </ul>
+      </div>
+
+      <div
+        id="resume-drop-area"
+        class="resume-drop-area"
+        phx-hook="ResumeDrop"
+        phx-drop-target={@uploads.resume.ref}
+      >
+        <div class="resume-drop-prompt">
+          <.icon name="hero-arrow-up-tray" class="size-8" />
+          <h3 class="resume-drop-idle">Drop your resume</h3>
+
+          <h3 class="resume-drop-active">Release to upload</h3>
+        </div>
+
+        <p class="helper resume-upload-help">
+          Drop a document to process it immediately, or choose a file and click Apply resume (up to 5 MB). Sent to Codex using your signed-in CLI account to suggest skills, proficiency and experience for your review.
+        </p>
+
+        <.form
+          for={@resume_form}
+          id="resume-form"
+          phx-change="resume_change"
+          phx-submit="resume_extract"
+        >
+          <input type="hidden" name="resume[auto_apply]" value={to_string(@resume_auto_apply)} />
+          <.live_file_input
+            upload={@uploads.resume}
+            disabled={@resume_busy}
+            aria-label="Choose your resume"
+            class="resume-file-input"
+          />
+          <div :for={entry <- @uploads.resume.entries}>
+            <span>{entry.client_name}</span>
+            <progress value={entry.progress} max="100">{entry.progress}%</progress>
+          </div>
+
+          <p :for={error <- upload_errors(@uploads.resume)} class="helper">
+            Upload error: {error}
+          </p>
+
+          <p :for={entry <- @uploads.resume.entries} class="helper">
+            <span :for={error <- upload_errors(@uploads.resume, entry)}>Upload error: {error}</span>
+          </p>
+
+          <button
+            class="secondary-button"
+            disabled={@resume_busy or @uploads.resume.entries == []}
+          >Apply resume</button>
+        </.form>
+
+        <p id="resume-status" role="status" aria-live="polite" aria-busy={to_string(@resume_busy)}>
+          {@resume_status}
+        </p>
+        <progress :if={@resume_busy} aria-label="CLI processing" />
+        <ul id="resume-matches">
+          <li :for={match <- @resume_skills}>
+            {Catalog.skill(match["id"])["name"]} · {Map.fetch!(
+              %{1 => "Familiar", 2 => "Working", 3 => "Advanced"},
+              match["level"]
+            )} (suggested)
+            <span :if={Map.has_key?(@selected, match["id"])}> · Your existing level will be kept</span>
+          </li>
+        </ul>
+
+        <div :if={@resume_experience != ""} id="resume-experience" class="helper">
+          <h3>Suggested experience</h3>
+
+          <p>{@resume_experience}</p>
+        </div>
+
+        <button
+          :if={@resume_skills != [] or @resume_experience != ""}
+          id="resume-accept"
+          type="button"
+          class="secondary-button"
+          phx-click="resume_accept"
+        >Apply these suggestions</button>
+      </div>
+    </div>
+
+    <.form
+      for={@form}
+      id="onboarding-form"
+      phx-change="profile_change"
+      phx-submit="save"
+      class="space-y-5"
+    >
+      <div>
+        <.input
+          field={@form[:experience]}
+          type="textarea"
+          label="How have you used these skills?"
+          placeholder="Built a React portfolio and a small API; haven’t deployed an application yet."
+          maxlength="2000"
+          rows="3"
+          class="sb-input"
+        />
+        <p class="helper">
+          Optional. Tell us about projects, work or study you’ve done. For example: “Built a React portfolio and a small API; haven’t deployed an application yet.”
+        </p>
+      </div>
+
+      <div :if={not @editing_skills} class="space-y-5">
+        <h2>What do you want to build?</h2>
+
+        <.input
+          field={@form[:goal]}
+          type="select"
+          label="Project goal"
+          options={Catalog.goals()}
+          class="sb-input"
+        />
+        <div id="project-objective" class="project-objective" aria-live="polite">
+          <h3>Project objective</h3>
+
+          <p>{Catalog.project_objective(@form[:goal].value)}</p>
+        </div>
+
+        <h2>Your availability</h2>
+
+        <.input
+          field={@form[:daily_minutes]}
+          type="number"
+          label="Minutes per day"
+          min="10"
+          max="240"
+          class="sb-input"
+        />
+      </div>
+
+      <p :if={not @editing_skills} class="helper">
+        Save your starting point and let Codex generate a step-by-step curriculum for the objective above. Review the complete proposal before accepting it. Uses your signed-in CLI account; saved work stays intact if generation fails.
+      </p>
+
+      <div class="flex items-center gap-4">
+        <button class="primary-button" id="finish-onboarding" phx-disable-with="Saving...">{if @editing_skills,
+          do: "Save skills",
+          else: "Let’s start learning"}</button>
+        <.link :if={@editing_skills} navigate={~p"/"} class="secondary-button">Back to my path</.link>
+      </div>
+    </.form>
+  </section>
+</Layouts.app>

@@ -56,6 +56,11 @@ defmodule StackBridgeWeb.PlannerLive do
     save(socket, attrs)
   end
 
+  # Preview project objectives and availability without changing the saved path until submission.
+  def handle_event("profile_change", %{"profile" => attrs}, socket) do
+    {:noreply, assign(socket, form: to_form(Profile.changeset(socket.assigns.profile, attrs)))}
+  end
+
   # Keep the native disclosure open across live updates while editing requirements.
   def handle_event("toggle_customization", _, socket) do
     {:noreply, assign(socket, customizing?: not socket.assigns.customizing?)}

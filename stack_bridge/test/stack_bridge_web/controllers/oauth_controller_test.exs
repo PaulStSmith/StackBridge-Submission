@@ -68,8 +68,8 @@ defmodule StackBridgeWeb.OAuthControllerTest do
         experience: "Synced"
       })
 
-    # A second browser authenticates independently and loads the same server-owned workspace.
-    second = build_conn() |> log_in_user(user) |> get(~p"/")
+    # A second browser loads saved experience on onboarding, where it is now edited.
+    second = build_conn() |> log_in_user(user) |> get(~p"/onboarding")
     assert html_response(second, 200) =~ "Synced"
     replay = signed_in |> recycle() |> get(~p"/auth/google/callback?state=test-state")
     assert redirected_to(replay) == ~p"/users/log-in"
