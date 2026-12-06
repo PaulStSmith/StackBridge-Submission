@@ -17,3 +17,6 @@
 __pycache__/
 *.pyc
 /artifacts/
+
+# Chat screenshots may contain personal or account information.
+/.codex-attachments/
