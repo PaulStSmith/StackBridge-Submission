@@ -22,6 +22,8 @@ On Windows, from the repository root:
 .\scripts\mix.ps1 phx.server
 ```
 
+For the local IIS reverse proxy and automatic startup under your Windows user, see [local IIS deployment](docs/local-iis.md). It keeps the same localhost address and existing SQLite data.
+
 Open http://localhost:4000. The helper finds the official Windows installation and keeps Hex/Mix state in ignored workspace folders.
 
 Optional local Google, GitHub and Microsoft sign-in use localhost callbacks and server-side environment variables. On this Windows workstation, `phx.server` also loads the ignored, user-encrypted credential file; explicit environment settings take precedence. See [local social sign-in](docs/local-social-sign-in.md) for setup, limitations and verification.
@@ -36,7 +38,7 @@ When upgrading an existing checkout, run `.\scripts\mix.ps1 ecto.migrate` (or `m
 
 The header's **Appearance** selector offers **System**, **Light** and **Dark**, with blue accents in both palettes. System is the default and follows OS appearance changes automatically. A browser cookie remembers an explicit choice and applies it on the initial response; choose System to resume following the OS.
 
-1. Register or sign in, then choose a goal, enter experience and a daily time budget and build the path.
+1. Register or sign in, review your skills, optional experience, project goal and daily time budget, then choose **Let’s start learning**. Codex CLI generates milestones and step-by-step lessons automatically; review and accept the curriculum before using it. Generation failures retain saved work and offer an explicit retry.
 2. Add skills and proficiency. Skills meeting the target disappear from the gap list.
 3. Complete a step and reload: your account retains its progress.
 4. Change goals or time budgets. Completed skill IDs remain recorded, even when temporarily outside the current path.
@@ -58,7 +60,7 @@ New accounts complete `/onboarding` before building a path, with an explicit sta
 
 ### Generate a complete project curriculum
 
-Choose **Design my curriculum** on My path. Confirm a destination and observable requirements, review generated milestones, develop their lessons and explicitly accept the full plan. Lessons include actions, checks, a bridge from your existing knowledge and reviewed resource links, with independent notes/evidence and progress. Existing skill completion and notebooks stay intact; replaced curricula remain archived. See [staged curriculum generation](docs/staged-curriculum.md) for setup, the real C# → Elixir run and the model's remaining teaching limitations.
+Onboarding’s **Let’s start learning** saves your starting point and generates a full curriculum using Codex CLI. It sends your saved skills, proficiency, experience, daily availability and the selected project objective with its observable requirements, excluding notebooks and private evidence. Each bounded stage is validated before the next begins, and the full proposal requires acceptance. Normal reloads do not restart generation. Alternatively, choose **Design my curriculum** on My path. Confirm a destination and observable requirements, review generated milestones, develop their lessons and explicitly accept the full plan. CLI chooses the necessary lessons for sequential program-development steps. Lessons include teaching explanations/examples, a cumulative program deliverable, actions, checks, a bridge from existing knowledge and reviewed resource links. Save notes anytime and demonstrate earlier lessons before completing later ones. Submit source and tests for CLI code reviews during development and a final review after all lessons are demonstrated. Findings include priorities, source locations where available, confidence and requirement coverage; explicitly saved reviews persist separately from progress. Reviews inspect supplied text without executing code. Source submission is currently limited to 16 KB; missing project context stays uncertain. Existing skill completion and notebooks stay intact; replaced curricula remain archived. See [staged curriculum generation](docs/staged-curriculum.md) for setup, the real C# → Elixir run and the model's remaining teaching limitations.
 
 ### LLM coach
 

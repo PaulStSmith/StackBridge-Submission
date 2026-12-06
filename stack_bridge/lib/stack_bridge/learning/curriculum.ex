@@ -2,6 +2,16 @@ defmodule StackBridge.Learning.Curriculum do
   @moduledoc "Pure staged curriculum contracts; generated teaching remains a reviewable proposal."
   alias StackBridge.Learning.{Catalog, Resources}
 
+  @doc "Derives the displayed goal's starting brief without using private notebooks or inventing requirements."
+  def starting_attrs(profile) do
+    %{
+      "destination" => Catalog.project_objective(profile.goal),
+      "requirements" =>
+        StackBridge.Learning.Milestones.build(profile) |> Enum.map_join("\n", & &1.evidence),
+      "constraints" => "Free English resources; small local project; no paid services."
+    }
+  end
+
   @doc "Builds a bounded, learner-confirmed brief from a destination, one requirement per line and constraints."
   def brief(profile, attrs) when is_map(attrs) do
     requirements = String.split(Map.get(attrs, "requirements", ""), "\n", trim: true)
@@ -47,8 +57,10 @@ defmodule StackBridge.Learning.Curriculum do
     required = requirement_ids(draft)
 
     valid =
-      keys?(value, ["milestones"]) and
-        list?(milestones, 2, 5, &valid_milestone?(&1, required)) and
+      (keys?(value, ["milestones"]) or
+         (keys?(value, ["milestones", "prerequisites"]) and
+            list?(value["prerequisites"], 1, 12, &text?(&1, 2000)))) and
+        list?(milestones, 2, 32, &valid_milestone?(&1, required)) and
         unique?(Enum.map(milestones, & &1["id"])) and
         coverage?(milestones, required) and ordered_dependencies?(milestones)
 
@@ -65,7 +77,7 @@ defmodule StackBridge.Learning.Curriculum do
     milestone = milestone(draft, milestone_id)
 
     if (milestone && keys?(value, ["lessons"])) and
-         list?(lessons, 1, 2, &valid_lesson?(&1, milestone)) and
+         list?(lessons, 1, 64, &valid_lesson?(&1, milestone)) and
          unique?(Enum.map(lessons, & &1["title"])) and
          coverage?(lessons, milestone["requirement_ids"]) do
       {:ok, %{draft | "lessons" => Map.put(draft["lessons"], milestone_id, lessons)}}
@@ -118,15 +130,20 @@ defmodule StackBridge.Learning.Curriculum do
 
   @doc "Returns lessons with content-addressed record keys and server-resolved resource links."
   def lessons(curriculum) do
-    for milestone <- curriculum["outline"]["milestones"],
-        lesson <- curriculum["lessons"][milestone["id"]] do
-      # Unchanged lesson content reuses evidence after regeneration. Changed work
-      # gets a new identity; old records stay stored rather than becoming mastery
-      # evidence for a different exercise. Model-provided IDs never own records.
-      identity = [curriculum["goal"], curriculum["brief"], lesson]
-      key = fingerprint(identity)
-      Map.merge(lesson, %{"key" => key, "milestone" => milestone["title"]})
-    end
+    lessons =
+      for milestone <- curriculum["outline"]["milestones"],
+          lesson <- curriculum["lessons"][milestone["id"]] do
+        # Unchanged lesson content reuses evidence after regeneration. Changed work
+        # gets a new identity; old records stay stored rather than becoming mastery
+        # evidence for a different exercise. Model-provided IDs never own records.
+        identity = [curriculum["goal"], curriculum["brief"], lesson]
+        key = fingerprint(identity)
+        Map.merge(lesson, %{"key" => key, "milestone" => milestone["title"]})
+      end
+
+    lessons
+    |> Enum.with_index(1)
+    |> Enum.map(fn {lesson, number} -> Map.put(lesson, "sequence", number) end)
   end
 
   @doc "Hashes canonical content independently of map insertion or VM serialization order."
@@ -155,6 +172,20 @@ defmodule StackBridge.Learning.Curriculum do
     }
   end
 
+  @doc "Allows sequential completion only after earlier taught lessons have evidence; legacy plans remain usable."
+  def ready?(profile, curriculum, key) do
+    lessons = lessons(curriculum)
+
+    case Enum.split_while(lessons, &(&1["key"] != key)) do
+      {earlier, [lesson | _]} ->
+        not Map.has_key?(lesson, "teaching") or
+          Enum.all?(earlier, &get_in(profile.curriculum_records, [&1["key"], "complete"]))
+
+      _ ->
+        false
+    end
+  end
+
   # Fixed behavior IDs let validation detect omitted declared requirements, not
   # prove that natural-language instructions actually implement those behaviors.
   defp requirement_ids(draft), do: Enum.map(draft["brief"]["requirements"], & &1["id"])
@@ -162,10 +193,10 @@ defmodule StackBridge.Learning.Curriculum do
   # IDs remain local to the outline; only catalog skill IDs can resolve resources.
   defp valid_milestone?(m, required) when is_map(m) do
     keys?(m, ["id", "title", "outcome", "skill_ids", "depends_on", "requirement_ids"]) and
-      is_binary(m["id"]) and Regex.match?(~r/^m[1-5]$/, m["id"]) and
+      is_binary(m["id"]) and Regex.match?(~r/^m([1-9]|[12][0-9]|3[0-2])$/, m["id"]) and
       text?(m["title"], 100) and text?(m["outcome"], 240) and
-      list?(m["skill_ids"], 1, 3, &(Catalog.skill(&1) != nil)) and
-      is_list(m["depends_on"]) and length(m["depends_on"]) <= 4 and unique?(m["depends_on"]) and
+      list?(m["skill_ids"], 1, 12, &(Catalog.skill(&1) != nil)) and
+      is_list(m["depends_on"]) and length(m["depends_on"]) <= 31 and unique?(m["depends_on"]) and
       list?(m["requirement_ids"], 1, 8, &(&1 in required))
   end
 
@@ -174,7 +205,7 @@ defmodule StackBridge.Learning.Curriculum do
 
   # Each lesson is a teach/practice/prove unit with a realistic bounded estimate.
   defp valid_lesson?(l, m) when is_map(l) do
-    keys?(l, [
+    fields = [
       "title",
       "objective",
       "bridge",
@@ -183,10 +214,14 @@ defmodule StackBridge.Learning.Curriculum do
       "minutes",
       "skill_id",
       "requirement_ids"
-    ]) and
-      text?(l["title"], 100) and text?(l["objective"], 200) and text?(l["bridge"], 200) and
-      list?(l["actions"], 2, 3, &text?(&1, 200)) and
-      list?(l["checks"], 2, 3, &text?(&1, 200)) and
+    ]
+
+    (keys?(l, fields) or
+       (keys?(l, fields ++ ["teaching", "deliverable"]) and
+          text?(l["teaching"], 4000) and text?(l["deliverable"], 1000))) and
+      text?(l["title"], 100) and text?(l["objective"], 1000) and text?(l["bridge"], 1000) and
+      list?(l["actions"], 2, 12, &text?(&1, 1000)) and
+      list?(l["checks"], 2, 12, &text?(&1, 1000)) and
       is_integer(l["minutes"]) and l["minutes"] in 10..240 and
       l["skill_id"] in m["skill_ids"] and Resources.for_skill(l["skill_id"]) != nil and
       list?(l["requirement_ids"], 1, 8, &(&1 in m["requirement_ids"]))
@@ -198,9 +233,10 @@ defmodule StackBridge.Learning.Curriculum do
   # An earlier-only graph is acyclic without interpreting taxonomy categories.
   defp ordered_dependencies?(milestones) do
     Enum.reduce_while(milestones, [], fn m, seen ->
-      if Enum.all?(m["depends_on"], &(&1 in seen)),
-        do: {:cont, seen ++ [m["id"]]},
-        else: {:halt, false}
+      if Enum.all?(m["depends_on"], &(&1 in seen)) and
+           (seen == [] or List.last(seen) in m["depends_on"]),
+         do: {:cont, seen ++ [m["id"]]},
+         else: {:halt, false}
     end) != false
   end
 

@@ -2,22 +2,28 @@
   <nav aria-label="Breadcrumb" class="mb-6">
     <.link navigate={~p"/"}>My path</.link> / Curriculum
   </nav>
+
   <section class="panel space-y-5 p-6 mb-6">
     <span class="eyebrow">FROM WHAT YOU KNOW TO WHAT YOU CAN BUILD</span>
     <h1>Build your curriculum</h1>
+
     <p>
       Confirm your destination, review milestones, develop lessons, then accept the complete plan.
     </p>
+
     <p class="helper">
       Drafts stay in this browser session until accepted. Reloading discards the draft, while your accepted curriculum and saved notebooks remain.
     </p>
+
     <p class="helper">
       Starting point: {@profile.experience}. Daily time: {@profile.daily_minutes} minutes. Your saved skills are reused; they are self-reported, not verified mastery.
     </p>
+
     <details id="curriculum-designer" open={!@accepted || @draft != nil}>
       <summary class="font-semibold mb-4">
         {if @accepted, do: "Design a replacement curriculum", else: "Confirm your starting brief"}
       </summary>
+
       <.form for={@brief_form} id="curriculum-brief" phx-submit="outline" class="space-y-4">
         <.input
           field={@brief_form[:destination]}
@@ -45,13 +51,25 @@
         <p class="helper">
           Choose the matching technology goal on My path first. The model receives this brief, your declared experience/skills and reviewed resource labels. Your notebooks and saved evidence are excluded.
         </p>
+
         <button id="generate-curriculum" class="primary-button" disabled={@busy}>Confirm brief &amp; propose milestones</button>
       </.form>
     </details>
+
     <p :if={@busy} id="curriculum-loading" role="status">
-      Developing this stage… Your accepted plan remains available below.
+      Developing your curriculum… {if @draft,
+        do: "#{Curriculum.summary(@draft).expanded} milestones developed."} Your accepted plan remains available below.
     </p>
+
     <p :if={@error} id="curriculum-error" role="alert">{@error}</p>
+
+    <button
+      :if={@automatic and @error}
+      id="retry-generation"
+      phx-click="retry_generation"
+      disabled={@busy}
+      class="primary-button"
+    >Retry generation</button>
   </section>
 
   <section
@@ -61,26 +79,48 @@
   >
     <span class="eyebrow">PROPOSAL · NOT APPLIED</span>
     <h2 class="text-2xl font-semibold">Review your milestones and lessons</h2>
+    <div :if={@draft["outline"]["prerequisites"]} class="space-y-3">
+      <h3>Before you build</h3>
+      <ol class="list-decimal pl-5">
+        <li :for={instruction <- @draft["outline"]["prerequisites"]}>{instruction}</li>
+      </ol>
+    </div>
+
     <p>
       Reference coverage and dependency order are checked automatically. You must review technical accuracy, missing behaviors and whether the work is achievable. The model does not grade your work.
     </p>
-    <article :for={m <- @draft["outline"]["milestones"]} class="space-y-3 border-t pt-4">
-      <h3 class="text-lg font-semibold">{m["title"]}</h3><p>{m["outcome"]}</p>
+
+    <article
+      :for={{m, step} <- Enum.with_index(@draft["outline"]["milestones"], 1)}
+      class="space-y-3 border-t pt-4"
+    >
+      <h3 class="text-lg font-semibold">Step {step}: {m["title"]}</h3><p>{m["outcome"]}</p>
+
       <p class="helper">
         Builds on: {if m["depends_on"] == [],
           do: "Your starting point",
           else: dependencies(@draft, m)}
       </p>
+
       <p class="helper">Proposes to cover: {requirements(@draft, m["requirement_ids"])}</p>
+
       <article :for={lesson <- Map.get(@draft["lessons"], m["id"], [])} class="space-y-2 pl-4">
         <h4>{lesson["title"]} · {lesson["minutes"]} min</h4><p>{lesson["objective"]}</p>
+
         <p><strong>From what you know:</strong> {lesson["bridge"]}</p>
+        <p :if={lesson["teaching"]} class="whitespace-pre-wrap">{lesson["teaching"]}</p>
+        <p :if={lesson["deliverable"]}>
+          <strong>Program increment:</strong> {lesson["deliverable"]}
+        </p>
+
         <ol class="list-decimal pl-5">
           <li :for={action <- lesson["actions"]}>{action}</li>
         </ol>
+
         <p><strong>Demonstrate:</strong></p><ul class="list-disc pl-5">
           <li :for={check <- lesson["checks"]}>{check}</li>
         </ul>
+
         <a
           href={Resources.for_skill(lesson["skill_id"]).url}
           target="_blank"
@@ -88,11 +128,13 @@
         >{Resources.for_skill(lesson["skill_id"]).title}</a>
       </article>
     </article>
+
     <p>
       {Curriculum.summary(@draft).expanded} / {Curriculum.summary(@draft).total} milestones developed.
     </p>
+
     <button
-      :if={!Curriculum.summary(@draft).complete?}
+      :if={!@automatic and !Curriculum.summary(@draft).complete?}
       id="expand-curriculum"
       phx-click="expand"
       disabled={@busy}
@@ -111,47 +153,72 @@
   <section :if={@accepted} id="accepted-curriculum" class="panel space-y-5 p-6 mb-6">
     <span class="eyebrow">YOUR ACCEPTED CURRICULUM</span>
     <h2 class="text-2xl font-semibold">{@accepted["brief"]["destination"]}</h2>
+    <div :if={@accepted["outline"]["prerequisites"]} class="space-y-3">
+      <h3>Before you build</h3>
+      <ol class="list-decimal pl-5">
+        <li :for={instruction <- @accepted["outline"]["prerequisites"]}>{instruction}</li>
+      </ol>
+    </div>
+
     <p class="helper">
       Keep the original project requirements below as your completion contract. Review generated lesson suggestions for omissions and technical mistakes.
     </p>
+
     <p id="curriculum-progress">
       {progress(@profile, @accepted_lessons).done} / {length(@accepted_lessons)} lessons demonstrated · {progress(
         @profile,
         @accepted_lessons
       ).minutes} minutes remaining · about {progress(@profile, @accepted_lessons).sessions} daily sessions.
     </p>
+
     <p :if={progress(@profile, @accepted_lessons).next} id="curriculum-next">
       Next suggested lesson: {progress(@profile, @accepted_lessons).next["title"]}
     </p>
+
     <p>
       Estimated effort: {Enum.sum(Enum.map(@accepted_lessons, & &1["minutes"]))} minutes. Estimates are model suggestions. Completion is your assessment backed by evidence.
     </p>
+
     <ul class="list-disc pl-5">
       <li :for={r <- @accepted["brief"]["requirements"]}>{r["text"]}</li>
     </ul>
+
     <article
       :for={lesson <- @accepted_lessons}
       id={"curriculum-lesson-#{lesson["key"]}"}
       class="space-y-3 border-t pt-4"
     >
-      <span class="eyebrow">{lesson["milestone"]}</span><h3 class="text-lg font-semibold">
+      <span class="eyebrow">Lesson {lesson["sequence"]} · {lesson["milestone"]}</span><h3 class="text-lg font-semibold">
         {lesson["title"]}
       </h3>
+
       <p :if={record(@profile, lesson["key"])["complete"]} class="helper">
         Demonstrated · evidence saved
       </p>
+
       <p>{lesson["objective"]}</p><p><strong>Your bridge:</strong> {lesson["bridge"]}</p>
+      <p :if={lesson["teaching"]} class="whitespace-pre-wrap">{lesson["teaching"]}</p>
+      <p :if={lesson["deliverable"]}>
+        <strong>Program increment:</strong> {lesson["deliverable"]}
+      </p>
+      <p :if={!Curriculum.ready?(@profile, @accepted, lesson["key"])} class="helper">
+        Complete the preceding lessons before confirming this step. You can save draft work anytime.
+      </p>
+
       <p class="helper">
         Related skill: {Catalog.skill(lesson["skill_id"])["name"]}{if lesson["skill_id"] in @profile.completed,
           do: " · previously completed on your skill path; this lesson has its own evidence",
           else: ""}
       </p>
+
       <ol class="list-decimal pl-5">
         <li :for={action <- lesson["actions"]}>{action}</li>
       </ol>
+
       <ul class="list-disc pl-5">
         <li :for={check <- lesson["checks"]}>{check}</li>
       </ul>
+
       <a
         href={Resources.for_skill(lesson["skill_id"]).url}
         target="_blank"
@@ -181,33 +248,98 @@
           type="textarea"
           maxlength="2000"
           class="sb-input"
-        />
-        <input type="hidden" name="lesson[complete]" value="false" />
+        /> <input type="hidden" name="lesson[complete]" value="false" />
         <label><input
           type="checkbox"
           name="lesson[complete]"
           value="true"
           checked={record(@profile, lesson["key"])["complete"]}
+          disabled={!Curriculum.ready?(@profile, @accepted, lesson["key"])}
         /> I demonstrated these checks.</label>
         <button class="secondary-button">Save lesson notebook</button>
       </.form>
     </article>
+
+    <section id="program-evaluation" class="space-y-4 border-t pt-5">
+      <h2>Review your program with CLI</h2>
+      <p>
+        Request guidance as you build, then a final code review when all lessons are demonstrated. Submit the relevant source files together with filename headings, including tests. CLI compares the submitted code with the program objective and your saved completion flags. Missing files remain uncertain.
+      </p>
+      <p class="helper">
+        Only code you explicitly submit here goes to OpenAI through your signed-in Codex CLI account. Remove secrets and personal or client data first. Notebooks and evidence are excluded. Source is not executed or stored with the review; static inspection does not verify compilation, runtime behavior or test results.
+      </p>
+      <.form
+        for={@review_form}
+        id="program-review-form"
+        phx-submit="review_program"
+        class="space-y-4"
+      >
+        <.input
+          field={@review_form[:mode]}
+          type="select"
+          label="Review purpose"
+          options={[{"Progress guidance", "progress"}, {"Final code evaluation", "final"}]}
+          class="sb-input"
+        />
+        <.input
+          field={@review_form[:source]}
+          type="textarea"
+          label="Program source and tests (up to 16 KB)"
+          rows="12"
+          maxlength="16000"
+          class="sb-input"
+        />
+        <button id="review-program" class="primary-button" disabled={@review_busy}>Review submitted code</button>
+      </.form>
+      <p :if={@review_busy} id="program-review-loading" role="status">
+        CLI is reviewing your submitted program…
+      </p>
+      <p :if={@review_error} id="program-review-error" role="alert">{@review_error}</p>
+      <article :if={@review_proposal} id="program-review-proposal" class="space-y-3">
+        <h3>Static review · not saved</h3>
+        <.review_feedback feedback={@review_proposal["feedback"]} />
+        <button id="save-program-review" phx-click="save_program_review" class="secondary-button">Save this review</button>
+      </article>
+      <article :for={review <- @saved_reviews} class="saved-program-review space-y-3">
+        <h3>Saved {review["mode"]} review · static inspection</h3>
+        <p :if={review["progress"] != ProgramReview.progress_identity(@profile)} class="helper">
+          Progress changed since this review. Submit current code for an updated assessment.
+        </p>
+        <p class="helper">
+          Source fingerprint: {review["source_sha256"]}. Applies only to the submitted snapshot; code changes require another review.
+        </p>
+        <.review_feedback feedback={review["feedback"]} />
+      </article>
+    </section>
   </section>
+
   <details :if={@history != []} id="curriculum-history" class="panel p-6">
     <summary>Previous curricula and retained notebooks</summary>
+
     <section :for={{_key, curriculum} <- @history} class="space-y-3 mt-4">
       <h2>{curriculum["brief"]["destination"]}</h2>
+
       <article :for={lesson <- Curriculum.lessons(curriculum)}>
         <h3>{lesson["title"]}</h3><p>{lesson["objective"]}</p>
+
         <p>{lesson["bridge"]}</p>
+        <p :if={lesson["teaching"]} class="whitespace-pre-wrap">{lesson["teaching"]}</p>
+        <p :if={lesson["deliverable"]}>
+          <strong>Program increment:</strong> {lesson["deliverable"]}
+        </p>
+
         <ol class="list-decimal pl-5">
           <li :for={action <- lesson["actions"]}>{action}</li>
         </ol>
+
         <ul class="list-disc pl-5">
           <li :for={check <- lesson["checks"]}>{check}</li>
         </ul>
+
         <p class="whitespace-pre-wrap">{record(@profile, lesson["key"])["notes"]}</p>
+
         <p class="whitespace-pre-wrap">{record(@profile, lesson["key"])["evidence"]}</p>
+
         <p>
           {if record(@profile, lesson["key"])["complete"],
             do: "Previously demonstrated",

@@ -1,0 +1,527 @@
+{
+  "curriculum": {
+    "brief": {
+      "constraints": "Local-only synthetic project; free English resources; no authentication, email, billing or distributed services.",
+      "destination": "Rebuild a small C# support-ticket tracker in Elixir with SQLite and LiveView.",
+      "requirements": [
+        {
+          "id": "r1",
+          "text": "Trim titles; accept 1\u2013120 characters; reject blanks and 121 characters; new tickets start open."
+        },
+        {
+          "id": "r2",
+          "text": "Closing returns a closed copy and leaves the original unchanged; repeated close returns {:error, :already_closed}."
+        },
+        {
+          "id": "r3",
+          "text": "List only open tickets; persist closed status after restarting; reject forged status input."
+        }
+      ]
+    },
+    "goal": "elixir_web",
+    "lessons": {
+      "m1": [
+        {
+          "actions": [
+            "Record the complete objective: a local SQLite-backed LiveView tracker whose UI calls context functions.",
+            "Specify valid creation, blank-after-trimming rejection, 121-character rejection, and acceptance of exactly 1 and 120 characters.",
+            "Specify that creation ignores or rejects forged status input and always produces `open`.",
+            "Specify close success, preservation of the original open value, repeated-close error, open-only listing, and closed status surviving application restart.",
+            "Label persistence and LiveView behavior as acceptance criteria for later milestones, not current implementations."
+          ],
+          "bridge": "Translate the learner's familiar C#/xUnit acceptance criteria into Elixir terms before introducing implementation details.",
+          "checks": [
+            "Success: every r1\u2013r3 statement maps to at least one named case with exact expected output or invariant.",
+            "Success: the contract distinguishes trimming before length validation and defines the 120/121 boundary.",
+            "Failure: wording relies on UI behavior, mutable EF Core-style tracking, or unspecified exceptions."
+          ],
+          "deliverable": "A cumulative `docs/ticket_contract.md` describing the tracker objective, operation contracts, boundaries, and a requirement-to-case table.",
+          "minutes": 25,
+          "objective": "Define observable inputs, outputs, errors, and invariants for the complete tracker without implementing Ecto, LiveView, or persistence.",
+          "requirement_ids": [
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "skill_id": "elixir",
+          "teaching": "Elixir commonly represents successful operations as `{:ok, value}` and expected failures as `{:error, reason}`. Specify creation as `create_ticket(attrs)` and closing as `close_ticket(ticket)`. A valid title is trimmed before checking that its length is 1..120, and status is server-controlled. Creation returns an open ticket. Closing returns a distinct closed value; unlike EF Core's tracked-entity workflow, the caller's original value remains unchanged. Persistence and UI are later mechanisms, not part of this contract.",
+          "title": "Turn requirements into an Elixir ticket contract"
+        },
+        {
+          "actions": [
+            "Create one clearly named test for trimmed valid creation and separate boundary cases for 1, 120, blank, and 121 characters.",
+            "Add cases asserting default-open creation and rejection of caller-supplied closed status.",
+            "Add a close case that retains the original open value while expecting a returned closed copy, plus a repeated-close error case.",
+            "Add open-only listing and restart-persistence case skeletons, noting the fixture/setup each later milestone must supply.",
+            "Use explicit expected tuples, fields, and list membership assertions; keep all unavailable behavior tagged skipped.",
+            "Run the test command only when doing the lesson; do not claim results in the specification."
+          ],
+          "bridge": "Use the written contract like xUnit theory names and arrange/act/assert sections, while learning ExUnit's module, `test`, and assertion syntax.",
+          "checks": [
+            "Success: ExUnit can discover the module and each unavailable case is explicitly skipped rather than falsely passing.",
+            "Success: case names and assertions trace back to every row in the contract table.",
+            "Failure: tests require LiveView now, save data through a changeset alone, or omit immutability, forged-status, open-list, or restart cases."
+          ],
+          "deliverable": "The contract document plus an ExUnit acceptance test module containing skipped, concrete case skeletons for every r1\u2013r3 behavior.",
+          "minutes": 30,
+          "objective": "Encode the contract as compiling, intentionally skipped ExUnit cases that later milestones can activate one at a time.",
+          "requirement_ids": [
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "skill_id": "exunit",
+          "teaching": "An ExUnit case uses `use ExUnit.Case`, descriptive `test \"...\" do` blocks, and assertions such as `assert result == expected`, `assert {:error, :already_closed} = result`, and `refute original.status == :closed`. Pattern matching checks both tuple shape and content. Because the production API does not exist yet, mark contract cases with `@tag :skip`; do not add fake implementations merely to make them pass. Common mistakes are asserting only truthiness, omitting boundary values, and treating changesets as persistence\u2014only `Repo` operations store data.",
+          "title": "Create executable ExUnit acceptance specifications"
+        },
+        {
+          "actions": [
+            "Annotate each case with its requirement ID and earliest implementing milestone.",
+            "Confirm m2 owns changeset filtering and validation, m3 creation persistence, m4 closing, m5 UI behavior, and m6 full integration/restart proof.",
+            "Remove duplicate cases while retaining distinct boundaries and layers.",
+            "Add a short definition of done for m1: documented contract, discoverable skipped cases, and no production implementation."
+          ],
+          "bridge": "Apply completed functional-programming knowledge to refine the close examples into value transformations rather than tracked mutation.",
+          "checks": [
+            "Success: every case has one requirement and future-milestone mapping, with no later-stage code demanded now.",
+            "Success: close assertions compare two values and persistence assertions are reserved for database-backed stages.",
+            "Failure: m1 claims acceptance tests pass, claims a restart was verified, or includes schema, Repo, or LiveView implementation."
+          ],
+          "deliverable": "A reviewed contract and acceptance suite with traceability labels showing which cases are activated in m2\u2013m6, without implementing those milestones.",
+          "minutes": 20,
+          "objective": "Validate that the specifications are complete, non-duplicative, and staged so later milestones can implement them safely.",
+          "requirement_ids": [
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "skill_id": "functional",
+          "teaching": "Immutable data means a transition returns another value; it does not mean persistence happens automatically. A close specification should retain `original`, obtain `closed`, then assert `original.status == :open` and `closed.status == :closed`. Later, the context will persist the returned state through `Repo`. Separate domain observations from mechanisms: title validation belongs to the model/context boundary, database survival needs integration setup, and browser interaction belongs to LiveView tests.",
+          "title": "Review contract coverage and dependency order"
+        }
+      ],
+      "m2": [
+        {
+          "actions": [
+            "Generate a tickets migration.",
+            "Define `Ticket` with title and status fields.",
+            "Set status to `open` in both schema and migration.",
+            "Keep the m1 acceptance skeletons skipped."
+          ],
+          "bridge": "Map EF Core entity configuration and migrations to Ecto\u2019s explicit schema/migration split; unlike tracked entities, Elixir structs are immutable values.",
+          "checks": [
+            "Schema construction yields status `open`.",
+            "Migration contains a non-null title and open status default.",
+            "No Repo insert, UI, or closing transition is added."
+          ],
+          "deliverable": "The existing contract plus a Ticket schema and migration defining title, status, timestamps, and an open default.",
+          "minutes": 30,
+          "objective": "Create the Ticket schema and SQLite migration with an open status default, without implementing persistence operations.",
+          "requirement_ids": [
+            "r1",
+            "r3"
+          ],
+          "skill_id": "ecto",
+          "teaching": "An Ecto schema describes an Elixir struct and database mapping; a migration defines the SQLite table. Neither a schema nor changeset saves data\u2014Repo will do that in m3. Example fields: `field :title, :string` and `field :status, :string, default: \"open\"`. Mirror the default in the migration so both newly built structs and inserted rows have consistent intent. Do not add LiveView or close behavior yet.",
+          "title": "Define the ticket data shape"
+        },
+        {
+          "actions": [
+            "Add `Ticket.changeset/2` with title normalization.",
+            "Cast title only and apply required/length validation.",
+            "Add boundary-focused ExUnit tests, activating only the relevant m1 cases.",
+            "Run the model tests locally; do not claim persistence coverage."
+          ],
+          "bridge": "Translate xUnit arrange/act/assert into ExUnit and EF-style input binding into an Ecto changeset that explicitly permits fields.",
+          "checks": [
+            "A padded valid title becomes trimmed.",
+            "Blank and 121-character titles produce errors.",
+            "One- and 120-character titles remain valid.",
+            "Forged status input cannot replace `open`.",
+            "Tests inspect changesets only; m3 persistence cases remain skipped."
+          ],
+          "deliverable": "The cumulative model and migration plus focused ExUnit changeset tests covering trimmed valid titles, blank and 121-character rejection, default-open state, and forged-status rejection.",
+          "minutes": 30,
+          "objective": "Implement and test a changeset that trims titles, accepts 1\u2013120 characters, and ignores forged status input.",
+          "requirement_ids": [
+            "r1",
+            "r3"
+          ],
+          "skill_id": "exunit",
+          "teaching": "`cast/3` is the input boundary: only listed fields may change. Trim before length validation, then require the result. A helper can normalize string-key and atom-key title input before `cast(ticket, attrs, [:title])`. Validate with `validate_required(:title)` and `validate_length(:title, min: 1, max: 120)`. Never include `:status` in permitted fields; otherwise forged input may override the default. Changesets report validity and errors but do not persist.",
+          "title": "Validate title-only input"
+        }
+      ],
+      "m3": [
+        {
+          "actions": [
+            "Run the migration for development and test environments.",
+            "Create the context test module using the generated data-case support.",
+            "Add a setup that provides isolated database access; do not implement closing, listing, or LiveView behavior."
+          ],
+          "bridge": "Build on the EF Core migration mental model and the existing Ecto schema/migration: Ecto migrations shape SQLite, while Repo\u2014not a changeset\u2014performs storage.",
+          "checks": [
+            "Success: migration status shows the ticket migration applied in both environments and an empty database-backed test can access Repo.",
+            "Failure: missing-table errors indicate the test database was not migrated; ownership errors indicate incorrect sandbox setup."
+          ],
+          "deliverable": "The cumulative schema, migration, and validation suite with the test database migrated and a context-test module configured for SQL sandbox isolation.",
+          "minutes": 25,
+          "objective": "Apply the existing migration and prepare deterministic database-backed tests.",
+          "requirement_ids": [
+            "r1",
+            "r3"
+          ],
+          "skill_id": "ecto",
+          "teaching": "Run `mix ecto.migrate`; Ecto records applied migrations in `schema_migrations`. In tests, `Ecto.Adapters.SQL.Sandbox` gives each test isolated database access. Unlike EF Core's tracked `DbContext`, Repo operations explicitly insert immutable values. A passing changeset still is not persisted until `Repo.insert/1`. Common mistakes are migrating only the dev database, sharing rows between tests, or asserting persistence from a changeset alone.",
+          "title": "Migrate and isolate the SQLite test database"
+        },
+        {
+          "actions": [
+            "Add `create_ticket/1` using the existing changeset and Repo.",
+            "Test the successful tuple, trimmed title, open status, and a fresh Repo lookup.",
+            "Test blank and 121-character titles return invalid changesets and do not increase the row count.",
+            "Test forged status input still produces a persisted open ticket.",
+            "Run the focused context tests, then the existing model tests."
+          ],
+          "bridge": "Use xUnit Arrange-Act-Assert experience, mapping `DbSet.Add` plus `SaveChanges` to a context function that builds a changeset and passes it to Repo.",
+          "checks": [
+            "Success: tests demonstrate one valid row survives a separate Repo read with trimmed title and open status; invalid cases add no rows.",
+            "Failure: a closed created row means status was cast; an invalid stored row means Repo bypassed the changeset; only inspecting the return value does not prove persistence."
+          ],
+          "deliverable": "A cumulative Tickets context with `create_ticket/1` and focused ExUnit persistence tests proving trimmed valid creation is stored open, blank and overlong titles are not stored, and forged status cannot create a closed ticket.",
+          "minutes": 30,
+          "objective": "Implement and test creation so valid trimmed titles persist open and invalid titles return changeset errors without rows.",
+          "requirement_ids": [
+            "r1",
+            "r3"
+          ],
+          "skill_id": "exunit",
+          "teaching": "A context boundary can be `create_ticket(attrs)`, implemented as `%Ticket{} |> Ticket.changeset(attrs) |> Repo.insert()`. Match `{:ok, ticket}` or `{:error, changeset}`; do not unwrap with `!`. Verify storage independently with `Repo.get!/2`. For invalid input, assert errors and unchanged row count. Test `\"  Help  \"`, blank input, and 121 characters. Status remains open because the changeset filters forged status and the schema/database supply the default. Common mistakes include duplicating validation in the context and checking only the returned struct rather than SQLite.",
+          "title": "Persist tickets through the context"
+        }
+      ],
+      "m4": [
+        {
+          "actions": [
+            "Add a closed-ticket clause returning `{:error, :already_closed}`.",
+            "Add an open-ticket clause that builds a trusted status change and calls `Repo.update/1`.",
+            "Keep status excluded from the public creation changeset."
+          ],
+          "bridge": "Build on `create_ticket/1`, the Ticket schema, changesets, Repo persistence, and SQL-sandbox context tests from m3. Unlike EF Core's tracked-entity workflow, Elixir values do not change in place: a transition must explicitly return a new struct.",
+          "checks": [
+            "Success: an open persisted Ticket yields `{:ok, %Ticket{status: \"closed\"}}`.",
+            "Success: a closed Ticket yields exactly `{:error, :already_closed}`.",
+            "Failure: the function only changes a struct or changeset without `Repo.update/1`, or public input can set status."
+          ],
+          "deliverable": "The cumulative Tickets context now contains `close_ticket/1`, with public creation validation still rejecting client-supplied status.",
+          "minutes": 30,
+          "objective": "Implement a context-owned `close_ticket/1` transition that persists `closed` without accepting forged external status input.",
+          "requirement_ids": [
+            "r2",
+            "r3"
+          ],
+          "skill_id": "ecto",
+          "teaching": "Use a dedicated internal transition changeset, separate from the create changeset that permits only `title`. For example, `ticket |> Ecto.Changeset.change(status: \"closed\") |> Repo.update()`. `Ecto.Changeset.change/2` describes trusted application changes; `Repo.update/1` performs persistence. Guard first with pattern matching: `%Ticket{status: \"closed\"}` returns `{:error, :already_closed}`, while an open ticket is updated. A common mistake is returning `Ecto.Changeset.change(...)` without calling Repo, which does not save anything. Another is adding `status` to public `cast/3`, which would weaken forged-input protection.",
+          "title": "Specify and implement the close transition"
+        },
+        {
+          "actions": [
+            "Create an open ticket through the existing context helper.",
+            "Close it and assert both the original and returned snapshots.",
+            "Reload by ID and assert stored status is closed.",
+            "Attempt a repeated close and assert the exact error tuple.",
+            "Reload once more and assert no regression of stored state."
+          ],
+          "bridge": "Extend the m3 SQL-sandbox context suite using familiar xUnit arrange-act-assert structure, while asserting Elixir value immutability explicitly.",
+          "checks": [
+            "Success: assertions independently prove returned state, original immutability, persisted state, and repeated-close behavior.",
+            "Success: tests use sandbox isolation and context APIs for creation and closing.",
+            "Failure: tests mutate fixtures, rely only on in-memory values, or demand m5 UI or m6 restart behavior."
+          ],
+          "deliverable": "The cumulative context test suite covers successful close, unchanged original value, database persistence, and repeated-close error without implementing LiveView or restart tests.",
+          "minutes": 30,
+          "objective": "Add focused tests proving the returned copy is closed, the caller's original value remains open, persistence records closure, and repeated close fails.",
+          "requirement_ids": [
+            "r2",
+            "r3"
+          ],
+          "skill_id": "exunit",
+          "teaching": "Bind the created value as `original`, call `close_ticket(original)`, and bind the result as `closed`. Assert `original.status == \"open\"` and `closed.status == \"closed\"`; these are distinct immutable snapshots. Then reload with `Repo.get!(Ticket, original.id)` and assert it is closed. Call `close_ticket(closed)` and assert `{:error, :already_closed}`. Reload again to show the stored state remains closed. Do not test application restart here; full restart verification belongs to m6. A common mistake is checking only the returned struct, which cannot prove persistence.",
+          "title": "Prove immutable and persisted closing semantics"
+        }
+      ],
+      "m5": [
+        {
+          "actions": [
+            "Add `list_open_tickets/0` to the context if m4 did not require it; filter status `open`.",
+            "Add the LiveView module, router entry, and HEEx list markup.",
+            "Keep database access out of the LiveView and template."
+          ],
+          "bridge": "Like an ASP.NET page loading data through a service, a LiveView mounts state through the Tickets context; unlike EF Core tracking, assigns hold explicit immutable values.",
+          "checks": [
+            "An empty database renders an empty list without crashing.",
+            "Only open records returned by the context appear; no `Repo` call exists in UI code."
+          ],
+          "deliverable": "A routed LiveView that loads and renders the persisted open-ticket list exclusively through the Tickets context.",
+          "minutes": 30,
+          "objective": "Create the LiveView route and initial open-ticket presentation without querying Repo directly.",
+          "requirement_ids": [
+            "r3"
+          ],
+          "skill_id": "phoenix",
+          "teaching": "`mount/3` returns `{:ok, assign(socket, tickets: Tickets.list_open_tickets())}`. A context function is the UI boundary: the LiveView must not call `Repo` or build Ecto queries. Render each ticket with a stable DOM id such as `ticket-#{ticket.id}`. Common mistakes are loading records in the template and listing closed tickets.",
+          "title": "Render open tickets from the context"
+        },
+        {
+          "actions": [
+            "Assign a form with `to_form/1` during mount.",
+            "Add `phx-submit` and a `handle_event(\"save\", ...)` calling `create_ticket/1`.",
+            "Reset the form after success; retain returned errors after failure."
+          ],
+          "bridge": "The existing `create_ticket/1` changeset already trims and validates titles, like server-side model validation; LiveView events now present those results without duplicating rules.",
+          "checks": [
+            "Valid surrounding whitespace produces one displayed, trimmed, open ticket.",
+            "Blank, 121-character, and forged-status submissions show failure and create no list item.",
+            "Creation code calls context functions only."
+          ],
+          "deliverable": "The cumulative LiveView includes a title form whose successful submission refreshes the open list and whose invalid submission shows changeset errors.",
+          "minutes": 30,
+          "objective": "Wire a title form to context creation and refresh the open list on success.",
+          "requirement_ids": [
+            "r1",
+            "r3"
+          ],
+          "skill_id": "ecto",
+          "teaching": "Handle `%{\"ticket\" => attrs}` with `Tickets.create_ticket(attrs)`. On `{:ok, _}`, rebuild the list from `list_open_tickets/0`; on `{:error, changeset}`, assign the changeset so `<.input field={...}>` displays errors. Pass only the nested ticket map: forged `status` remains rejected by the established changeset. Do not copy length or trimming logic into event handlers.",
+          "title": "Add validated ticket creation"
+        },
+        {
+          "actions": [
+            "Add a close button per ticket with its id only.",
+            "Implement the close event using context lookup and `close_ticket/1`.",
+            "Reload `list_open_tickets/0` after success and expose a nonfatal error for rejected events.",
+            "Add focused LiveView test skeletons for render, create, invalid input, forged status, and close; full integration execution remains m6."
+          ],
+          "bridge": "`close_ticket/1` already returns a persisted closed copy while preserving the caller's value; the LiveView only coordinates that transition and replaces its immutable assigns.",
+          "checks": [
+            "Closing an open item removes it from the rendered list while the context persists closed status.",
+            "Repeated, malformed, missing, or forged events cannot reopen or directly set status and do not crash the view.",
+            "No LiveView code calls `Repo`, changes a ticket struct, or duplicates domain validation."
+          ],
+          "deliverable": "The complete m5 LiveView workflow: context-backed open list, validated creation, and close controls that remove successfully closed items.",
+          "minutes": 30,
+          "objective": "Remove a closed ticket from the visible open list while preserving context-owned business semantics.",
+          "requirement_ids": [
+            "r2",
+            "r3"
+          ],
+          "skill_id": "elixir",
+          "teaching": "Send the ticket id with `phx-value-id`; parse safely, locate through a context function, then call `close_ticket/1`. After success, reload open tickets rather than mutating a struct or trusting client status. Handle missing, malformed, and `:already_closed` results without crashing. Client event payloads are untrusted data.",
+          "title": "Close tickets through LiveView events"
+        }
+      ],
+      "m6": [
+        {
+          "actions": [
+            "Activate the m6 LiveView acceptance skeletons and use the existing routed LiveView fixture.",
+            "Create records through public context helpers when arranging list scenarios; interact through LiveView events for behaviors under test.",
+            "Add explicit assertions that a created ticket is open, a closed ticket disappears, and pre-existing closed tickets are absent.",
+            "Give each test isolated data through the existing SQL sandbox setup and add requirement IDs to test names or tags."
+          ],
+          "bridge": "Extend the m5 routed LiveView and its focused tests; this is analogous to C# integration tests through the rendered UI, but LiveViewTest drives events without a browser.",
+          "checks": [
+            "Success: every r1\u2013r3 UI case has an independent test using public context or LiveView boundaries.",
+            "Success: assertions distinguish validation errors, absence from the open list, and successful close removal.",
+            "Failure: tests mutate Repo records directly to simulate the behavior being verified, depend on execution order, or accept forged closed status."
+          ],
+          "deliverable": "The cumulative suite includes LiveView integration tests for trimmed valid creation, blank and 121-character rejection, default-open display, forged-status rejection, successful close removal, and open-only listing.",
+          "minutes": 30,
+          "objective": "Turn the remaining UI-level acceptance skeletons into integration tests covering creation, validation, closing, open-only listing, and forged status input.",
+          "requirement_ids": [
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "skill_id": "phoenix",
+          "teaching": "Use `Phoenix.LiveViewTest` as the public UI boundary: `live/2` mounts the view, `form/3 |> render_submit()` sends form events, and `element/2 |> render_click()` drives close controls. Assert stable IDs or semantic text rather than entire HTML. Example: `view |> form(\"#ticket-form\", ticket: %{title: \"  Help  \"}) |> render_submit(); assert has_element?(view, \"#open-tickets\", \"Help\")`. Test blank and 121-character titles separately and confirm neither appears. Submit a forged `status: \"closed\"` field and verify the context boundary rejects or ignores it according to the established contract\u2014never make the LiveView the security boundary. Common mistakes are testing context functions again instead of UI behavior, relying on test order, and using brittle full-page string comparisons.",
+          "title": "Exercise the acceptance contract through LiveView"
+        },
+        {
+          "actions": [
+            "Mark the restart module `async: false` and use the established test database configuration.",
+            "Create and close a uniquely titled ticket through context functions, retaining both original and returned structs.",
+            "Restart the appropriate application or Repo supervision boundary with cleanup that restores it even if an assertion fails.",
+            "Reload the ticket and assert stored closed status, original open status, repeated-close error, and absence from `list_open_tickets/0`.",
+            "Document any test-environment constraint needed to prevent sandbox ownership conflicts."
+          ],
+          "bridge": "Build on the persisted close behavior from m4 and the open-only UI coverage just added. Unlike EF Core's tracked entities and `SaveChanges`, Ecto values are immutable snapshots: the context returns a new closed struct and Repo writes that transition.",
+          "checks": [
+            "Success: the test reads the same row after restart and finds it closed.",
+            "Success: both immutability and repeated-close semantics remain observable through public context behavior.",
+            "Failure: the test merely reconnects without stopping a boundary, recreates the database, runs concurrently with sandbox tests, or queries open rows with ad hoc Repo code."
+          ],
+          "deliverable": "The cumulative integration suite contains an isolated restart test proving closed status remains stored, the caller's original value remains unchanged, repeated close returns `{:error, :already_closed}`, and the restarted open-ticket query excludes the ticket.",
+          "minutes": 30,
+          "objective": "Add an integration test that closes a ticket, restarts the application repository boundary, and proves the stored status remains closed and excluded from open results.",
+          "requirement_ids": [
+            "r2",
+            "r3"
+          ],
+          "skill_id": "ecto",
+          "teaching": "A same-process `Repo.get!` proves a database write, but not the requested restart boundary. Build one non-async test that creates and closes a ticket through `Tickets`, records its ID, performs the project's safe application/Repo restart procedure, then reloads by ID and calls the public open-list function. The original pre-close struct should still be open because values are immutable; the reloaded row should be closed. Keep restart orchestration outside ordinary sandboxed async tests because stopping the Repo can invalidate sandbox ownership. Do not delete or recreate SQLite: that would test a fresh database, not persistence.",
+          "title": "Prove closure survives an application restart"
+        },
+        {
+          "actions": [
+            "Compare `docs/ticket_contract.md` with test names and ensure every acceptance row has an active automated test or an explicitly documented smoke check.",
+            "Run `mix format --check-formatted`; if it fails, run `mix format`, inspect the changes, and repeat the check.",
+            "Run focused failing modules while correcting defects, then run `mix test` without exclusions for the final result.",
+            "Start the local server and manually exercise valid trimmed creation, blank and overlong rejection, close removal, forged-status resistance, and post-restart absence of the closed ticket.",
+            "Capture commands, exit results, test totals, and smoke observations without claiming success until each command or observation actually succeeds."
+          ],
+          "bridge": "All program behavior now exists from m1\u2013m5, with final integration coverage added in the preceding lessons. Apply the familiar C# release-gate idea using Mix, ExUnit, and a local Phoenix smoke test.",
+          "checks": [
+            "Success: the format check exits successfully and the complete ExUnit suite reports no failures or excluded acceptance cases.",
+            "Success: traceability covers every r1\u2013r3 case, including restart persistence and forged input.",
+            "Success: the local server smoke test confirms the end-to-end workflow before and after restart.",
+            "Failure: only focused tests ran, skipped acceptance skeletons remain, formatting changed after the recorded run, or smoke results are reported without performing the checks."
+          ],
+          "deliverable": "The final program package contains complete source, activated acceptance and integration tests for r1\u2013r3, a requirement-to-test traceability review, and recorded outputs from the formatting check, full test run, and local server smoke procedure.",
+          "minutes": 30,
+          "objective": "Reconcile contract traceability, execute the complete automated verification sequence, and prepare full source and test evidence for final evaluation.",
+          "requirement_ids": [
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "skill_id": "exunit",
+          "teaching": "Run gates from cheapest to broadest: formatting first, then focused tests if debugging is needed, then the complete suite. `mix format --check-formatted` reports drift without rewriting files; `mix test` compiles and runs all ExUnit tests. A local server smoke test complements automation: start `mix phx.server`, load the routed page, create a trimmed valid ticket, observe invalid-title feedback, close the ticket, and confirm it stays absent after a server restart. Smoke testing does not replace assertions. Diagnose failures by layer: changeset errors indicate validation, context failures indicate transition/query logic, LiveView failures indicate event/render wiring, and restart failures indicate supervision or persistence setup.",
+          "title": "Run the final evaluation gate"
+        }
+      ]
+    },
+    "outline": {
+      "milestones": [
+        {
+          "depends_on": [],
+          "id": "m1",
+          "outcome": "Document the complete objective\u2014a local SQLite-backed LiveView ticket tracker\u2014and executable acceptance cases for trimmed 1\u2013120 character titles, blank/121-character rejection, default-open creation, immutable close behavior, repeated-close",
+          "requirement_ids": [
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "skill_ids": [
+            "elixir",
+            "functional",
+            "exunit"
+          ],
+          "title": "Define the ticket contract"
+        },
+        {
+          "depends_on": [
+            "m1"
+          ],
+          "id": "m2",
+          "outcome": "Add the Ticket schema, migration, and changeset tests; permit title input only, trim it, enforce its length, default status to open, and reject forged status values.",
+          "requirement_ids": [
+            "r1",
+            "r3"
+          ],
+          "skill_ids": [
+            "elixir",
+            "ecto",
+            "exunit",
+            "functional"
+          ],
+          "title": "Model and validate tickets"
+        },
+        {
+          "depends_on": [
+            "m2"
+          ],
+          "id": "m3",
+          "outcome": "Migrate SQLite and implement a context create function whose ExUnit tests prove valid tickets persist open while blank and overlong titles fail.",
+          "requirement_ids": [
+            "r1",
+            "r3"
+          ],
+          "skill_ids": [
+            "elixir",
+            "ecto",
+            "exunit"
+          ],
+          "title": "Persist ticket creation"
+        },
+        {
+          "depends_on": [
+            "m3"
+          ],
+          "id": "m4",
+          "outcome": "Implement and test a context transition that returns a persisted closed copy without changing the caller's original immutable value and returns `{:error, :already_closed}` when repeated.",
+          "requirement_ids": [
+            "r2",
+            "r3"
+          ],
+          "skill_ids": [
+            "elixir",
+            "ecto",
+            "exunit",
+            "functional"
+          ],
+          "title": "Implement closing semantics"
+        },
+        {
+          "depends_on": [
+            "m4"
+          ],
+          "id": "m5",
+          "outcome": "Add a LiveView form and open-ticket list wired only to context functions; creation refreshes the list, closing removes an item, and client-supplied status cannot bypass validation.",
+          "requirement_ids": [
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "skill_ids": [
+            "phoenix",
+            "ecto",
+            "elixir",
+            "exunit"
+          ],
+          "title": "Build the LiveView workflow"
+        },
+        {
+          "depends_on": [
+            "m5"
+          ],
+          "id": "m6",
+          "outcome": "Add LiveView and persistence integration tests covering every acceptance case, restart the application to verify closed status remains stored, then run `mix format --check-formatted`, `mix test`, and a final local server smoke test.",
+          "requirement_ids": [
+            "r1",
+            "r2",
+            "r3"
+          ],
+          "skill_ids": [
+            "phoenix",
+            "ecto",
+            "exunit",
+            "elixir",
+            "functional"
+          ],
+          "title": "Integrate and prepare evaluation"
+        }
+      ],
+      "prerequisites": [
+        "Install Elixir/Erlang and SQLite, then verify with `elixir --version`, `mix --version`, and `sqlite3 --version`.",
+        "Install Phoenix project tooling with `mix local.hex --force`, `mix local.rebar --force`, and `mix archive.install hex phx_new --force`; verify with `mix phx.new --version`.",
+        "Create the runnable application and test harness with `mix phx.new ticket_tracker --live --database sqlite3`, then run `cd ticket_tracker`, `mix ecto.create`, `mix test`, and `mix phx.server`; verify tests pass and `http://localhost:4000` loads. The generated project includes Phoenix LiveView, Ecto, ExUnit, and the SQLite adapter before they are used."
+      ]
+    },
+    "version": 3
+  },
+  "backend": "codex",
+  "model": "gpt-5.6-sol",
+  "codex_model": "gpt-5.6-sol",
+  "elapsed_ms": 142377,
+  "persistence_verified_and_rolled_back": true
+}

@@ -12,6 +12,135 @@ defmodule StackBridgeWeb.CurriculumLiveTest do
     :ok
   end
 
+  # Exercise code review through native transport doubles, real UI validation and persisted feedback.
+  test "code review displays located findings and saves separately from progress", %{
+    conn: conn,
+    scope: scope
+  } do
+    original = Application.get_env(:stack_bridge, :coach, [])
+    on_exit(fn -> Application.put_env(:stack_bridge, :coach, original) end)
+    {:ok, profile} = Learning.save_profile(scope, Learning.get_profile(scope), %{})
+    {:ok, profile} = Learning.accept_curriculum(scope, profile, Fixture.complete(profile))
+
+    feedback = %{
+      "summary" => "Static inspection found missing validation.",
+      "coverage" =>
+        Enum.map(
+          profile.curricula[profile.goal]["brief"]["requirements"],
+          &%{
+            "id" => &1["id"],
+            "status" => "uncertain",
+            "comment" => "Execution still needs verification."
+          }
+        ),
+      "findings" => [
+        %{
+          "priority" => "P1",
+          "title" => "Reject blank titles",
+          "description" => "Ticket.new/1 accepts invalid titles.",
+          "confidence" => "confirmed",
+          "file" => "ticket.ex",
+          "line" => 2
+        }
+      ],
+      "next_actions" => ["Add blank-title validation and a regression test."]
+    }
+
+    runner = fn _, args, _, _, _ ->
+      output = args |> Enum.drop_while(&(&1 != "--output-last-message")) |> Enum.at(1)
+      File.write!(output, Jason.encode!(feedback))
+      :ok
+    end
+
+    Application.put_env(:stack_bridge, :coach,
+      allow_codex: true,
+      codex_executable: "fixture",
+      codex_runner: runner
+    )
+
+    {:ok, view, _} = live(conn, ~p"/curriculum")
+
+    view
+    |> form("#program-review-form",
+      review: %{source: "# ticket.ex\ndefmodule Ticket do end", mode: "final"}
+    )
+    |> render_submit()
+
+    assert has_element?(view, "#program-review-error", "all lessons")
+
+    view
+    |> form("#program-review-form",
+      review: %{source: "# ticket.ex\ndefmodule Ticket do end", mode: "progress"}
+    )
+    |> render_submit()
+
+    render_async(view)
+    assert has_element?(view, "#program-review-proposal", "P1: Reject blank titles")
+    assert has_element?(view, "#program-review-proposal", "ticket.ex:2")
+    assert Learning.get_profile(scope).curriculum_reviews == %{}
+    view |> element("#save-program-review") |> render_click()
+    {:ok, reloaded, _} = live(conn, ~p"/curriculum")
+    assert has_element?(reloaded, ".saved-program-review", "Reject blank titles")
+    assert Learning.get_profile(scope).curriculum_records == profile.curriculum_records
+    Application.put_env(:stack_bridge, :coach, allow_codex: false)
+
+    reloaded
+    |> form("#program-review-form",
+      review: %{source: "# ticket.ex\ndefmodule Ticket do end", mode: "progress"}
+    )
+    |> render_submit()
+
+    render_async(reloaded)
+    assert has_element?(reloaded, "#program-review-error", "CLI could not")
+    assert has_element?(reloaded, ".saved-program-review", "Reject blank titles")
+  end
+
+  # The onboarding button starts all bounded stages but never accepts a proposal.
+  test "onboarding generates a full reviewable curriculum and cleans its start URL", %{
+    conn: conn,
+    scope: scope
+  } do
+    {:ok, profile} =
+      Learning.save_profile(scope, Learning.get_profile(scope), %{
+        skills: %{"233" => 3},
+        experience: "Built C# APIs.",
+        daily_minutes: 45
+      })
+
+    {:ok, view, _} = live(conn, ~p"/curriculum?start=true")
+    for _ <- 1..5, do: render_async(view)
+    assert has_element?(view, "#accept-curriculum")
+    refute has_element?(view, "#expand-curriculum")
+    assert Learning.get_profile(scope).curricula == %{}
+    assert Learning.get_profile(scope).experience == profile.experience
+    view |> element("#accept-curriculum") |> render_click()
+    assert has_element?(view, "#accepted-curriculum")
+    {:ok, reloaded, _} = live(conn, ~p"/curriculum")
+    assert has_element?(reloaded, "#accepted-curriculum")
+    refute has_element?(reloaded, "#curriculum-loading")
+  end
+
+  # Failed auto-generation retains the profile and offers an explicit retry.
+  test "onboarding generation failure can retry without losing saved context", %{
+    conn: conn,
+    scope: scope
+  } do
+    {:ok, profile} =
+      Learning.save_profile(scope, Learning.get_profile(scope), %{experience: "Personal projects"})
+
+    Application.put_env(:stack_bridge, :curriculum_client, StackBridge.Test.FailureCurriculum)
+    {:ok, view, _} = live(conn, ~p"/curriculum?start=true")
+    render_async(view)
+    assert has_element?(view, "#retry-generation")
+    assert Learning.get_profile(scope).experience == profile.experience
+    assert Learning.get_profile(scope).curricula == %{}
+    Application.put_env(:stack_bridge, :curriculum_client, Fixture)
+    view |> element("#retry-generation") |> render_click()
+    for _ <- 1..5, do: render_async(view)
+    assert has_element?(view, "#accept-curriculum")
+    refute has_element?(view, "#curriculum-error")
+  end
+
   test "brief, milestones, lessons, acceptance and notebook survive reload without changing original work",
        %{conn: conn, scope: scope} do
     {:ok, profile} =

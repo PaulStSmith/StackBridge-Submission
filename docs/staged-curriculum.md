@@ -1,42 +1,56 @@
 # Staged curriculum generation
 
-Open **My path → Design my curriculum** (`/curriculum`) after onboarding. The
-existing skill path remains available as a foundation and notebook library.
+Onboarding’s **Let’s start learning** saves the learner’s skills, proficiency,
+experience, project objective and availability, then generates a complete proposal
+through the signed-in Codex CLI. Existing learners can use **My path → Design my
+curriculum** (`/curriculum`) to edit the destination and requirements first.
 
-1. Confirm a concrete destination, 1–8 distinct observable requirements (one per
-   line), and constraints. The current skill profile supplies the starting point.
-   The ticket project is prefilled for the Elixir goal; all brief text is editable.
-2. Ask the model to propose 2–5 project milestones, their outcomes, related skills
-   and dependencies. This sequence is generated, not copied from the curated path.
-3. Review the milestones and explicitly develop the next one. Each request
-   generates one compact lesson with an objective, a conceptual bridge, actions,
-   observable checks, an estimate and a reviewed learning resource. Repeat until
-   every milestone has lessons. A failed stage keeps the successful draft stages.
-4. Review the complete curriculum against the original requirements and accept
-   it explicitly. Until then, the saved curriculum is unchanged. Drafts live in
-   the LiveView session; reload/disconnect may discard them.
-5. Work through the lessons, save notes and evidence, then explicitly confirm
-   demonstrated checks. Progress, remaining effort, daily sessions and the next
-   suggested lesson update. This is self-assessment, not automated grading.
+1. Define the program objective, observable acceptance criteria and constraints.
+2. CLI supplies a Before you build section with concrete tooling, project-scaffold
+   commands and verification, then plans a sequential course: objective and missing prerequisites, cumulative
+   development steps, then integration/tests and preparation for evaluation.
+   Every development step depends on its immediate predecessor.
+3. CLI chooses how many lessons each step needs from this learner’s actual
+   background. Lessons teach necessary concepts with explanations/examples,
+   a bridge from known skills, actions, a cumulative program deliverable and
+   checks. There is no one-or-two-lesson instructional target.
+4. Onboarding develops all stages automatically; the manual designer can still
+   expand stages individually. Review technical accuracy and accept the full
+   proposal explicitly. Failure preserves successful draft stages for explicit
+   retry. Reloading discards an unaccepted draft without restarting inference.
+5. Work through the lessons in order. Save notes anytime; confirming a newly
+   taught lesson requires earlier lessons to be demonstrated first. Historical
+   compact curricula retain their existing completion behavior. Completion is
+   self-reported evidence, not proof that code ran or mastery was established.
+6. Use **Review your program with CLI** during development and after completing
+   the lessons. Paste the source and tests with filename headings. Reviews are
+   code reviews: prioritized findings, file/line references where established,
+   confidence, requirement coverage and concrete next changes. Final evaluation
+   requires all lessons to have completion evidence. Save feedback explicitly;
+   it never changes the plan or completion flags automatically.
 
-Generation reuses the configured model. The verified local setup is:
+CLI inference uses the operator’s account allowance and sends context to OpenAI.
+The existing adapter disables tools: review is static inspection of the supplied
+source, not filesystem access, compilation, test execution or certification.
+Only explicitly submitted source and completion flags enter review; private
+notebook/evidence text stays excluded. Submitted source is not persisted with
+feedback; its SHA-256 identifies the reviewed snapshot. Saved feedback survives
+reloads and goal changes and is separated by curriculum identity. Later progress
+is labeled as changed. Previous reviews do not certify subsequently changed code.
 
-```powershell
-ollama pull qwen3:8b
-$env:STACKBRIDGE_LLM_MODEL = 'qwen3:8b'
-.\scripts\mix.ps1 ecto.migrate
-# Run server startup as a separate command; the Windows helper exits its shell.
-.\scripts\mix.ps1 phx.server
-```
+Run `mix ecto.migrate` before using the new `curriculum_reviews` persistence field.
+Normal CLI setup remains in [Codex backend](codex-backend.md). The manual HTTP
+backend retains its 600-token spending bound and may be unsuitable for long
+teaching responses; that allowance was not raised silently.
 
-The global default model remains unchanged. No cloud deployment or retraining
-is needed. HTTP stages use the same 600-token limit, disabled automatic retries,
-provider-failure behavior and paid-inference reservation gate as the existing
-coach. An optional [Codex CLI backend](codex-backend.md) uses the same schema and
-validation with separate byte/time bounds and the operator's Codex allowance;
-it sends context to OpenAI rather than running a local model. A first attempt permitting two lessons failed at a real
-stage; compact one-lesson requests subsequently completed. That observation does
-not establish the provider's exact failure cause.
+Response safety guards allow up to 32 steps and 64 lessons per step, with up to
+4,000 characters of teaching per lesson; these are resource limits, not requested
+course sizes. CLI retains its 64 KB output and timeout bounds. Oversized output
+fails rather than silently truncating lessons. Code submissions are currently
+limited to 16 KB UTF-8 to fit the adapter’s 32 KB request bound; include relevant
+source and tests, and expect uncertainty when a full project does not fit. Large
+repository ingestion and executable evaluation are not implemented. Review
+history retains the latest ten saved reports per curriculum.
 
 ## What is grounded and what must be reviewed
 
@@ -108,3 +122,34 @@ The real-model check can be repeated without permanent learner changes:
 $env:STACKBRIDGE_LLM_MODEL = 'qwen3:8b'
 .\scripts\mix.ps1 stackbridge.curriculum.check
 ```
+
+## Code-review verification — December 6, 2026
+
+The real CLI reviewed intentionally defective synthetic `lib/ticket.ex` in about
+16 seconds. It identified missing title normalization/validation, repeated-close
+handling and open-only filtering at the supplied function locations. It also
+identified absent persistence, interface and tests, without claiming execution.
+[Full static report](code-review-example.json) retains requirement assessments
+and prioritized findings. Completion flags in that check were simulated solely
+to exercise the final-review gate; no learner code was executed, no real learner
+was read and no review was written to the database.
+
+The first expanded teaching run exposed premature full-program integration in an
+early milestone. Expansion now receives the whole course sequence, prior program
+deliverables and an explicit final-step flag. A second run produced six steps and
+17 lessons in 134,320 ms and verified persistence in a rolled-back transaction;
+its first step defines acceptance skeletons and its last performs integration.
+Inspection also exposed missing explicit project-scaffold instructions; the
+current outline schema therefore requires concrete setup prerequisites before
+any coding lesson. The accompanying [project example](project-curriculum-example.json)
+records real synthetic generation, not an independently certified course.
+
+Automated checks cover more than two lessons per step, predecessor dependencies,
+ordered completion with editable drafts, setup-contract validation, real CLI
+request shaping, full UI review/save/reload, rejected stale/cross-account writes,
+malformed feedback and provider failure. Model output still needs human review
+for technical correctness and whether its explanations are sufficient.
+
+The final prerequisite-aware CLI run produced six steps and 15 lessons in 142,377 ms, including concrete tool checks, project scaffolding and test/server verification instructions. Acceptance and persistence were again verified with all synthetic database writes rolled back. The linked project example is this final run. Its lesson counts were 3, 2, 2, 2, 3 and 3, chosen by CLI for the synthetic learner.
+
+Final `mix precommit` under the normal signed-in user passes all 224 tests. The stale OAuth assertion now checks saved experience on onboarding; native cancellation passes under that user rather than the restricted test identity. Formatting and warnings-as-errors compilation pass.

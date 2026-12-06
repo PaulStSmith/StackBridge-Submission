@@ -1,0 +1,87 @@
+{
+  "elapsed_ms": 15998,
+  "synthetic_completion": true,
+  "static_review": {
+    "curriculum": "bf9ec81415d448e2e15a303e9ed6c906157ffee24e480b8eb26af1f52bf5c99b",
+    "feedback": {
+      "coverage": [
+        {
+          "comment": "Ticket.new/1 stores the title unchanged, applies no length or blank validation, and always returns an open map.",
+          "id": "r1",
+          "status": "missing"
+        },
+        {
+          "comment": "Ticket.close/1 returns a closed map but does not reject an already-closed ticket. Elixir maps are immutable, but the required repeated-close result is absent.",
+          "id": "r2",
+          "status": "missing"
+        },
+        {
+          "comment": "Ticket.open_tickets/1 returns every ticket. No persistence or input boundary exists to preserve closed status across restarts or reject forged status.",
+          "id": "r3",
+          "status": "missing"
+        }
+      ],
+      "findings": [
+        {
+          "confidence": "confirmed",
+          "description": "Ticket.new/1 accepts blank, whitespace-only, and over-120-character titles and stores surrounding whitespace. Add validation that trims first, accepts lengths 1\u2013120, and returns a clear error for invalid input while ensuring valid new tickets start open.",
+          "file": "lib/ticket.ex",
+          "line": 3,
+          "priority": "P1",
+          "title": "Implement title normalization and validation"
+        },
+        {
+          "confidence": "confirmed",
+          "description": "Ticket.close/1 unconditionally overwrites status, so closing an already-closed ticket returns another closed map instead of {:error, :already_closed}. Introduce explicit status handling while preserving the immutable-copy behavior.",
+          "file": "lib/ticket.ex",
+          "line": 4,
+          "priority": "P1",
+          "title": "Reject repeated close operations"
+        },
+        {
+          "confidence": "confirmed",
+          "description": "Ticket.open_tickets/1 returns its input unchanged, exposing closed tickets. Filter by the canonical open status and define how malformed ticket values are handled.",
+          "file": "lib/ticket.ex",
+          "line": 5,
+          "priority": "P1",
+          "title": "Filter the list to open tickets"
+        },
+        {
+          "confidence": "confirmed",
+          "description": "No persistence layer is supplied, so there is no visible mechanism to store tickets in SQLite or retain closed status across application restarts.",
+          "file": "",
+          "line": 0,
+          "priority": "P1",
+          "title": "Add SQLite-backed persistence"
+        },
+        {
+          "confidence": "confirmed",
+          "description": "No LiveView or request/input boundary is supplied. Consequently, the tracker UI and forged-status rejection cannot be assessed or implemented by the visible source; ticket creation must derive status internally rather than accepting client-provided status.",
+          "file": "",
+          "line": 0,
+          "priority": "P1",
+          "title": "Add LiveView with protected status input"
+        },
+        {
+          "confidence": "confirmed",
+          "description": "No tests are supplied for title boundaries, whitespace trimming, initial status, immutable close behavior, repeated close, open-only listing, forged status, SQLite persistence, restart behavior, or LiveView integration.",
+          "file": "",
+          "line": 0,
+          "priority": "P2",
+          "title": "Add objective-focused automated tests"
+        }
+      ],
+      "next_actions": [
+        "First define and test the Ticket domain contract: trim and validate titles, create only open tickets, return a new closed value, reject repeated close, and filter open tickets.",
+        "Then add a SQLite repository and tests that reconstruct state from the database after closing a ticket, simulating a restart.",
+        "Finally connect a LiveView that accepts title input only, derives status server-side, lists open tickets, and covers forged status attempts with integration tests."
+      ],
+      "summary": "Static final review found that the submitted in-memory module does not implement title validation, immutable close error semantics, open-only filtering, persistence, forged-status protection, LiveView integration, or tests. Runtime behavior is not verified."
+    },
+    "mode": "final",
+    "progress": "8ab01f2a296aecea88114f02b71642c9deb65321119905620a560b1d5129e291",
+    "runtime_executed": false,
+    "source_sha256": "426c7338dd4f95c15185069bb2ec5f809186a9e4177b31307418349f93b1f477",
+    "version": 3
+  }
+}

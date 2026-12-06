@@ -26,6 +26,8 @@ defmodule StackBridge.Learning.Profile do
     # these maps. Existing skill completion and notebooks have independent IDs.
     field :curricula, :map, default: %{}
     field :curriculum_records, :map, default: %{}
+    # Reviewed static feedback is stored separately; submitted source code is ephemeral.
+    field :curriculum_reviews, :map, default: %{}
     timestamps(type: :utc_datetime)
   end
 

@@ -4,7 +4,10 @@ defmodule StackBridge.Coach do
 
   @doc "Sends one bounded structured generation request through the existing spend/provider gate."
   def generate(messages, schema, options \\ []) do
-    config = Application.get_env(:stack_bridge, :coach, [])
+    # Provider overrides come only from trusted application callers, never form input.
+    config =
+      Application.get_env(:stack_bridge, :coach, [])
+      |> Keyword.merge(Keyword.take(options, [:backend]))
 
     payload = %{
       model: Keyword.get(config, :model, "qwen2.5:7b-instruct"),

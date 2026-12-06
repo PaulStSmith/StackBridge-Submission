@@ -268,7 +268,10 @@ defmodule StackBridge.Learning do
          {:ok, record} <- StackBridge.Learning.Study.validate(attrs),
          true <- Map.get(attrs, "complete", "false") in ["true", "false"],
          complete? = attrs["complete"] == "true",
-         true <- not complete? or String.trim(record["evidence"]) != "" do
+         true <-
+           not complete? or
+             (String.trim(record["evidence"]) != "" and
+                StackBridge.Learning.Curriculum.ready?(profile, curriculum, key)) do
       record = Map.put(record, "complete", complete?)
 
       profile
@@ -281,6 +284,26 @@ defmodule StackBridge.Learning do
 
   # No anonymous or forged-owner notebook writes.
   def save_curriculum_lesson(_, _, _, _), do: {:error, :unauthorized}
+
+  @doc "Explicitly saves validated CLI feedback without retaining submitted source or changing completion."
+  def save_program_review(
+        %Scope{user: %User{id: owner}} = scope,
+        %Profile{user_id: owner} = profile,
+        proposal
+      )
+      when not is_nil(owner) do
+    with {:ok, reviewed} <- StackBridge.Learning.ProgramReview.review(profile, proposal) do
+      key = reviewed["curriculum"]
+      history = Enum.take([reviewed | Map.get(profile.curriculum_reviews, key, [])], 10)
+
+      profile
+      |> change(curriculum_reviews: Map.put(profile.curriculum_reviews, key, history))
+      |> persist(scope)
+    end
+  end
+
+  # Reject cross-account review writes before reading proposal content.
+  def save_program_review(_, _, _), do: {:error, :unauthorized}
 
   # Insert or update only the authenticated row with optimistic locking; unrelated
   # progress maps are deliberately absent from curriculum changesets.

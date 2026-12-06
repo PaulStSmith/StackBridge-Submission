@@ -57,3 +57,17 @@ The owner's historical resume was read locally as background. It is not bundled,
 sent to a model, committed as test data, or treated as proof of current proficiency.
 Account-reset scripts and credentials remain outside version control. Resetting
 accounts must not reset the singleton lifetime AI spending ledger.
+
+## Resume import
+
+Onboarding has manual controls beside a document drop area (stacked on mobile). Drop a file up to 5 MB to process it immediately, or choose a file and click Apply resume to send locally extracted text to the signed-in Codex CLI account, regardless of the selected coach backend. Upload percentage is followed by an indeterminate reading/CLI status. Review matches and the proposed experience summary, then choose Apply these suggestions; new skills use suggested Familiar/Working/Advanced levels and existing levels are retained. Nothing persists until Save my starting point. A resume is evidence for self-assessment, not verified mastery.
+
+Requires Python on PATH and `pypdf` for PDFs. Text, HTML, RTF, DOCX, ODT and text-based PDF are readable; scanned PDFs need OCR and legacy binary documents need export. Documents with over 40 PDF pages or 24 KB extracted UTF-8 text are rejected. The picker accepts any file, but unreadable files return a recoverable error. Original uploads and temporary extraction copies are removed after processing; raw resume text is not stored in profile data. Only the explicitly reviewed skills, levels and experience summary are saved with the profile. CLI availability and normal account limits apply. Production CLI enablement follows the existing development-only gate.
+
+Proficiency matching uses concrete resume responsibilities: a mention alone suggests Familiar; independent delivery supports Working; explicit design and troubleshooting can support Advanced. Titles and years alone do not establish a level. Suggestions remain editable self-assessment estimates, not verified mastery. Invalid levels and duplicate skill IDs reject the proposal.
+
+The optional “How have you used these skills?” field below skills describes projects, work or study. It supports up to 2,000 characters, reloads from the saved profile and stays editable in the skills editor. CLI proposes a concise first-person summary using only resume-supported facts and omitting identifying details; applying the preview replaces the experience draft, and the normal Save action persists it.
+
+## Start learning from onboarding
+
+**Let’s start learning** saves the starting point, then opens curriculum generation using the signed-in Codex CLI regardless of the practice coach backend. The selected project objective and curated observable deliverables become the initial brief. Milestones and their lessons develop sequentially without additional clicks; the complete result stays a proposal until accepted. Saved skills, experience, proficiency and availability inform generation; notebooks and evidence are excluded. A failed stage stops generation and offers an explicit retry, preserving successful draft stages and saved work. Normal reloads do not repeat inference. Edit Skills keeps its existing save behavior.
