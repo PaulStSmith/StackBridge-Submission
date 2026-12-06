@@ -71,6 +71,15 @@ end
 config :stack_bridge, StackBridgeWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
+# IIS advertises its public loopback port while Phoenix listens on a private port.
+if config_env() == :dev and System.get_env("STACKBRIDGE_LOCAL_IIS") == "true" do
+  config :stack_bridge, StackBridgeWeb.Endpoint,
+    url: [host: "localhost", port: 4000, scheme: "http"],
+    check_origin: ["http://localhost:4000"],
+    watchers: [],
+    debug_errors: false
+end
+
 if config_env() == :dev do
   # Reload browser tabs when matching files change.
   config :stack_bridge, StackBridgeWeb.Endpoint,

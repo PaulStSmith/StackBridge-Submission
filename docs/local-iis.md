@@ -1,0 +1,14 @@
+# Local IIS deployment
+
+Run `scripts/deploy-local-iis.ps1` as administrator after placing Microsoft's signed URL Rewrite 2.1 and ARR 3.0 x64 MSIs at `.tools/iis-installers/rewrite.msi` and `arr.msi`. Installers are available from the official [URL Rewrite](https://www.iis.net/downloads/microsoft/url-rewrite) and [ARR](https://www.iis.net/downloads/microsoft/application-request-routing) pages. The script verifies signatures, backs up IIS configuration, enables WebSockets and proxy routing, and creates the dedicated StackBridgeLocal site/application pool. Existing sites retain their bindings.
+
+Open `http://localhost:4000`. IIS binds only IPv4/IPv6 loopback (`127.0.0.1:4000` and `[::1]:4000`) for hostname localhost and forwards to Phoenix at `127.0.0.1:4002`. Public URL and origin checks use port 4000 so existing localhost OAuth callbacks continue to match. Do not expose this development deployment to the LAN or internet.
+
+Phoenix runs as the signed-in user through the limited-token `StackBridgeLocalBackend` scheduled task. It starts at logon, uses PowerShell 7, existing SQLite data, user-encrypted local OAuth credentials, and the signed-in Codex CLI account. It stops being available when that user signs out; this is not an unattended production service. The public IIS URL does not change backend account/CLI spending policy. Backend output and setup transcript stay in ignored `.tools` files.
+
+Before updating: stop `StackBridgeLocalBackend`, build with `scripts/mix.ps1 assets.build`, run the normal required verification, run `scripts/mix.ps1 ecto.migrate` for schema changes, then start the task. Start/stop/restart via Task Scheduler or `Start-ScheduledTask` / `Stop-ScheduledTask`. Use `/health` and a LiveView WebSocket check after updates. Do not start the ordinary development server on port 4000 while IIS owns that binding.
+
+Rollback: stop/unregister `StackBridgeLocalBackend`; remove only the StackBridgeLocal IIS site and application pool. The app and SQLite data are not in the IIS document root, and removing the proxy site does not remove them. Setup records the named IIS configuration backup in `.tools/iis-deploy.log`. Restore a global IIS backup only after reviewing subsequent changes to other sites; modules and the WebSocket feature are machine-wide prerequisites and are not removed automatically.
+
+
+Verified locally on December 6, 2026: IIS proxy `/health` returned 204 with ARR/3.0 response header; sign-in page and JavaScript returned 200; an authenticated-cookie/CSRF WebSocket handshake to `/live/websocket` reached Open through IIS. CrissCross still returned 200 on port 8085. This checks routing, SQLite reachability, assets and WebSocket transport, not a new real-provider sign-in or resume inference. Existing social-provider registrations were not changed.
