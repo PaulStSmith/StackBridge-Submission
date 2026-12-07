@@ -124,7 +124,7 @@
             {Catalog.skill(match["id"])["name"]} · {Map.fetch!(
               %{1 => "Familiar", 2 => "Working", 3 => "Advanced"},
               match["level"]
-            )} (suggested)
+            )}
             <span :if={Map.has_key?(@selected, match["id"])}> · Your existing level will be kept</span>
           </li>
         </ul>

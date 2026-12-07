@@ -151,7 +151,7 @@ defmodule StackBridgeWeb.OnboardingLiveTest do
     render_upload(upload, "resume.txt")
     render_async(view, 5_000)
     assert has_element?(view, "#resume-accept")
-    assert has_element?(view, "#resume-matches", "Working (suggested)")
+    assert has_element?(view, "#resume-matches", "Working")
     assert has_element?(view, "#resume-matches", "Your existing level will be kept")
     assert Learning.get_profile(scope).skills == %{}
     assert has_element?(view, "#resume-experience", "Built APIs with SQL storage.")
