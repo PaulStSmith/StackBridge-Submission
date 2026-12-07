@@ -6,17 +6,19 @@ StackBridge
 
 ## Short summary
 
-A learning planner that builds on your existing skills, preserves progress as goals change, and lets a local LLM coach propose a better path without silently rewriting it.
+Bring your existing skills and experience, choose a project objective, and learn by building with an agent-generated curriculum, persistent progress and reviewable code feedback.
 
 ## Full description
 
-StackBridge helps developers move from their current skills to a new project or stack. It stores skill proficiency, experience, a goal and daily time budget; compares them with curated requirements grounded in the supplied Proxify taxonomy; and generates ordered hands-on exercises with estimates and concrete completion criteria.
+StackBridge helps developers move from their current skills to a new stack or project. It stores skills, proficiency levels, experience, a goal and daily availability. The supplied Proxify taxonomy grounds the skill catalog; explicit curated learning dependencies remain separate from taxonomy categories. Users see missing skills, add or remove requirements, track completion and see the next step. Completed work survives path and goal changes.
 
-Users can add learning requirements, skip or restore them, mark steps complete, and see what's next. Completed work survives path and goal changes. Changing a time budget preserves an accepted learning order rather than discarding the coach's work. A searchable library covers all 105 skills with attributed free English starting resources, clearly labeled as courses, tutorials, books, guides or learning hubs. Every skill opens the same Learn/Practice/Prove workspace with an exercise and persistent private notes and evidence. External content stays on its provider's site; activity is learner-reported.
+Onboarding supports manual skills and optional resume import through the signed-in Codex CLI account. The learner reviews the extracted skills, levels and experience before saving. “Let’s start learning” saves the profile and starts a project curriculum: prerequisites, dependent development milestones and as many lessons as the learner and objective need, within operational limits. Lessons include explanations, bridges from existing knowledge, actions, cumulative deliverables, checks and attributed resources. The complete generated proposal requires acceptance.
 
-The coach uses a real local Qwen2.5 7B Instruct model through Ollama. It proposes explicit moves, not an unverified whole-plan rewrite. Pure Elixir code executes those moves, preserves every step, checks prerequisites and presents a preview. The user must accept before changes are saved. Timeouts, malformed responses, invalid moves and stale proposals leave the saved path intact.
+Learners save private lesson notes and evidence, then explicitly record completion. Skill foundation progress and generated lesson progress are separate. CLI can inspect submitted source and tests during development, with a final review available after all lessons are demonstrated. Reviews provide prioritized findings, source locations where available, requirement coverage and next actions. Source is not executed; code review is guidance rather than grading or verified test results. Saved reviews do not automatically complete lessons.
 
-Built in Elixir with Phoenix LiveView, Ecto, SQLite, from a C#/.NET home stack in the assigned Far tier. The UI supports System/Light/Dark appearance with blue accents. Local setup, automated checks, a real-model smoke test, decision log, agent configuration and sanitized session evidence are included. The application supports private learner accounts with email-link authentication, optional passwords and configured Google, GitHub and Microsoft sign-in. Three curated goals remain the starting point. The app runs locally; social sign-in uses the documented localhost callbacks.
+The demo includes a real unavailable-CLI failure, retained saved feedback, an explicit retry after restoring availability, and a new successful review. Generation and review errors do not erase accepted plans or saved progress. A separate coach supports practice guidance and validated order proposals through Ollama or Codex CLI. The library covers 105 skills with attributed starting resources and persistent private notebooks.
+
+Built in Elixir, Phoenix LiveView, Ecto and SQLite, from the assigned Far tier with C#/.NET as the home stack. The app runs locally with private accounts, email-link login and optional configured social sign-in. The README documents dependencies, provider configuration, limitations and checks. Generated teaching still needs review: the recorded curriculum's title-length choice differs from the curated project exercise and should be reconciled before implementation.
 
 ## Stack built in
 
@@ -28,4 +30,6 @@ https://github.com/PaulStSmith/StackBridge-Submission
 
 ## Demo video
 
-Pending: attach the hosted screen recording after checking duration and all five capabilities.
+Approved local export: `artifacts/demo-v3/StackBridge-Jeff-final-demo.mp4` — 174.01 seconds, screen recording with narration at 1.2×. See [recording and capability mapping](demo-recording.md).
+
+**Hosted viewer URL: pending.** Upload the approved export, insert the accessible viewer link here, then submit the challenge form. A local path is not a submission video URL.

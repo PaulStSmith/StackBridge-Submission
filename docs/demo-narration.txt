@@ -1,15 +1,17 @@
-StackBridge helps an experienced developer build in a new stack through a concrete project. Here, a C sharp developer is rebuilding a small support-ticket tracker in Elixir.
+Meet Jeff. He is an experienced C-sharp programmer who wants to learn Elixir by building something useful: a small support-ticket tracker. StackBridge starts with the experience he already brings.
 
-My saved starting point includes C sharp, Git, experience and a daily time budget. I can update it without starting over. Git already covers one requirement; the target-stack gaps remain. Knowing C sharp helps explain Elixir, but does not automatically prove proficiency in it.
+Jeff signs in with Google. Once he returns to StackBridge, onboarding opens automatically. He does not have to recreate his professional background by hand.
 
-I can add, skip and restore a learning requirement. These are goal requirements, separate from the skills I already know. Restoring a skipped skill makes it part of the active path again. For this rehearsal, I simulate completing a foundation exercise. The next action and remaining effort update, while existing work stays recorded.
+He uploads his résumé. The Codex CLI reads the document and identifies skills, proficiency levels, and practical experience. Jeff reviews the results before applying them. His existing C-sharp and database knowledge helps shape the learning plan, while Elixir remains something he needs to learn.
 
-Now I define the project: validate ticket titles, close tickets without mutating the original, reject forged status input, and retain closed state after restarting. These observable requirements guide the curriculum.
+Jeff chooses Build an Elixir web app. The objective is concrete: create tickets, list open tickets, close them, and preserve their status in a database. He selects Let's start learning. StackBridge saves his profile and begins developing his curriculum.
 
-This is a real Codex request through the local command-line backend. Inference goes to OpenAI using the signed-in account. StackBridge generates the curriculum in stages: first milestones, then compact lessons. I explicitly develop and review each stage. Each lesson connects to my experience, suggests concrete actions, and includes checks and an attributed resource. The persistence lesson separates Ecto schemas, changesets and Repo operations. Its checks include repeated closure, rejection of forged status, and recovery after restarting. These are proposed exercises, not tests executed by StackBridge. Domain validation checks structure and references, but I still review technical accuracy. The proposal has not changed my saved plan yet.
+The curriculum turns that objective into dependent development steps. It starts with prerequisites and moves toward a working application. Each milestone has its own objective and the lessons needed to achieve it. Lesson count follows the learner and the work involved. Jeff can review explanations, actions, deliverables, and checks before accepting the complete proposal.
 
-I accept the reviewed curriculum, then save clearly labeled rehearsal notes and evidence. Simulated completion advances the next lesson. Reloading retains that progress, and my original skill notebook remains available. This demonstrates persistence, not automatic grading or proof of mastery.
+Jeff can see the target skills he still needs. He adds SQLite to the path, then removes it for this goal. The list and remaining effort update. His existing experience stays in his profile; changing a requirement does not erase completed work.
 
-This second local instance deliberately points to an unavailable Codex executable. The request fails with a clear message. My accepted curriculum and saved work remain usable, and I can retry explicitly when the backend is available.
+After the path changes and the page reloads, the completed Git step remains recorded. Functional programming is next. His curriculum notes and evidence are saved separately too. These completion examples demonstrate persistence; they are not a claim of mastery.
 
-Back in the working app, the next action is ready. StackBridge uses Elixir, Phoenix LiveView, Ecto and SQLite, keeping proposed changes reviewable and learning evidence persistent.
+Jeff submits a small code sample for review. What happens if the CLI fails? StackBridge shows a clear error and keeps his saved work and previous feedback available. Once the CLI is available again, he explicitly retries. The new review identifies unfiltered ticket lists, repeated-close behavior, and missing title validation, with source locations and next actions. He saves the feedback. This is static inspection, not execution of his program or tests.
+
+StackBridge connects your existing experience to a practical objective, then helps you learn by building. Bring what you know, choose what you want to create, and take the next step.

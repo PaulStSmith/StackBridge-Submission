@@ -1,6 +1,6 @@
 # Agent evidence
 
-`session-redacted.jsonl` is a filtered export of the actual local Codex conversation, not a reconstructed narrative. `manifest.json` records its source digest, export time, retained event count and omission counts. This is a point-in-time snapshot; later work can follow its export timestamp.
+`session-redacted.jsonl` is a filtered export of the actual local Codex conversation, not a reconstructed narrative. `manifest.json` records its source digest, export time, retained event count and omission counts. This is the refreshed December 7 point-in-time snapshot of the current project conversation; later work can follow its export timestamp. The earlier snapshot and its original manifest are preserved as `session-initial-redacted.jsonl` and `initial-manifest.json`; they are not represented as a complete combined transcript.
 
 The exporter allowlists user requests, public assistant commentary/final messages and tool invocation names. It excludes injected system/developer context, internal reasoning, session/account metadata, tool arguments and all tool outputs. Host paths, emails, account names, UUIDs and recognizable credentials in retained messages are redacted. Some messages therefore have incomplete links or shortened lines.
 

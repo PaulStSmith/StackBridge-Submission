@@ -1,167 +1,315 @@
 {
-  "sections": [
+  "seconds": 174,
+  "voice": "en-US-GuyNeural",
+  "rate": "+20%",
+  "scenes": [
     {
-      "name": "intro",
-      "source_intervals": [
+      "title": "Meet Jeff",
+      "seconds": 12,
+      "clips": [
         [
-          0.0,
-          7.5
+          0,
+          15,
+          [
+            500,
+            140,
+            900,
+            700
+          ],
+          ""
         ]
       ],
-      "target_seconds": 11.0,
-      "file": "scene-intro.mp4",
-      "narration_source": [
-        0.0,
-        10.9
-      ],
-      "output_start": 0
+      "audio_seconds": 10.872,
+      "file": "story-scene-0.mp4",
+      "source_takes": [
+        "original-story"
+      ]
     },
     {
-      "name": "profile",
-      "source_intervals": [
+      "title": "Sign in with Google",
+      "seconds": 11,
+      "clips": [
         [
-          7.5,
-          27.1
+          58,
+          71,
+          [
+            380,
+            130,
+            1170,
+            710
+          ],
+          "account"
         ]
       ],
-      "target_seconds": 20.0,
-      "file": "scene-profile.mp4",
-      "narration_source": [
-        10.9,
-        29.85
-      ],
-      "output_start": 11.0
+      "audio_seconds": 9.456,
+      "file": "story-scene-1.mp4",
+      "source_takes": [
+        "original-story"
+      ]
     },
     {
-      "name": "requirements",
-      "source_intervals": [
+      "title": "Bring your experience",
+      "seconds": 22,
+      "clips": [
         [
-          27.1,
-          30.0
+          94,
+          101,
+          [
+            540,
+            70,
+            780,
+            740
+          ],
+          "resume"
         ],
         [
-          43.0,
-          66.15
+          110,
+          125,
+          [
+            540,
+            0,
+            780,
+            900
+          ],
+          ""
         ]
       ],
-      "target_seconds": 26.1,
-      "file": "scene-requirements.mp4",
-      "narration_source": [
-        29.85,
-        51.687
-      ],
-      "output_start": 31.0
+      "audio_seconds": 16.248,
+      "file": "story-scene-2.mp4",
+      "source_takes": [
+        "original-story",
+        "original-story"
+      ]
     },
     {
-      "name": "brief",
-      "source_intervals": [
+      "title": "Choose the outcome",
+      "seconds": 16,
+      "clips": [
         [
-          66.15,
-          79.52
+          136,
+          147,
+          [
+            540,
+            110,
+            780,
+            760
+          ],
+          ""
+        ],
+        [
+          154,
+          159,
+          [
+            300,
+            90,
+            1280,
+            760
+          ],
+          ""
         ]
       ],
-      "target_seconds": 13.4,
-      "file": "scene-brief.mp4",
-      "narration_source": [
-        51.687,
-        64.962
-      ],
-      "output_start": 57.1
+      "audio_seconds": 14.304,
+      "file": "story-scene-3.mp4",
+      "source_takes": [
+        "original-story",
+        "original-story"
+      ]
     },
     {
-      "name": "generation",
-      "source_intervals": [
+      "title": "A curriculum for the project",
+      "seconds": 25,
+      "clips": [
         [
-          79.52,
-          91.58
+          306,
+          314,
+          [
+            320,
+            80,
+            1250,
+            810
+          ],
+          ""
         ],
         [
-          100.856,
-          112.25
+          323,
+          330,
+          [
+            320,
+            80,
+            1250,
+            810
+          ],
+          ""
         ],
         [
-          116.256,
-          126.4
-        ],
-        [
-          131.069,
-          142.7
-        ],
-        [
-          146.519,
-          159.8
+          331,
+          341,
+          [
+            320,
+            50,
+            1250,
+            810
+          ],
+          ""
         ]
       ],
-      "target_seconds": 58.6,
-      "file": "scene-generation.mp4",
-      "narration_source": [
-        64.962,
-        115.1
-      ],
-      "output_start": 70.5
+      "audio_seconds": 19.608,
+      "file": "story-scene-4.mp4",
+      "source_takes": [
+        "original-story",
+        "original-story",
+        "original-story"
+      ]
     },
     {
-      "name": "acceptance",
-      "source_intervals": [
+      "title": "Customize the missing skills",
+      "seconds": 22,
+      "clips": [
         [
-          163.76,
-          169.76
+          109,
+          113,
+          [
+            690,
+            140,
+            900,
+            710
+          ],
+          ""
         ],
         [
-          176.0,
-          182.5
+          115,
+          124,
+          [
+            690,
+            0,
+            900,
+            810
+          ],
+          ""
         ],
         [
-          194.8,
-          201.8
+          146,
+          155,
+          [
+            690,
+            0,
+            900,
+            810
+          ],
+          ""
         ]
       ],
-      "target_seconds": 19.6,
-      "file": "scene-acceptance.mp4",
-      "narration_source": [
-        115.1,
-        134.5
-      ],
-      "output_start": 129.1
+      "audio_seconds": 13.944,
+      "file": "story-scene-5.mp4",
+      "source_takes": [
+        "customization-recovery",
+        "customization-recovery",
+        "customization-recovery"
+      ]
     },
     {
-      "name": "failure",
-      "source_intervals": [
+      "title": "Progress survives a path change",
+      "seconds": 18,
+      "clips": [
         [
-          214.5,
-          230.5
+          155,
+          165,
+          [
+            690,
+            0,
+            900,
+            810
+          ],
+          ""
+        ],
+        [
+          347,
+          355,
+          [
+            320,
+            0,
+            1250,
+            810
+          ],
+          ""
         ]
       ],
-      "target_seconds": 16.0,
-      "file": "scene-failure.mp4",
-      "narration_source": [
-        134.5,
-        149.787
-      ],
-      "output_start": 148.7
+      "audio_seconds": 14.712,
+      "file": "story-scene-6.mp4",
+      "source_takes": [
+        "customization-recovery",
+        "original-story"
+      ]
     },
     {
-      "name": "closing",
-      "source_intervals": [
+      "title": "Review, failure, and recovery",
+      "seconds": 36,
+      "clips": [
         [
-          237.5,
-          249.5
+          229,
+          239,
+          [
+            320,
+            50,
+            1250,
+            760
+          ],
+          ""
+        ],
+        [
+          281,
+          291,
+          [
+            320,
+            50,
+            1250,
+            760
+          ],
+          ""
+        ],
+        [
+          300,
+          316,
+          [
+            320,
+            200,
+            1250,
+            650
+          ],
+          ""
         ]
       ],
-      "target_seconds": 12.0,
-      "file": "scene-closing.mp4",
-      "narration_source": [
-        149.787,
-        161.64
+      "audio_seconds": 26.352,
+      "file": "story-scene-7.mp4",
+      "source_takes": [
+        "customization-recovery",
+        "customization-recovery",
+        "customization-recovery"
+      ]
+    },
+    {
+      "title": "Build something real",
+      "seconds": 12,
+      "clips": [
+        [
+          430,
+          442,
+          [
+            290,
+            90,
+            1320,
+            790
+          ],
+          ""
+        ]
       ],
-      "output_start": 164.7
+      "audio_seconds": 8.928,
+      "file": "story-scene-8.mp4",
+      "source_takes": [
+        "original-story"
+      ]
     }
   ],
-  "total_seconds": 176.70000000000002,
-  "note": "Real app tab recording; idle gaps removed; no model call accelerated or fabricated.",
-  "narration_voice": "en-US-GuyNeural",
-  "narration_engine": "edge-tts 7.4.2",
-  "narration_words": 362,
-  "final_duration_target": 176.7,
-  "capture": "Awesome Screen Recorder, This Tab, Local, 720p; camera, microphone and tab sound disabled"
+  "verified_duration_seconds": 174.010703,
+  "notes": "App-tab footage only; generation/setup waits trimmed; sample completion and source disclosed; account identifiers masked. No raw recordings or resume documents committed."
 }

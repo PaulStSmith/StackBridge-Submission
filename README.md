@@ -2,6 +2,10 @@
 
 A guided learning workspace that respects what you already know. Built for Proxify's Go beyond your stack challenge in Elixir.
 
+Start with your skills and experience, choose a project objective, and learn by building it. Codex CLI can read an uploaded resume, develop a sequential project curriculum, and review submitted code. Every generated plan requires your acceptance; failures leave saved work available.
+
+The approved [2:54 demo](docs/demo-recording.md) shows profile import, gap customization, a project curriculum, progress retained after a path change, and CLI review failure followed by a successful retry. The video is currently a local artifact; its hosted viewer URL and final submission are pending.
+
 ## Product
 
 First sign-in collects and saves skills, self-assessed levels, experience, a project goal and daily time budget. These stay with the account when goals change. StackBridge identifies gaps, builds an actionable path, tracks progress and lets an LLM coach propose changes without discarding completed work.
@@ -12,7 +16,7 @@ Every learning step now opens a shared **Learn → Practice → Prove** studio: 
 
 ## Development
 
-Requires Elixir 1.17+ and a compatible Erlang/OTP. This workspace was verified with Elixir 1.20.5, OTP 29, Phoenix 1.8.17 and SQLite. No database server or Node installation is needed.
+Requires Elixir 1.17+ and a compatible Erlang/OTP. This workspace was verified with Elixir 1.20.5, OTP 29, Phoenix 1.8.17 and SQLite. No database server or Node installation is needed. Resume extraction additionally requires Python on PATH; install `pypdf` into that interpreter (`python -m pip install pypdf`) for text-based PDFs. Resume extraction, onboarding curriculum generation and code review require a signed-in Codex CLI account even when the separate path coach uses Ollama.
 
 On Windows, from the repository root:
 
@@ -22,7 +26,7 @@ On Windows, from the repository root:
 .\scripts\mix.ps1 phx.server
 ```
 
-For the local IIS reverse proxy and automatic startup under your Windows user, see [local IIS deployment](docs/local-iis.md). It keeps the same localhost address and existing SQLite data.
+For direct Phoenix hosting and automatic startup under your Windows user, see [local server setup](docs/local-server.md). It uses the same localhost address, Google callback and existing SQLite data.
 
 Open http://localhost:4000. The helper finds the official Windows installation and keeps Hex/Mix state in ignored workspace folders.
 
@@ -50,7 +54,7 @@ For an isolated synthetic workspace, run `.\scripts\demo.ps1` and open http://lo
 
 ### Guided learning
 
-Choose **Start learning** on a path step, or browse **Library** in the header. Learn from the linked provider, try the local challenge, and save your notes and evidence. Reading/practice markers are self-reported and saved with the notebook. **Save & complete step** explicitly saves the notebook and path completion together. Opening a course never automatically marks completion. Notes survive goal changes and are not sent to the coach. StackBridge does not grade code, synchronize provider progress or issue course certificates.
+Choose **Start learning** on a path step, or browse **Library** in the header. Learn from the linked provider, try the local challenge, and save your notes and evidence. Reading/practice markers are self-reported and saved with the notebook. **Save & complete step** explicitly saves the notebook and path completion together. Opening a course never automatically marks completion. Notes survive goal changes and are not sent to the coach. StackBridge does not execute learner code, synchronize provider progress or issue course certificates. Optional CLI code reviews provide static feedback, not verified test results or certification.
 
 ### Project milestones and evidence
 
@@ -104,11 +108,17 @@ This opt-in development backend runs the CLI without its command sandbox, as req
 
 The coach receives experience, goal, request, time budget and current step names/levels/completion; notebooks are excluded. Keys remain server-side. **Practice guidance** proposes one unfinished exercise, two or three concrete practice steps and observable completion evidence without reordering. **Learning order** proposes up to eight known-ID moves while keeping accepted exercises intact. Pure domain validation bounds text, preserves membership/completion and checks prerequisites. Nothing is saved until explicit acceptance; a single revision-checked write persists accepted changes. HTTP output is limited to 600 tokens; the optional CLI uses the byte/time bounds documented above. Invalid responses, stale proposals and provider failures leave the plan intact. Review the content: structural validation cannot guarantee instructional quality or correct interpretation of a request. Paid HTTP inference remains disabled; Codex uses the signed-in account allowance.
 
+### Progress and teaching boundaries
+
+The deterministic skill foundation on My path and generated curriculum lessons have separate progress records. A completed skill does not automatically complete generated lessons. Goal changes preserve skill completion and archive accepted curricula by goal; changing requirements updates the foundation without silently rewriting an accepted curriculum.
+
+Generated teaching needs review. The recorded curriculum selected 3–100 title characters while the curated ticket exercise specifies 1–120; the starting curriculum brief currently carries broad milestone requirements rather than every detailed project boundary. Reconcile those details before treating the generated plan as the project contract. This limitation is not hidden by structural validation or passing application tests.
+
 ### Current scope and next work
 
 Implemented: three curated goals, the supplied taxonomy plus five explicit Elixir skills, editable learning requirements, proficiency gaps, estimated sessions, persisted progress, and asynchronous coach proposals.
 
-Email-link authentication supports optional passwords and configured Google, GitHub and Microsoft sign-in. Learning reads and writes enforce account ownership. Run locally with SQLite and the development mailbox; optional social sign-in is documented in [local social sign-in](docs/local-social-sign-in.md). Choose Ollama or the opt-in Codex CLI backend. Qwen2.5 7B Instruct is verified through real-model smoke checks and browser preview, acceptance and reload with completion preserved. Normal automated tests use explicit test doubles; run the opt-in check above for real inference. See `docs/verification.md` for evidence, `docs/submission-audit.md` for checklist status and `evidence/README.md` for the sanitized session export policy. The [local narrated demo](docs/demo-recording.md) is recorded; review, video hosting and submission remain pending; no hosted service is required.
+Email-link authentication supports optional passwords and configured Google, GitHub and Microsoft sign-in. Learning reads and writes enforce account ownership. Run locally with SQLite and the development mailbox; optional social sign-in is documented in [local social sign-in](docs/local-social-sign-in.md). Choose Ollama or the opt-in Codex CLI backend. Qwen2.5 7B Instruct is verified through real-model smoke checks and browser preview, acceptance and reload with completion preserved. Normal automated tests use explicit test doubles; run the opt-in check above for real inference. See `docs/verification.md` for evidence, `docs/submission-audit.md` for checklist status and `evidence/README.md` for the sanitized session export policy. The approved [local narrated demo](docs/demo-recording.md) is 174.01 seconds at 1080p, with 1.2× narration. Video hosting and submission remain pending; no hosted application service is required.
 
 ## Challenge evidence
 

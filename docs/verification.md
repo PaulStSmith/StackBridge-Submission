@@ -88,10 +88,12 @@ estimate is optimistic rather than an independently validated learning duration.
 This rehearsal did not inject a new provider failure; automated CLI failure and
 saved-work preservation results remain those of the 203-test baseline above.
 
+## Final story verification — December 7
+
+The owner-approved revised [demo](demo-recording.md) is 174.010703 seconds at 1920 × 1080, with AAC narration generated at +20% (1.2×). It decoded fully without reported errors. Scene frames were checked for the new gap customization, retained completion after removing a requirement/reload, and real CLI review failure followed by explicit retry and a new successful result. The normal local task was restored and health returned 204. Sample notes/completion/source are disclosed as demonstration data, not executed learner tests or mastery.
+
+The direct local server uses the installed Python interpreter with `pypdf`; real PDF onboarding returned 17 skills and an experience summary after the stale server process was replaced. Google sign-in and the post-reset onboarding flow worked. Both application compilation with warnings as errors and formatting checks passed; the latest full suite passed 224 tests. Session-export sanitizer tests passed separately.
+
 ## Remaining submission work
 
-The [narrated app-only export](demo-recording.md) is complete at 176.72 seconds.
-It shows the five core capabilities, real Codex stages and controlled provider
-failure with retained accepted work. Media decode/black-frame/audio checks passed.
-Review and host the local video, insert its viewer URL and submit the prepared
-form. No uploaded video or completed submission is claimed.
+Host the approved 2:54.01 video, verify its viewer URL is accessible, insert it into the submission draft, and submit the form. Neither hosted video nor completed submission is claimed. The separate skill/lesson progress and recorded generated-versus-curated title-boundary discrepancy remain documented limitations.

@@ -1,12 +1,12 @@
 {
   "format": "filtered-codex-session-v1",
-  "exported_at": "2026-12-04T13:25:01.156214+00:00",
-  "source_sha256": "af269f61149c8591f0aa5ca40bb0258e8e64572347a8bcddd6deb644d69ab60e",
-  "event_count": 238,
+  "exported_at": "2026-12-07T04:11:48.299785+00:00",
+  "source_sha256": "a95263b8cd05a05b21f8760a279df250babf4faf8345316b73b0f9f8074ec6dc",
+  "event_count": 598,
   "omitted_record_counts": {
-    "internal_metadata": 834,
-    "nonpublic_or_tool_output": 330,
-    "injected_context_or_empty_message": 2
+    "internal_metadata": 2108,
+    "nonpublic_or_tool_output": 765,
+    "injected_context_or_empty_message": 3
   },
   "policy": "Allowlisted public messages and invocation names only; no raw source, arguments, outputs, account metadata or reasoning."
 }
