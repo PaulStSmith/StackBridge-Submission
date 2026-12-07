@@ -10,6 +10,14 @@
 | Agent feature | Codex CLI GPT-5.6 Sol for curriculum/code review; configurable Ollama for coaching |
 | Extensions | Resume-assisted onboarding, resources, notebooks, project evidence and code reviews |
 
+## Product intent
+
+Clarified by the owner on December 6, 2026: we are building a useful learning platform. Qualifying for the hackathon is a bonus; the product remains worthwhile if it does not qualify. The five required capabilities provide its foundation, and the broader learning experience is the owner's product direction.
+
+The owner understood the Elixir learning objective as applying to the platform's user and had not yet reviewed the application's code. Product scope developed through exploration, including side quests while the intended product was still becoming clear. This log does not retrospectively describe that exploration as a planned scoring strategy or stack-specific code review by the owner.
+
+The owner granted Codex broad implementation autonomy because trust had been earned through their previous work together on production software. The expectation was that Codex would bring that engineering judgment to the hackathon while the owner directed and validated the product. The owner can work in many programming languages, is most comfortable in .NET, and has not decided whether to learn Elixir personally; personal Elixir study was not the stated product goal.
+
 ## Reading this log
 
 This is a condensed record of the choices that explain the current build. Committed decision IDs D1-D42 are unchanged; related choices share an entry. Removed deployment detours and detailed verification chronology remain in Git: `git show e1ea6ff:.worklog/README.md`. Commit trailers locate implementation: `git log --grep="Decision: D39" --oneline`.
@@ -94,6 +102,27 @@ Uncommitted onboarding/resume entries previously reused D40-D42. They are consol
 ### D49. Keep the local IIS backend under the signed-in user
 - **Choice/why:** IIS binds only localhost and proxies to a separate Phoenix port; a limited-token logon task retains normal-user CLI login and encrypted OAuth access. Alternative: run the application elevated or as an unrelated service identity. Trade-off: availability depends on the signed-in user; proxy modules affect machine-wide IIS configuration.
 - **Steering/agent:** The existing pending local-deployment change is recorded before its first commit. Codex supplied signed-installer checks, IIS backup, targeted site/pool setup and explicit startup/rollback instructions. Local proxy health and LiveView transport checks are recorded in `docs/local-iis.md`; this commit does not redeploy IIS.
+
+### D50. Keep the learning platform as the primary goal
+- **Choice/why:** Continue building a learning platform whose value does not depend on hackathon qualification. Alternative: narrow the product around judging priorities. Trade-off: broader product work takes time, while the brief says extensions only break ties; qualification remains uncertain.
+- **Autonomy/trust:** The owner explicitly attributed broad autonomy to trust earned working with Codex on production software. Alternative: closely supervise each implementation choice. Trade-off: reliance on the agent's engineering judgment makes transparent decisions and technical verification especially relevant; autonomy is not evidence that the owner reviewed the Elixir code.
+- **Steering/agent:** The owner retained scope ownership and delegated reading and interpreting the brief to Codex. The owner directed the learning experience and required documentation for every function/method plus comments explaining thorny logic, a standard used across projects. Codex interpreted the brief and chose and implemented stack-specific patterns. The owner did not claim to have reviewed or steered idiomatic Elixir; that quality requires technical review. This clarification records the roles and evolving intent honestly, without recasting earlier exploration as deliberate planning.
+
+### D51. Serve locally with Phoenix directly
+- **Choice/why:** User chose removal of StackBridge from IIS after its proxy rewrote Google authorization redirects. Phoenix now serves localhost:4000 directly under the existing limited-user logon task. Alternative: an isolated ARR farm; the server-level proxy cannot take the attempted site override. Trade-off: availability still depends on the signed-in user; no proxy or machine-wide redirect change is needed.
+- **Steering/agent:** Codex diagnosed correct backend headers versus rewritten proxy headers, prepared IIS/configuration backups and targeted removal of only the StackBridge site, unused pool and dedicated farm. Keep SQLite, spending guard, encrypted OAuth vault, Google callback and unrelated IIS sites unchanged. The earlier ARR repair is superseded before commitment. Runtime read-back verified IIS removal, unchanged other-site states/global proxy setting, loopback-only direct port 4000, health 204 and correct Google/GitHub HTTPS redirects with unchanged callbacks. Setup now waits for asynchronous task stop before starting; all 224 tests and assets pass. Subsequent recorded Google login and onboarding succeeded.
+
+### D52. Keep PDF dependencies available to local startup
+- **Choice/why:** Prepend the installed user Python directory in the local launcher, so scheduled startup uses the interpreter with `pypdf`. Alternative: rely on inherited PATH. Trade-off: this machine's Python version is explicit in the local launcher.
+- **Steering/agent:** The owner stopped recording to fix résumé processing. Codex verified the approved PDF and real CLI independently, replaced the stale Phoenix child process, and confirmed 17 suggestions plus an experience summary through onboarding. Personal document text is not stored as repository evidence.
+
+### D53. Simplify resume skill labels
+- **Choice/why:** Remove the repeated `(suggested)` suffix from extracted skill rows. Keep the review explanation and explicit acceptance because proficiency remains an estimate from resume evidence. Alternative: repeat the qualifier for every row.
+- **Steering/agent:** The owner requested cleaner resume labels; Codex updated the template and existing onboarding assertion without changing extraction or persistence.
+
+### D54. Submit the story with explicit core proof
+- **Choice/why:** Keep the fictional learner story and code review, while showing gap customization, retained completion after a path change, and real CLI failure/retry/recovery. Alternative: spend that time on extensions. Trade-off: waits are trimmed and focused views replace a continuous full-page tour; sample completion is disclosed.
+- **Steering/agent:** The owner approved the final 174.01-second cut at 1.2× narration and requested updated README/submission documents plus both-repository publication. Codex recorded real actions/results, verified media decoding, refreshed sanitized evidence while preserving the earlier snapshot, and documented separate progress records and the generated title-boundary discrepancy. Hosting and form submission remain pending.
 
 ## Historical decision lookup
 
