@@ -4,7 +4,7 @@ Build in Elixir with Phoenix LiveView, Ecto and SQLite. Keep planning and progre
 
 ## History and decisions
 
-- Keep `.worklog/README.md` under 200 lines. Record real decisions when made, with alternatives, trade-offs and the agent's role.
+- Keep `.worklog/README.md` concise and reviewable; the organizer explicitly waived the 200-line cap (Constantin Teodorescu, Discord reply dated December 7, 2026 at 04:01 as displayed; timezone unspecified; see D55). Record real decisions when made, with alternatives, trade-offs and the agent's role.
 - Include each decision in the same commit as its implementation or earlier. Add `Decision: Dn` trailers to implementing commits.
 - Preserve history: never squash, rebase or force-push.
 - Commit subjects: `type(scope): imperative summary`, at most 50 characters. Blank second line, then concrete `●` bullets. Decision trailers come last.
