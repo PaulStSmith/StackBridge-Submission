@@ -1,5 +1,11 @@
 # Submission form draft
 
+Status: completed draft saved at 100% completeness; the owner reported submitting on December 8, 2026. Submission receipt has not been independently inspected.
+
+Challenge page: https://hackathons.proxify.io/hackathons/agentic-engineering-with-proxify/challenges/learning-paths
+
+Submission form: https://hackathons.proxify.io/submission?hackathon=agentic-engineering-with-proxify
+
 ## Project name
 
 StackBridge
@@ -32,4 +38,12 @@ https://github.com/PaulStSmith/StackBridge-Submission
 
 Approved local export: `artifacts/demo-v3/StackBridge-Jeff-final-demo.mp4` — 174.01 seconds, screen recording with narration at 1.2×. See [recording and capability mapping](demo-recording.md).
 
-**Hosted viewer URL: pending.** Upload the approved export, insert the accessible viewer link here, then submit the challenge form. A local path is not a submission video URL.
+**Title:** Proxify Hackathon - Go Beyond
+
+**Hosted viewer URL:** https://youtu.be/BG9n8iLvT5U
+
+## Supporting links included in the saved form
+
+- Decision log: https://github.com/PaulStSmith/StackBridge-Submission/blob/main/.worklog/README.md
+- Sanitized agent session evidence: https://github.com/PaulStSmith/StackBridge-Submission/tree/main/evidence
+- Agent configuration: https://github.com/PaulStSmith/StackBridge-Submission/blob/main/AGENTS.md

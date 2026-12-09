@@ -94,6 +94,19 @@ The owner-approved revised [demo](demo-recording.md) is 174.010703 seconds at 19
 
 The direct local server uses the installed Python interpreter with `pypdf`; real PDF onboarding returned 17 skills and an experience summary after the stale server process was replaced. Google sign-in and the post-reset onboarding flow worked. Both application compilation with warnings as errors and formatting checks passed; the latest full suite passed 224 tests. Session-export sanitizer tests passed separately.
 
+## Fresh local setup verification — December 8
+
+The owner requested a complete local installation path and clarification of social sign-in. Added `python scripts/setup.py` and `python scripts/run.py` (`python3` on macOS/Linux). Git, Python 3.10+ and compatible Elixir/Erlang remain system prerequisites; setup installs application dependencies and reports missing runtimes or unsigned-in Codex explicitly.
+
+- Copied the source to an ignored isolated directory without existing dependencies, SQLite data or the owner's OAuth vault. Setup installed pinned `pypdf` in a new virtual environment, downloaded Hex/Rebar and Mix dependencies, compiled the application, created SQLite with all 13 migrations and built Tailwind/esbuild assets. Setup reused the installed CLI and checked existing sign-in without inference.
+- Separately exercised the missing-CLI download routine: the official Windows x64 CLI 0.147.0 archive matched its pinned SHA-256, extracted successfully and reported its version. Other supported OS/CPU asset digests were obtained from the official release metadata; those platforms were not executed here.
+- Launched the copied app with the new foreground launcher on temporary port 4199, with OAuth environment settings removed. Health returned 204; sign-in, registration, development mailbox and both asset bundles returned 200. No social-login links appeared without credentials. The smoke backend was stopped. No working-app database or credential vault was copied or changed.
+- A synthetic PDF extracted its expected text using the installed isolated interpreter and the application's real extraction script. No real resume or model request was used.
+- Six installer regression checks passed: runtime isolation, missing-prerequisite failure, checksum rejection preserving an existing binary, constrained archive extraction, missing-sign-in status and core-only behavior.
+- Formatting and warnings-as-errors compilation passed. The full required `precommit` run passed all 224 ExUnit tests outside the restricted Windows process sandbox; the initial sandboxed run timed out in its native child-process cancellation check after Windows rejected process inspection.
+
+Fresh installation does not register OAuth apps or distribute credentials. Email-link login uses `/dev/mailbox`; enabling social sign-in requires the evaluator's own provider settings and exact localhost callbacks. No new live OAuth flow or inference request was performed during this installation check.
+
 ## Remaining submission work
 
-Host the approved 2:54.01 video, verify its viewer URL is accessible, insert it into the submission draft, and submit the form. Neither hosted video nor completed submission is claimed. The separate skill/lesson progress and recorded generated-versus-curated title-boundary discrepancy remain documented limitations.
+The owner supplied the [YouTube demo](https://youtu.be/BG9n8iLvT5U). The form was filled, saved and reviewed at 100% completeness, with repository/video links, Elixir and supporting evidence links. The owner then reported submitting on December 8, 2026; the receipt and hosted playback have not been independently inspected. The separate skill/lesson progress and recorded generated-versus-curated title-boundary discrepancy remain documented limitations.

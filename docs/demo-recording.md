@@ -1,6 +1,6 @@
 # Approved submission demo
 
-Approved by the owner on December 7, 2026 after adding gap customization, progress after a path change, and CLI failure/recovery to the review scene. Local export: `artifacts/demo-v3/StackBridge-Jeff-final-demo.mp4`. Hosting and form submission remain pending.
+Approved by the owner on December 7, 2026 after adding gap customization, progress after a path change, and CLI failure/recovery to the review scene. Local export: `artifacts/demo-v3/StackBridge-Jeff-final-demo.mp4`. The owner supplied the YouTube link on December 8, 2026; the owner reported form submission on December 8, 2026; the receipt has not been independently inspected.
 
 ## Verified export
 
@@ -8,7 +8,7 @@ Approved by the owner on December 7, 2026 after adding gap customization, progre
 - 1920 × 1080 H.264, 25 fps, AAC narration; 8,377,250 bytes.
 - SHA-256: `6D897F40D53CEDA215DE6FA4AFDF93BCFF7FCE65CC765485A4E4437909C1D12C`.
 - Voice: en-US-GuyNeural, Edge TTS, **+20% (1.2×)**. Only the fictional story and app behavior were sent for speech synthesis, not extracted resume text.
-- Full export decoded without reported errors. Key scene frames were inspected for readable UI, correct failure/retry states and masked Google account details. The owner reviewed and approved the result. This export has scene labels, focused crops and disclosure notes; it does not have the older export's embedded subtitles.
+- Full export decoded without reported errors. Key scene frames were inspected for readable UI, correct failure/retry states and masked Google account details. The owner reviewed and approved the result. This original export has scene labels, focused crops and disclosure notes. The subtitled delivery copy is documented below.
 
 ## Story and core proof
 
@@ -38,4 +38,15 @@ The generated curriculum and original skill foundation have separate progress. T
 
 ## Remaining delivery
 
-Upload the approved MP4 to the owner's chosen video host, verify its viewer link is accessible, put that URL in [submission text](submission-text.md), and submit the challenge form. Repository publication does not host or submit the video.
+The owner supplied [Proxify Hackathon - Go Beyond](https://youtu.be/BG9n8iLvT5U) on December 8, 2026. The link is recorded in [submission text](submission-text.md). Independent playback verification was unavailable through the web tool. The owner reported submitting the challenge form on December 8, 2026; the receipt has not been independently inspected.
+
+## English subtitles added December 7
+
+Delivery copy: `artifacts/demo-v3/StackBridge-Jeff-final-demo-subtitled.mp4`.
+Companion captions: `artifacts/demo-v3/StackBridge-Jeff-final-demo.en.srt`.
+
+The MP4 contains a default English selectable subtitle track with 45 cues. Players may require enabling captions; the SRT can also be uploaded to a video host. Sentence boundaries were retrieved using the same fictional text, voice and rate; every regenerated scene matched its original narration duration exactly. Long sentences were split into shorter cues with interpolated timing, and boundary overlaps were trimmed. The approved original is preserved. Stream checksums confirmed identical video and audio, and the subtitled copy decoded without errors; duration remains 174.010703 seconds. No hosting or submission was performed.
+
+## Subtitles rendered into the picture
+
+The owner's clarified delivery preference is `artifacts/demo-v3/StackBridge-Jeff-final-demo-burned-subtitles.mp4`. English captions are permanently rendered in white Arial with a black outline, centered above the existing disclosure notes. No player caption setting is needed. The original and selectable-track versions remain preserved. This copy is 174.010667 seconds and 9,790,497 bytes; video was encoded as H.264 at CRF 18 and AAC audio was copied. Full decoding passed, and a review-scene frame was inspected for readable captions and separation from the disclosure note.
