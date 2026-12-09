@@ -4,8 +4,8 @@ See the repository-root README for complete setup, coach configuration, scope an
 
 To start your Phoenix server:
 
-* Run `mix setup` to install and setup dependencies
-* Start Phoenix endpoint with `mix phx.server` or inside IEx with `iex -S mix phx.server`
+* From the repository root run `python scripts/setup.py`, then `python scripts/run.py` (`python3` on macOS/Linux). This includes the PDF dependency, native Codex CLI discovery/installation, SQLite and assets. System runtime prerequisites and account sign-in are documented in the root README.
+* `mix setup` is the lower-level Elixir-only setup; it does not install Python dependencies, Codex CLI or OAuth credentials.
 
 Now you can visit [`localhost:4000`](http://localhost:4000) from your browser.
 

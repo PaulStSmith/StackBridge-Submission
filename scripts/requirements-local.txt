@@ -1,0 +1,2 @@
+# PDF extraction version verified by the recorded local workflow.
+pypdf==7.1.1

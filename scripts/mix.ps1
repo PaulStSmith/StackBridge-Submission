@@ -10,6 +10,12 @@ and propagates Mix's exit status for scripts and manual checks.
 #>
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot
+# Use the same PDF interpreter and optional native CLI installed by setup.py.
+# Only the child process PATH changes; existing explicit CLI configuration wins.
+foreach ($localBin in @('.tools/python/Scripts', '.tools/codex')) {
+    $candidate = Join-Path $projectRoot $localBin
+    if (Test-Path -LiteralPath $candidate) { $env:PATH = $candidate + ';' + $env:PATH }
+}
 # Only local server startup loads the optional Windows-encrypted vault. Tests and
 # build commands never inherit stored provider credentials from this helper.
 $localAuthPath = Join-Path $projectRoot '.tools/local-oauth.dpapi'

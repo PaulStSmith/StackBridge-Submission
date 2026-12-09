@@ -1,12 +1,93 @@
 # Codex CLI backend and curriculum comparison
 
-Verified December 5, 2026. This is an optional backend for both coach proposals
-and staged curricula. Ollama remains the default. No hosting was recreated.
+Installation instructions updated December 8, 2026; the curriculum comparison below was recorded December 5. The recommended Python launcher defaults the coach to Codex CLI, preserving an explicit backend setting. Direct Mix startup defaults the coach to HTTP/Ollama. Resume-assisted onboarding, project curricula and code reviews use Codex CLI regardless of the separate coach setting.
+
+## Installation and sign-in
+
+Run these steps from the repository root under the **same operating-system user who will start StackBridge**. Use an ordinary terminal; administrator elevation is unnecessary. StackBridge's own email/social login is separate from Codex authentication.
+
+1. Install the system prerequisites in the root README, then run `python scripts/setup.py` (`python3` on macOS/Linux). Setup reuses `STACKBRIDGE_CODEX_EXECUTABLE` if set, otherwise discovers an existing CLI, or installs the verified native **0.147.0** into ignored `.tools/codex`. An existing CLI is not automatically upgraded or downgraded. No Node/npm installation is needed for the downloaded native binary.
+2. If setup reports missing sign-in (exit status **2**), run the login command for the executable it selected. Finish the browser flow using your own account with Codex access. Login is an account step that installation cannot complete for you.
+3. Check `login status` with that same executable. Then rerun setup: it should report sign-in detected. This verifies credentials are present, not model availability or remaining allowance.
+4. Start `python scripts/run.py` (`python3` on macOS/Linux). Keep this terminal open while using the app.
+
+**Windows: when setup downloaded the project-local CLI**
+
+```powershell
+& ./.tools/codex/codex.exe --version
+& ./.tools/codex/codex.exe login
+& ./.tools/codex/codex.exe login status
+python scripts/setup.py
+python scripts/run.py
+```
+
+**macOS/Linux: when setup downloaded the project-local CLI**
+
+```bash
+./.tools/codex/codex --version
+./.tools/codex/codex login
+./.tools/codex/codex login status
+python3 scripts/setup.py
+python3 scripts/run.py
+```
+
+If setup reused an existing installation on PATH, replace the executable in those commands with `codex`. If you supplied `STACKBRIDGE_CODEX_EXECUTABLE`, use that exact executable instead. The project-local directory is added only to the app's child-process PATH; setup does not add a global `codex` command to your terminal.
+
+If browser login cannot return to the CLI, the same executable supports `login --device-auth`. Follow the printed link/code; your account or workspace may need device-code login enabled. The regular browser login remains the first option. See [OpenAI's authentication guide](https://developers.openai.com/codex/auth) and [CLI login reference](https://developers.openai.com/codex/cli/reference/#codex-login).
+
+This workflow uses your own ChatGPT/Codex access, subject to account limits. StackBridge does not create an account, provide a subscription or configure API-key billing. Do not copy another user's auth cache into the checkout. Credentials stay in the CLI's own user storage, outside the repository; no credential or API key belongs in submission files.
+
+## Configure the app
+
+Set variables in the terminal **before** starting the server. Restart it after changes; `.env` files are not automatically loaded.
+
+| Setting | Default / purpose |
+| --- | --- |
+| `STACKBRIDGE_LLM_BACKEND` | `codex` through `scripts/run.py`; `http` with direct Mix startup. Controls the separate coach, not CLI-only resume/curriculum/review features. |
+| `STACKBRIDGE_CODEX_EXECUTABLE` | Optional absolute native executable path. Otherwise resolved from the launcher's PATH, including the project-local installation. |
+| `STACKBRIDGE_CODEX_MODEL` | `gpt-5.6-sol`, the model verified for this project. Set another model only if your CLI account supports it. |
+| `STACKBRIDGE_CODEX_TIMEOUT_MS` | `120000` milliseconds per CLI request. Use a positive integer; a longer timeout does not fix account/model errors. |
+| `CODEX_HOME` | Optional CLI user-state location. If you use it, set the same value during login and app startup so they see the same credentials. |
+
+Example overrides, with no secret values:
+
+```powershell
+$env:STACKBRIDGE_LLM_BACKEND = 'codex'
+$env:STACKBRIDGE_CODEX_MODEL = 'gpt-5.6-sol'
+$env:STACKBRIDGE_CODEX_TIMEOUT_MS = '120000'
+# Only if choosing an explicit existing native executable:
+# $env:STACKBRIDGE_CODEX_EXECUTABLE = (Resolve-Path './.tools/codex/codex.exe').Path
+python scripts/run.py
+```
+
+```bash
+export STACKBRIDGE_LLM_BACKEND=codex
+export STACKBRIDGE_CODEX_MODEL=gpt-5.6-sol
+export STACKBRIDGE_CODEX_TIMEOUT_MS=120000
+# Only if choosing an explicit existing native executable:
+# export STACKBRIDGE_CODEX_EXECUTABLE="$PWD/.tools/codex/codex"
+python3 scripts/run.py
+```
+
+StackBridge explicitly passes its model and execution settings and ignores user CLI configuration/rules and inherited AGENTS.md content for these requests. Changing the interactive CLI's default model in `config.toml` does not override `STACKBRIDGE_CODEX_MODEL` in this app. This integration is enabled only in development/test.
+
+## Verify generation and troubleshoot
+
+Setup and `login status` do **not** make a model request. To verify actual access, start the app, sign in to StackBridge, enter synthetic skills/experience and a project goal, then request a curriculum. This sends that context to OpenAI and uses your account allowance. Review the proposal before accepting; generating it is not evidence that its teaching is correct. Resume import additionally needs the installed PDF environment; the Python launcher selects it automatically.
+
+| Symptom | Check |
+| --- | --- |
+| `codex` not found in your terminal | Use the project-local executable shown above; setup does not change permanent PATH. |
+| Login succeeds but the app says unavailable | Start both as the same OS user; use the same executable and `CODEX_HOME`. Restart the server after environment changes. |
+| Signed in to desktop/browser, CLI not signed in | Run `login` and `login status` with the exact CLI selected for StackBridge. |
+| Unsupported model or exhausted allowance | Choose a model available to your CLI account with `STACKBRIDGE_CODEX_MODEL`, or resolve the account limit. Desktop model availability can differ. |
+| Unknown CLI flag / malformed response | Check `--version`; the adapter was verified with 0.147.0. Setup reuses existing versions rather than silently replacing them. |
+| Request times out | Check account/network/model access first. For slow but working requests, increase `STACKBRIDGE_CODEX_TIMEOUT_MS` and restart. Retry explicitly; saved plans/progress remain available. |
+| Ollama coach works but curriculum/review fails | Those features require signed-in Codex CLI even when the coach backend is `http`. |
 
 ## Run under the signed-in user
 
-Use an ordinary PowerShell terminal, not Run as administrator. Install/sign in
-to Codex separately if necessary; this project does not provision an account.
+The following is the lower-level Windows Mix startup equivalent. Use an ordinary PowerShell terminal, not Run as administrator. Complete CLI installation/sign-in above first; this project does not provision an account.
 The verified native Windows CLI is **0.147.0**, authenticated using ChatGPT.
 
 ```powershell
